@@ -82,5 +82,5 @@ if ( ! $dry ) {
 echo "\n$changed files " . ( $dry ? 'would change' : 'changed' ) . ".\n\nLeft to do by hand:\n";
 echo "- Rename the theme folder to $slug and the GitHub repository.\n";
 echo "- Set Author and Description in style.css, and the palette, fonts and dark palette in theme.json.\n";
-echo "- Replace screenshot.png, the pages in pages/, and the links in inc/nav.php.\n";
+echo "- Replace screenshot.png, the pages in pages/, the links in inc/nav.php, and tests/demo.spec.js (one checkPage() per page you ship). Keep tests/theme.spec.js.\n";
 echo "- Run: php scripts/check.php && composer update --lock && composer agents\n";
