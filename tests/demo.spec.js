@@ -31,6 +31,13 @@ test.describe( 'without JavaScript', () => {
 	} );
 } );
 
+test( 'printed, every FAQ answer shows, open or not', async ( { page } ) => {
+	await page.emulateMedia( { media: 'print' } );
+	await page.goto( '/' );
+	const closed = page.locator( '.starter-faq details:not([open])' ).first();
+	await expect( closed.locator( ':scope > :not(summary)' ).first() ).toBeVisible();
+} );
+
 test( 'a whole card is its link', async ( { page } ) => {
 	await page.goto( '/', { waitUntil: 'networkidle' } );
 	const card = page.locator( '.starter-cards li' ).first();

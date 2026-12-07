@@ -62,7 +62,8 @@ function print_head_script(): void {
  * The dark overrides: WordPress's preset properties pointed at the dark palette.
  *
  * `:root[data-theme=dark]` outranks the `:root` rule WordPress prints for the
- * presets. The media query covers visitors without JavaScript.
+ * presets. The media query covers visitors without JavaScript. Both apply to
+ * screens only (global-styles.css has the print styles).
  */
 function dark_css(): string {
 	$vars = '';
@@ -78,7 +79,9 @@ function dark_css(): string {
 
 	$vars .= 'color-scheme:dark;';
 
-	return ':root[data-theme=dark]{' . $vars . '}@media (prefers-color-scheme:dark){:root:not([data-theme]){' . $vars . '}}';
+	// Screens only: paper is white, so a page printed from the dark scheme
+	// prints in the light palette.
+	return '@media screen{:root[data-theme=dark]{' . $vars . '}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){' . $vars . '}}';
 }
 
 /**

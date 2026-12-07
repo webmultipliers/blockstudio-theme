@@ -1,7 +1,7 @@
 /*
  * Site-wide CSS for what neither theme.json nor a block owns: the page
  * frame, focus, motion, the outline button variant, form fields WordPress
- * prints and the comment thread. Everything reads
+ * prints, the comment thread and print. Everything reads
  * WordPress's preset properties, so the dark scheme and inverted bands apply.
  * Unlayered on purpose, like WordPress's own global styles.
  */
@@ -140,5 +140,98 @@
 		animation-duration: 0.01ms !important;
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
+	}
+}
+
+/*
+ * Print: the content, in the light palette (inc/color-scheme.php and the
+ * section bands switch colours on screens only), without what only works
+ * on a screen. Everything still reads the preset colours; nothing here is
+ * a literal.
+ */
+@media print {
+	@page {
+		margin: 2cm 1.5cm;
+	}
+
+	/* Navigation, controls and forms do nothing on paper. */
+	.starter-header nav,
+	.starter-menu,
+	.starter-theme-toggle,
+	.starter-search-form,
+	.starter-post-nav,
+	.starter-footer nav,
+	.skip-link,
+	.comment-respond,
+	.comment-reply-link,
+	.wp-block-comments-pagination,
+	.wp-block-query-pagination {
+		display: none !important;
+	}
+
+	/* The page frame flows instead of filling the screen. */
+	.wp-site-blocks {
+		display: block;
+		min-block-size: 0;
+	}
+
+	.starter-header,
+	.starter-footer {
+		border: 0;
+		background: none;
+	}
+
+	/* No tinted panels or shadows: they cost ink and printers drop them anyway. */
+	*,
+	*::before,
+	*::after {
+		box-shadow: none !important;
+		text-shadow: none !important;
+	}
+
+	.wp-element-button {
+		border: 1px solid var(--wp--preset--color--contrast);
+		background: none;
+		color: var(--wp--preset--color--contrast);
+	}
+
+	/* A link's address, after it, where the reader can't click. */
+	.wp-block-post-content a[href^="http"]:not(.wp-element-button)::after {
+		content: " (" attr(href) ")";
+		font-size: 0.85em;
+		overflow-wrap: anywhere;
+	}
+
+	/* Every answer prints, open or not. */
+	details::details-content {
+		content-visibility: visible;
+		block-size: auto;
+	}
+
+	summary {
+		list-style: none;
+		font-weight: 700;
+	}
+
+	/* Headings stay with what follows; figures, code and tables stay whole. */
+	h1,
+	h2,
+	h3,
+	h4 {
+		break-after: avoid;
+	}
+
+	img,
+	figure,
+	pre,
+	blockquote,
+	table,
+	details {
+		break-inside: avoid;
+	}
+
+	img {
+		max-inline-size: 100% !important;
+		block-size: auto;
 	}
 }

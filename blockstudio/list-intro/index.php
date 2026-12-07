@@ -42,8 +42,11 @@ if ( is_search() ) {
 		$starter_intro_text   = (string) get_the_author_meta( 'description', $starter_intro_user->ID );
 		$starter_intro_avatar = $starter_intro_user->ID;
 		$starter_intro_note   = '' === trim( $starter_intro_text )
-			/* translators: %s: author's name. */
-			? sprintf( __( 'Everything %s has written here, newest first.', 'blockstudio-theme' ), $starter_intro_user->display_name )
+			? sprintf(
+				/* translators: %s: author's name. */
+				__( 'Everything %s has written here, newest first.', 'blockstudio-theme' ),
+				$starter_intro_user->display_name
+			)
 			: '';
 	}
 } elseif ( is_category() || is_tag() || is_tax() ) {
@@ -51,13 +54,13 @@ if ( is_search() ) {
 	$starter_intro_text  = term_description();
 } elseif ( is_year() ) {
 	/* translators: %s: a year. */
-	$starter_intro_title = sprintf( __( 'Posts from %s', 'blockstudio-theme' ), get_the_date( _x( 'Y', 'yearly archives date format', 'blockstudio-theme' ) ) );
+	$starter_intro_title = sprintf( _x( 'Posts from %s', 'yearly archive title', 'blockstudio-theme' ), get_the_date( _x( 'Y', 'yearly archives date format', 'blockstudio-theme' ) ) );
 } elseif ( is_month() ) {
 	/* translators: %s: a month and year. */
-	$starter_intro_title = sprintf( __( 'Posts from %s', 'blockstudio-theme' ), get_the_date( _x( 'F Y', 'monthly archives date format', 'blockstudio-theme' ) ) );
+	$starter_intro_title = sprintf( _x( 'Posts from %s', 'monthly archive title', 'blockstudio-theme' ), get_the_date( _x( 'F Y', 'monthly archives date format', 'blockstudio-theme' ) ) );
 } elseif ( is_day() ) {
 	/* translators: %s: a date. */
-	$starter_intro_title = sprintf( __( 'Posts from %s', 'blockstudio-theme' ), get_the_date() );
+	$starter_intro_title = sprintf( _x( 'Posts from %s', 'daily archive title', 'blockstudio-theme' ), get_the_date() );
 } elseif ( is_post_type_archive() ) {
 	$starter_intro_title = post_type_archive_title( '', false );
 } elseif ( is_home() ) {

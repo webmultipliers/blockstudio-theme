@@ -8,6 +8,7 @@
 /docs               export-ignore
 /scripts/new-project.php export-ignore
 /scripts/check.php  export-ignore
+/scripts/pot.php    export-ignore
 /AGENTS.md          export-ignore
 /CLAUDE.md          export-ignore
 /CHANGELOG.md       export-ignore

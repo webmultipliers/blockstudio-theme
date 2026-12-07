@@ -50,6 +50,24 @@ test( 'dark scheme: switch, persist, pass axe', async ( { page, isMobile } ) => 
 	expect( await axe( page ) ).toEqual( [] );
 } );
 
+test( 'print: content in the light palette, no navigation or forms', async ( { page } ) => {
+	const light = require( '../theme.json' ).settings.color.palette.find( ( c ) => c.slug === 'contrast' ).color;
+	// The visitor chose dark: paper still gets the light palette.
+	await page.addInitScript( () => localStorage.setItem( 'starter-scheme', 'dark' ) );
+	await page.emulateMedia( { media: 'print' } );
+	await page.goto( '/fixture-comments/', { waitUntil: 'networkidle' } );
+
+	await expect( page.locator( 'html' ) ).toHaveAttribute( 'data-theme', 'dark' );
+	const ink = await page.evaluate( () => getComputedStyle( document.documentElement ).getPropertyValue( '--wp--preset--color--contrast' ).trim() );
+	expect( ink.toLowerCase() ).toBe( light.toLowerCase() );
+
+	await expect( page.locator( 'main h1' ) ).toBeVisible();
+	await expect( page.locator( '.wp-block-comment-content' ).first() ).toBeVisible();
+	for ( const hidden of [ '.starter-header nav', '.starter-theme-toggle', '.starter-post-nav', '.comment-respond' ] ) {
+		await expect( page.locator( hidden ).first(), hidden ).toBeHidden();
+	}
+} );
+
 test.describe( 'without JavaScript', () => {
 	test.use( { javaScriptEnabled: false } );
 
