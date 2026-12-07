@@ -1,5 +1,5 @@
 {
 	"slug": "archive",
 	"title": "Archive",
-	"description": "Category, tag, author and date archives: the archive title and its posts."
+	"description": "Category, tag, author, date and post type archives: one layout, the introduction (starter/list-intro) says which, and the shared post list."
 }

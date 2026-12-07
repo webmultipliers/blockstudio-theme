@@ -76,6 +76,20 @@ post content area that is itself held to the content width cannot bleed.
 *Here:* every template's `core/post-content` is `align="full"` with a
 constrained layout, and `useRootPaddingAwareAlignments` is on.
 
+**One list, many introductions.** The blog, archive and search templates each
+carried their own copy of the post list, so a change had to be made three
+times. *Here:* `parts/post-list` is the list, and `starter/list-intro` reads
+the request to say what the list is: a term and its description, an author
+as a person (avatar, name, biography), a date in words, or the search and
+its count. Category, tag, author and date templates would be copies with a
+different heading, so they don't exist.
+
+**Pages that know what they are.** An empty archive, a search with no
+results and a 404 each say so in words and offer a way on
+(`starter/empty-state`); a single post names its author, links its
+neighbours and its comments render. A sticky post says "Pinned" on the blog
+instead of only sorting first.
+
 ## Tokens and CSS
 
 **One token source.** Three themes kept colours in `tailwind.css` and mirrored

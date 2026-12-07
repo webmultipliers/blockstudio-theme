@@ -89,7 +89,10 @@ Don't revisit these without the owner asking.
 Existing blocks: `site-header`, `site-footer` (placed by the parts),
 `brand`, `theme-toggle` (components), `section` (full-bleed band: the
 `band` field group plus `classes`), `hero`, `features`, `cards` (linked
-cards, optional images), `faq` (`<details>`), `cta`, `stylebook`.
+cards, optional images), `faq` (`<details>`), `cta`, `stylebook`. Template
+blocks that read the request: `list-intro` (the heading of every list),
+`post-meta` (date, author, Pinned, categories), `post-nav` (previous and
+next post), `empty-state` (no results, empty list, 404), `search-form`.
 Compose these before writing a new one. Read a `link` field through
 `Starter\Blocks\link_value( $a, 'id' )` and a `files` field through
 `Starter\Blocks\attachment_id( $a, 'id' )` (then
@@ -103,6 +106,12 @@ row written in a page or pattern can leave a field out.
 - `core/post-content` is `align="full"` with a constrained layout, so
   sections inside it can bleed.
 - Don't add a template that would equal its fallback.
+- Lists of posts are one part, `parts/post-list`, placed by `home`,
+  `archive` and `search`. What differs between them is the introduction,
+  `starter/list-intro`, which reads the request. A new kind of archive gets
+  a voice there, not a template. Left out on purpose: category, tag, author
+  and date templates, per-type singles, embeds and post formats; they fall
+  through to `archive` and `single`.
 - Patterns: `bs-patterns/<name>/pattern.json` + `index.php`, the same markup as
   pages. The name is `starter-<name>` and the category `["starter"]`
   (registered in `inc/setup.php`); the check enforces both. Core and remote

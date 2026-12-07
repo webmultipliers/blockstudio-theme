@@ -4,6 +4,36 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.3.0
+
+Every ordinary list and post page now says what it is.
+
+- One list: the blog, archives and search share `parts/post-list` instead
+  of three copies. Each item shows its title, date, author and excerpt.
+- `starter/list-intro` gives each list its heading: a category or tag with
+  its description, an author with avatar, name and biography (or a sentence
+  that still reads as a person), a month or year in words, a post type
+  archive, or "Results for …" with a count. There are still no category,
+  tag, author or date templates: they would be copies with another heading.
+- `starter/empty-state`: an empty blog or archive, a search with no results
+  and the 404 page say so plainly and link home (and to the blog). The 404
+  page has the search form; the search page keeps its own above the list.
+- `starter/search-form`: one search form for the search page and the 404.
+- Single posts: date, author (linked to their archive) and categories under
+  the title (`starter/post-meta`), the author with their biography after the
+  post, previous and next post (`starter/post-nav`), and comments that
+  actually render: core/comments had no inner blocks, so it printed an
+  empty box. Comment styling comes in the next release.
+- The blog marks a sticky post "Pinned"; archives and search don't, since
+  they don't lift it.
+- Visual change: blog, archives, search, 404 and single posts.
+- `tests/fixtures.sh` adds a category, a tag, an author biography, a dated
+  and a sticky post in CI, and the browser tests now visit category, tag,
+  author, month and empty-search pages and check their headings, the Pinned
+  label, the author link, the post navigation and the comment thread.
+- Checked with `composer check` and the browser tests on WordPress 7.1.5
+  (35 passed, empty PHP error log).
+
 ## 0.2.0
 
 What editors build first, and patterns to start them from.
