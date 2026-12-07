@@ -17,7 +17,9 @@
  *         Composer package. Left out, the owner stays the starter's.
  *
  * It rewrites every text file except vendor/, node_modules/ and .git/, starts
- * a fresh CHANGELOG.md at 0.1.0, and prints what is left to do by hand.
+ * a fresh CHANGELOG.md at 0.1.0, removes the starter's .github/FUNDING.yml
+ * (its sponsor link is not the new project's), and prints what is left to do
+ * by hand.
  * Then run `php scripts/check.php` and `composer update --lock`.
  *
  * @package blockstudio-theme
@@ -105,6 +107,15 @@ foreach ( $it as $file ) {
 		if ( ! $dry ) {
 			file_put_contents( $file->getPathname(), $after );
 		}
+	}
+}
+
+// The starter's sponsor button belongs to the starter, not the new project.
+$funding = $root . '/.github/FUNDING.yml';
+if ( is_file( $funding ) ) {
+	echo ( $dry ? 'would remove ' : 'removed ' ) . ".github/FUNDING.yml\n";
+	if ( ! $dry ) {
+		unlink( $funding );
 	}
 }
 
