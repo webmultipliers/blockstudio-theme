@@ -166,7 +166,7 @@ if ( isset( $opts['baseline'] ) ) {
 		starter_design_fail( '--baseline freezes the boilerplate itself; this theme has its own design. Leave docs/baseline/boilerplate.json as it came.' );
 	}
 	$theme    = Starter\Tokens\read( "$root/theme.json" );
-	$home     = Design\story( (string) file_get_contents( "$root/pages/home/index.php" ), $ns );
+	$home     = Design\story( (string) file_get_contents( "$root/pages/home/index.php" ), $ns, "$root/bs-patterns" );
 	$baseline = Design\fingerprint( $theme, $home ) + [
 		'header' => Design\part_layout( (string) file_get_contents( "$root/parts/header/index.php" ), "bs:$ns-site-header", 'bar' ),
 		'footer' => Design\part_layout( (string) file_get_contents( "$root/parts/footer/index.php" ), "bs:$ns-site-footer", 'compact' ),
@@ -265,7 +265,7 @@ if ( isset( $opts['adopt'] ) ) {
 			'arc'     => 'adopted',
 			'entries' => array_map(
 				static fn ( array $e ): array => array_filter( [ 'block' => $e['block'], 'layout' => $e['layout'], 'job' => '' ] ),
-				Design\story( (string) @file_get_contents( "$root/pages/home/index.php" ), $ns )
+				Design\story( (string) @file_get_contents( "$root/pages/home/index.php" ), $ns, "$root/bs-patterns" )
 			),
 		],
 		'pages'       => [],
@@ -655,7 +655,7 @@ function starter_design_section( array $entry, array $seed, string $ns, string $
 
 $baseline   = is_file( "$root/docs/baseline/boilerplate.json" ) ? starter_design_read( "$root/docs/baseline/boilerplate.json" ) : [];
 $home_file  = "$root/pages/home/index.php";
-$home_story = Design\fingerprint( [], Design\story( (string) @file_get_contents( $home_file ), $ns ) )['home'];
+$home_story = Design\fingerprint( [], Design\story( (string) @file_get_contents( $home_file ), $ns, "$root/bs-patterns" ) )['home'];
 $is_starter = 'boilerplate' === Design\str( $seed, 'status' );
 if ( ! $is_starter && ( ! is_file( $home_file ) || $home_story === ( $baseline['home'] ?? null ) ) ) {
 	$sections = [];

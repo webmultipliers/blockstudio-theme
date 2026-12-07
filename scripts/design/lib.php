@@ -699,11 +699,18 @@ function drift( array $theme, array $tokens ): array {
  * block that does its job (the first theme block inside it, or the section
  * itself when it holds only core blocks) and that block's layout.
  *
- * @param string $source Page markup.
- * @param string $ns     Block namespace (starter, or a project's).
+ * A theme pattern placed at the top level
+ * (`<block name="core/pattern" slug="blockstudio/starter-x" />`) counts as
+ * the sections in `bs-patterns/x/index.php`, so content two pages share can
+ * live once in a pattern and still tell the home page's story.
+ *
+ * @param string $source   Page markup.
+ * @param string $ns       Block namespace (starter, or a project's).
+ * @param string $patterns The theme's bs-patterns folder, to read placed patterns; empty to skip.
+ * @param int    $nest     Nesting guard for patterns that place patterns.
  * @return list<array{block: string, layout: string}>
  */
-function story( string $source, string $ns ): array {
+function story( string $source, string $ns, string $patterns = '', int $nest = 0 ): array {
 	$source = (string) preg_replace( '/<!--.*?-->/s', '', $source );
 	$void   = [ 'img', 'br', 'hr', 'input', 'meta', 'link', 'source', 'col', 'wbr' ];
 	$depth  = 0;
@@ -722,7 +729,15 @@ function story( string $source, string $ns ): array {
 			continue;
 		}
 
-		if ( 0 === $depth ) {
+		if ( 0 === $depth && 'block' === $name && '' !== $patterns && $nest < 3
+			&& preg_match( '/\sname=(["\'])core\/pattern\1/', $attrs )
+			&& preg_match( '/\sslug=(["\'])(?:blockstudio\/)?' . preg_quote( $ns, '/' ) . '-([a-z0-9-]+)\1/', $attrs, $slug )
+			&& is_readable( "$patterns/{$slug[2]}/index.php" ) ) {
+			foreach ( story( (string) file_get_contents( "$patterns/{$slug[2]}/index.php" ), $ns, $patterns, $nest + 1 ) as $entry ) {
+				++$index;
+				$out[ $index ] = $entry + [ 'inner' => true ];
+			}
+		} elseif ( 0 === $depth ) {
 			++$index;
 			$out[ $index ] = [
 				'block'  => '' !== $theme ? $theme : $name,

@@ -379,7 +379,7 @@ if ( ! is_file( $seed_file ) ) {
 		// The home page tells the seed's story: the same sections, in order,
 		// each identified by the theme block that does its job.
 		$home_file = "$root/pages/home/index.php";
-		$home      = Starter\Design\story( (string) @file_get_contents( $home_file ), $ns );
+		$home      = Starter\Design\story( (string) @file_get_contents( $home_file ), $ns, "$root/bs-patterns" );
 		$entries   = (array) Starter\Design\get( $seed, 'home.entries' );
 		$have      = array_map( static fn ( array $e ): string => $e['block'], $home );
 		$want      = array_map( static fn ( $e ): string => Starter\Design\str( (array) $e, 'block' ), $entries );

@@ -142,6 +142,10 @@ and Blockstudio does not fill it from the default.
   pages. The name is `starter-<name>` and the category `["starter"]`
   (registered in `inc/setup.php`); the check enforces both. Core and remote
   patterns stay off, so a section editors should reach for gets a pattern.
+  Content two pages share is a pattern placed in each with
+  `<block name="core/pattern" slug="blockstudio/starter-<name>" />`
+  (Blockstudio registers patterns under `blockstudio/`); the design check
+  reads it as the sections inside.
 - Pages: `pages/<name>/page.json` + `index.php` (markup) or `index.md`.
   `templateLock: "all"` for pages that live in files; `false` when editors
   may change them. A `description` becomes the excerpt, and

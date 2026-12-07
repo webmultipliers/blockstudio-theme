@@ -29,7 +29,7 @@
   <bs:starter-hero level="h2" layout="cover" eyebrow="Hero: cover" heading="Words on a panel over an image." text="The image fills the band; the panel keeps the words readable." imageLabel="A wide view" primary='{"url":"#stylebook-layouts","title":"Main link"}' />
 </bs:starter-section>
 <bs:starter-section tone="surface">
-  <bs:starter-hero level="h2" layout="statement" eyebrow="Hero: statement" heading="One very large line." text="For sites whose first sentence is the point." primary='{"url":"#stylebook-layouts","title":"Main link"}' />
+  <bs:starter-hero level="h2" layout="statement" eyebrow="Hero: statement" heading="One very large line." text="For sites whose first sentence is the point." primary='{"url":"#stylebook-layouts","title":"Main link"}' secondary='{"url":"#stylebook-layouts","title":"Second link"}' />
 </bs:starter-section>
 <bs:starter-section tone="base" layout="split" rail="Section: split" railText="A rail of context beside the words.">
   <p>A section's split layout puts a short heading and line on one side and any blocks on the other. The motif, when a section turns it on, sits behind the band.</p>

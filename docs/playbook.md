@@ -178,8 +178,17 @@ and say plainly if another one is a variant of a kit block (a process
 list drawn differently from `steps`).
 
 Content shown on more than one page (a product range on the home page and
-its own page) lives once: a block whose items default to that content, or
-a pattern both pages place. Two hand-kept copies drift.
+its own page, the booking steps on the home and Book pages) lives once:
+
+- in a block of the site's own, as the defaults of its fields, which both
+  pages place without attributes; or
+- in a pattern, `bs-patterns/<name>/` (a section and its blocks, kit
+  blocks included), placed in each page with
+  `<block name="core/pattern" slug="blockstudio/starter-<name>" />`. The
+  check reads a placed pattern as the sections inside it, so the home
+  page's story still matches the seed.
+
+Two hand-kept copies drift.
 
 Then compose the rest of each page, reaching for things in this order:
 

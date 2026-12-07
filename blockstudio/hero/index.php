@@ -6,7 +6,7 @@
  * - split: the words beside an image (either side from lg up).
  * - cover: the image fills the block; the words sit on a base-coloured
  *   panel over it, so their contrast never depends on the photograph.
- * - statement: an oversized heading in the display face and one action.
+ * - statement: an oversized heading in the display face, then the links.
  *
  * Split and cover render starter/placeholder until an image is chosen, so
  * the layout is finished before the owner sends photographs. Links are
@@ -30,7 +30,7 @@ $starter_hero_start   = 'start' === \Starter\Blocks\text( $a, 'side' );
 $starter_hero_links   = array_filter(
 	[
 		'primary'   => \Starter\Blocks\link_value( $a, 'primary' ),
-		'secondary' => 'statement' === $starter_hero_layout ? null : \Starter\Blocks\link_value( $a, 'secondary' ),
+		'secondary' => \Starter\Blocks\link_value( $a, 'secondary' ),
 	]
 );
 ?>

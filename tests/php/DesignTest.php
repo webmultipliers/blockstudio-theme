@@ -148,6 +148,24 @@ final class DesignTest extends TestCase {
 		);
 	}
 
+	public function test_story_counts_a_placed_pattern_as_its_own_sections(): void {
+		$patterns = sys_get_temp_dir() . '/starter-story-' . getmypid();
+		@mkdir( "$patterns/booking-steps", 0777, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- may exist from an earlier run.
+		file_put_contents( "$patterns/booking-steps/index.php", '<bs:starter-section><bs:starter-steps heading="Next" /></bs:starter-section>' );
+
+		$source = '<bs:starter-hero layout="split" /><block name="core/pattern" slug="blockstudio/starter-booking-steps" /><block name="core/pattern" slug="blockstudio/starter-missing" />';
+
+		$this->assertSame(
+			[
+				[ 'block' => 'hero', 'layout' => 'split' ],
+				[ 'block' => 'steps', 'layout' => '' ],
+				[ 'block' => 'block', 'layout' => '' ],
+			],
+			Design\story( $source, 'starter', $patterns )
+		);
+		$this->assertSame( 'block', Design\story( $source, 'starter' )[1]['block'], 'Without the folder a pattern is an unknown section.' );
+	}
+
 	public function test_set_attribute_replaces_or_adds_one_attribute(): void {
 		$source = '<bs:starter-site-header layout="bar" />';
 

@@ -4,6 +4,42 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.8.2
+
+The second site built on the design step (a bike repair co-op, Bold
+direction) passed every check on the first run, and the 0.8.1 fix for
+relative `--answers` paths worked from a linked folder. It found three
+more things in the boilerplate.
+
+- **The header's action button stays on screen on phones.** In the bar
+  and centred layouts it sat only inside the Menu dropdown below the lg
+  breakpoint, and in the minimal layout it was hidden there too. A site
+  that puts an action in its header has made it the one thing to do, so it
+  now sits beside the Menu button at every width, in a smaller size on
+  phones, and no longer repeats inside the menu. The centred layout no
+  longer wraps the button onto a second line at 360px.
+- **The statement hero keeps its second link.** It dropped `secondary`
+  without a word; it now shows both links, as the other layouts do. The
+  stylebook preview carries one.
+- **Shared content can live once even when the home story needs it.** A
+  theme pattern placed in a page
+  (`<block name="core/pattern" slug="blockstudio/starter-x" />`) now
+  counts, for the design check, as the sections inside it. Steps shown on
+  the home page and an inner page go in one pattern both pages place,
+  instead of two copies the "content lives once" rule forbade and the home
+  story required. The playbook and AGENTS.md say how.
+
+Visual changes: the header on phones shows the action button beside
+Menu when the site sets one (none in the boilerplate's own header; the
+stylebook's centred preview shows it); a statement hero with a second link
+shows it.
+
+Checked with `composer check` (58 unit tests, one new for placed
+patterns, PHPCS, PHPStan), the browser suite at desktop and phone width,
+a page placing `blockstudio/starter-cta` rendered on a local WordPress
+and passing the check, and the three header layouts screenshotted at
+360px with no horizontal scroll.
+
 ## 0.8.1
 
 The first site built on 0.8.0 (a candle maker, Crafted direction, always
