@@ -98,11 +98,11 @@ function translate_patterns(): void {
 
 		unset( $pattern['name'] );
 		// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- the title comes from pattern.json, translated with core's pattern context.
-		$pattern['title'] = translate_with_gettext_context( $pattern['title'], 'Pattern title', 'blockstudio-theme' );
+		$pattern['title'] = _x( $pattern['title'], 'Pattern title', 'blockstudio-theme' );
 
 		if ( is_string( $pattern['description'] ?? null ) && '' !== $pattern['description'] ) {
 			// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- as above, from pattern.json.
-			$pattern['description'] = translate_with_gettext_context( $pattern['description'], 'Pattern description', 'blockstudio-theme' );
+			$pattern['description'] = _x( $pattern['description'], 'Pattern description', 'blockstudio-theme' );
 		}
 
 		/**

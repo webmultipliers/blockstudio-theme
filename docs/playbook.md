@@ -54,16 +54,23 @@ If a vertical below fits, start from its shape.
 ### 2. Start the project (fresh copy only)
 
 ```sh
-php scripts/new-project.php --name="Hearth & Vine" --slug=hearth-vine-theme --ns=hearthvine
+php scripts/new-project.php --name="Hearth & Vine" --slug=hearth-vine-theme --ns=hearthvine \
+  --author="Hearth & Vine" --author-uri=https://hearthvine.example --repo=owner/hearth-vine-theme
 ```
 
-It renames the namespace everywhere and prints what is left by hand. The
+It renames the namespace everywhere, prints the theme header it wrote and
+what is left by hand (the Description in `style.css` among it). Leave out
+`--author` or `--repo` and the starter's values stay; the summary says so.
+If the copy came from `git clone` rather than a template, it still carries
+the starter's history: `rm -rf .git && git init` before the first commit. The
 block names in this file (`hero`, `cards`, ...) stay the same; only their
 prefix changes.
 
 ### 3. Set the design system in `theme.json`
 
-Change values, not structure.
+Change values, not structure, and change them in place: edit the lines
+that hold the values. Loading theme.json in a script and writing it back
+reformats the whole file and buries a 15-line change in a 350-line diff.
 
 - **Palette**: keep the eight names (`base`, `surface`, `contrast`,
   `muted`, `line`, `primary`, `on-primary`, `accent`) and their roles:
@@ -146,9 +153,19 @@ real image should show. Links point at pages that exist.
 ```sh
 composer check                     # theme rules, unit tests, PHPCS, PHPStan
 bash scripts/post-deploy.sh --path=/path/to/wordpress   # pages synced
-bash tests/fixtures.sh --path=/path/to/wordpress        # test content
-SITE_URL=http://localhost:8080 WP_PASS=... npx playwright test
+SITE_URL=http://localhost:8080 WP_PASS=... npx playwright test tests/demo.spec.js
 SITE_URL=http://localhost:8080 npm run lighthouse       # performance budget, before launch
+```
+
+`tests/theme.spec.js` needs the test content from `tests/fixtures.sh`
+(posts, comments, an author biography, a sticky post), which you don't want
+on a site you will show anyone, and there is no undo for it. So a demo site
+runs `demo.spec.js` only, as above; the full suite runs in CI on every pull
+request, or locally on a throwaway install:
+
+```sh
+bash tests/fixtures.sh --path=/path/to/throwaway/wordpress
+SITE_URL=http://localhost:8081 WP_PASS=... npx playwright test
 ```
 
 Replace `tests/demo.spec.js` with one `checkPage()` per page the site
@@ -194,10 +211,10 @@ assumptions, and carry on.
 
 ## Done
 
-- `composer check` passes with no findings.
+- `composer check` passes with no findings (no errors and no warnings).
 - The browser tests pass at desktop and phone width (`theme.spec.js`
-  unchanged but for a line per added template, `demo.spec.js` rewritten
-  for the site's pages).
+  unchanged but for a line per added template, and green in CI;
+  `demo.spec.js` rewritten for the site's pages).
 - Every page from step 4 exists in `pages/` and, where it should, in
   `inc/nav.php`.
 - `theme.json` and `tailwind.css` are committed together; `/stylebook`

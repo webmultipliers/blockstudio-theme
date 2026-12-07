@@ -221,7 +221,7 @@ What the theme takes from them, and where it shows:
   contrast) and `inc/blocks.php` (field reads, rows, band, link and
   attachment values). No WordPress is loaded; a file that needs WordPress functions
   adds Brain Monkey with its first test.
-- `composer lint`: WordPress VIP coding standards.
+- `composer lint`: WordPress VIP coding standards. Warnings fail it too.
 - `composer analyse`: Blockstudio PHPStan, `extreme-theme` preset (fields,
   block tags, schemas, escaping, Tailwind, JavaScript, Interactivity API,
   store names). No baseline: fix findings.
@@ -262,11 +262,16 @@ running site, and CI runs them.
 Never loosen a check to get green.
 
 Locally: `composer install && composer check`. For the browser checks, any
-WordPress with the theme active and `scripts/post-deploy.sh` run: add test
-content with `bash tests/fixtures.sh --path=...`, then
+WordPress with the theme active (copied or symlinked) and
+`scripts/post-deploy.sh` run: add test content with
+`bash tests/fixtures.sh --path=...`, then
 `SITE_URL=... WP_PASS=... npx playwright test` (Playwright logs in once,
-`tests/global-setup.js`, so `WP_PASS` is the admin password). With PHP's
-built-in server pass `tests/router.php` as CI does. `npm run lighthouse`
+`tests/global-setup.js`, so `WP_PASS` is the admin password). The fixtures
+stay on the site, so run `theme.spec.js` on a throwaway install and only
+`demo.spec.js` on a site someone will see. `WP_CLI` replaces the `wp`
+command in both shell scripts; `IGNORE_HTTPS_ERRORS=1` accepts an
+untrusted local certificate. With PHP's built-in server pass
+`tests/router.php` as CI does. `npm run lighthouse`
 takes `CHROME_PATH=...` if Playwright's own Chromium is not installed.
 
 ## Deploy

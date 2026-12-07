@@ -4,6 +4,41 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.7.4
+
+Setting up the first real site from this theme, on a local WordPress, went
+well but snagged at the edges. This release smooths those edges. Nothing a
+visitor sees changes.
+
+- `scripts/new-project.php` takes `--author`, `--author-uri` and `--repo`,
+  and prints the theme header it wrote, marking each value it kept from
+  the starter. Before, it kept the starter's Author and a GitHub owner
+  without saying so. The Description is now on its list of things to do
+  by hand.
+- `scripts/post-deploy.sh` and `tests/fixtures.sh` read the WP-CLI command
+  from `WP_CLI` (default `wp`), for local tools whose own `wp` is a wrapper.
+- `IGNORE_HTTPS_ERRORS=1` lets the browser checks, login included, run
+  against a local HTTPS site with an untrusted certificate.
+- `composer lint` fails on warnings as well as errors, and a fresh project
+  has none: the VIP file-write rules are off for `scripts/` (command-line
+  tools whose job is writing the theme's files), and pattern titles are
+  translated with `_x()` instead of the low-level function it calls.
+- The README, AGENTS.md and the playbook now say: a symlinked theme works;
+  pass `WP_PASS`, since local tools generate the password; run
+  `theme.spec.js` on a throwaway install because its fixtures stay on the
+  site, and only `demo.spec.js` on a site someone will see; edit theme.json
+  values in place rather than re-serializing it; drop the starter's git
+  history after a plain clone; and `brew upgrade node` when node can't load
+  a library.
+
+Checked: PHPCS (no errors, no warnings), PHPStan and the theme checks pass.
+The full browser suite (83 passed, 1 skipped) passes on a WordPress whose
+theme folder is a symlink to a copy outside it, with fixtures created
+through `WP_CLI`, and again over HTTPS with a self-signed certificate and
+`IGNORE_HTTPS_ERRORS=1`; without the setting the login fails on the
+certificate. `new-project.php` was run on a fresh copy with and without
+the new flags, and `scripts/check.php` passed afterwards.
+
 ## 0.7.2
 
 The header, the content and the footer now meet with no gap. WordPress

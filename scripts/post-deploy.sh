@@ -28,7 +28,13 @@
 #
 #     bash .../scripts/post-deploy.sh --reset --path=/path/to/wordpress
 #
-# Uses only wp and php, no jq: not every host has it.
+# Uses only wp and php, no jq: not every host has it. WP_CLI overrides the
+# wp command, for a local tool that wraps WP-CLI or a phar on its own path:
+#
+#     WP_CLI="php ~/bin/wp-cli.phar" bash scripts/post-deploy.sh --path=...
+#
+# It must be WP-CLI itself, not a wrapper that calls `wp` again: a `wp`
+# script that runs the local tool's own `wp` command can call itself forever.
 set -euo pipefail
 
 reset=0
@@ -41,7 +47,8 @@ for arg in "$@"; do
 	fi
 done
 
-wp_cmd=(wp ${wp_args[@]+"${wp_args[@]}"})
+read -r -a wp_bin <<< "${WP_CLI:-wp}"
+wp_cmd=("${wp_bin[@]}" ${wp_args[@]+"${wp_args[@]}"})
 sync_args=(bs pages sync --format=json)
 report=$(mktemp)
 trap 'rm -f "$report"' EXIT
