@@ -4,7 +4,7 @@
   <bs:starter-post-meta />
   <block name="core/post-featured-image" align="wide" />
   <block name="core/post-content" align="full" layout='{"type":"constrained"}' />
-  <block name="core/post-terms" term="post_tag" prefix="Tagged: " />
+  <bs:starter-post-meta context="tags" />
   <block name="core/post-author" showAvatar="true" showBio="true" avatarSize="48" className="starter-post-author" />
   <bs:starter-post-nav />
   <block name="core/comments" className="starter-comments">

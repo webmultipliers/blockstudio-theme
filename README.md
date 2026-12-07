@@ -6,8 +6,9 @@ taught us, in one place, with checks that catch the mistakes that used to
 reach production. [docs/lessons.md](docs/lessons.md) has every lesson.
 
 - **One token source.** `theme.json` holds every colour, font, size, space,
-  radius, shadow and breakpoint. Tailwind's theme is built from it on every
-  compile, so the Site Editor, core blocks and utilities never drift.
+  radius, shadow and breakpoint. Tailwind's theme is generated from it
+  (`composer tokens`, and the check fails on drift), so the Site Editor,
+  core blocks and utilities never drift.
   Colours changed in Site Editor > Styles restyle core blocks only, not
   utilities or the dark scheme: change `theme.json` and run `composer tokens`.
 - **No build step.** Blockstudio compiles Tailwind v4 on the server from the
@@ -128,7 +129,7 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | `blockstudio/fields/<name>/` | Field groups more than one block uses (`band`: tone, width, space), placed with `{"type": "custom/<name>"}`. |
 | `blockstudio/global/` | Site-wide CSS, print styles included (`init.php` must stay: it is what makes Blockstudio load the folder). |
 | `languages/` | `blockstudio-theme.pot`, written by `composer pot` and checked by CI; a project's `.po`/`.mo` files go beside it. |
-| `templates/` | `index.html` (native, the block-theme flag) and Blockstudio templates: front-page, page, single, home, archive, search, 404, attachment, and `full-width` (a page template editors can pick). Category, tag, author and date pages use `archive`; `starter/list-intro` gives each its own heading. |
+| `templates/` | `index.html` (native, the block-theme flag) and Blockstudio templates: front-page, page, single, home, archive, search, 404, attachment, and `full-width` (a page template editors can pick). Category, tag, author and date pages use `archive`; `starter/list-intro` gives each its own heading, and the 404 page its own. |
 | `parts/` | Header and footer parts, each placing its block, and `post-list`: the one list of posts the blog, archives and search share. |
 | `bs-patterns/` | Inserter patterns built from the theme's blocks: page opening, card grid, FAQ, call to action, text section. |
 | `pages/` | File-backed pages: home, about (Markdown), blog (the posts page), stylebook (private). |
@@ -136,7 +137,7 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | `scripts/post-deploy.sh` | Page sync and cache refresh after a deploy; `--reset` makes staging match the files. Ships with the theme. |
 | `scripts/rename-field.php`, `scripts/reset-staging.php` | WP-CLI helpers for `docs/runbook.md`: move stored values when a block field is renamed; the staging reset. Ship with the theme. |
 | `scripts/check.php` | The theme's own rules. |
-| `scripts/tokens.php` | Writes `tailwind.css` from theme.json (`composer tokens`). |
+| `scripts/tokens.php` | Writes `tailwind.css` from theme.json (`composer tokens`). Development only, like `check.php`, `pot.php` and `new-project.php`: none of them is in the release zip, and each runs only from the command line. |
 | `scripts/pot.php` | Writes the translation template (`composer pot`, needs WP-CLI); `--check` is CI's drift check. |
 | `scripts/new-project.php` | Renames the boilerplate for a new project. |
 | `tests/theme.spec.js` | Browser checks of the theme that hold on any site (Playwright + axe, keyboard). Keep it in a new project. |

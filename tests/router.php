@@ -12,6 +12,11 @@
  * @package blockstudio-theme
  */
 
+// Only PHP's built-in server runs it; anywhere else it does nothing.
+if ( 'cli-server' !== PHP_SAPI ) {
+	exit;
+}
+
 $starter_root = rtrim( (string) $_SERVER['DOCUMENT_ROOT'], '/' );
 $starter_path = (string) parse_url( (string) $_SERVER['REQUEST_URI'], PHP_URL_PATH );
 

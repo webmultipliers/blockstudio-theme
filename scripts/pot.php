@@ -20,6 +20,12 @@
  * @package blockstudio-theme
  */
 
+// A command-line tool. On a host that deploys the repository, this file is
+// reachable over the web too; it must do nothing there.
+if ( 'cli' !== PHP_SAPI ) {
+	exit;
+}
+
 $root   = dirname( __DIR__ );
 $domain = 'blockstudio-theme';
 $target = "$root/languages/$domain.pot";

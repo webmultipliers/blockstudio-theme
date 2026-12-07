@@ -11,10 +11,13 @@
  *   username; without a biography, a sentence that still reads as a person;
  * - date: the year, month or day in words, in the site's language;
  * - post type archive: its name;
- * - search: what was searched for and how many results.
+ * - search: what was searched for and how many results;
+ * - a missing page (404): says so, before starter/empty-state offers a way on.
  *
  * That is why the theme has no category, tag, author or date templates:
- * they would be copies of the archive with a different heading.
+ * they would be copies of the archive with a different heading. The 404
+ * heading lives here too, because words written in a template's markup are
+ * never translated.
  *
  * @package blockstudio-theme
  */
@@ -26,7 +29,10 @@ $starter_intro_text   = '';
 $starter_intro_avatar = 0;
 $starter_intro_note   = '';
 
-if ( is_search() ) {
+if ( is_404() ) {
+	$starter_intro_title = __( 'Page not found', 'blockstudio-theme' );
+	$starter_intro_note  = __( 'The page you asked for is not here. It may have moved, or the address may be mistyped.', 'blockstudio-theme' );
+} elseif ( is_search() ) {
 	$starter_intro_query = $GLOBALS['wp_query'] ?? null;
 	$starter_intro_found = $starter_intro_query instanceof WP_Query ? $starter_intro_query->found_posts : 0;
 	/* translators: %s: the search terms. */

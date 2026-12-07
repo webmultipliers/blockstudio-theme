@@ -4,7 +4,7 @@
 	"title": "List introduction",
 	"category": "starter",
 	"icon": "excerpt-view",
-	"description": "The heading and introduction above a list of posts: the blog, a category or tag, an author, a date, or search results. Says what the list is.",
+	"description": "The heading and introduction above a list of posts: the blog, a category or tag, an author, a date, or search results; on a missing page, that it is missing. Says what the page is.",
 	"supports": {
 		"html": false,
 		"inserter": false
