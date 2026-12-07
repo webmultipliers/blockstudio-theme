@@ -148,6 +148,24 @@ final class DesignTest extends TestCase {
 		);
 	}
 
+	public function test_story_counts_a_placed_pattern_as_its_own_sections(): void {
+		$patterns = sys_get_temp_dir() . '/starter-story-' . getmypid();
+		@mkdir( "$patterns/booking-steps", 0777, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- may exist from an earlier run.
+		file_put_contents( "$patterns/booking-steps/index.php", '<bs:starter-section><bs:starter-steps heading="Next" /></bs:starter-section>' );
+
+		$source = '<bs:starter-hero layout="split" /><block name="core/pattern" slug="blockstudio/starter-booking-steps" /><block name="core/pattern" slug="blockstudio/starter-missing" />';
+
+		$this->assertSame(
+			[
+				[ 'block' => 'hero', 'layout' => 'split' ],
+				[ 'block' => 'steps', 'layout' => '' ],
+				[ 'block' => 'block', 'layout' => '' ],
+			],
+			Design\story( $source, 'starter', $patterns )
+		);
+		$this->assertSame( 'block', Design\story( $source, 'starter' )[1]['block'], 'Without the folder a pattern is an unknown section.' );
+	}
+
 	public function test_set_attribute_replaces_or_adds_one_attribute(): void {
 		$source = '<bs:starter-site-header layout="bar" />';
 
@@ -237,6 +255,21 @@ final class DesignTest extends TestCase {
 
 		$seed['palette']['scheme'] = 'dark';
 		$this->assertStringNotContainsString( 'palette.scheme', implode( "\n", Design\problems( $seed, $directions, $catalogue ) ) );
+	}
+
+	public function test_a_closing_cta_above_a_statement_footer_is_a_caution(): void {
+		$seed                    = self::seed( 'bold', '#111111' );
+		$seed['home']['entries'] = [ [ 'block' => 'hero', 'job' => 'a' ], [ 'block' => 'cta', 'job' => 'b' ] ];
+
+		$seed['footer']['layout'] = 'statement';
+		$this->assertCount( 1, Design\cautions( $seed ) );
+
+		$seed['footer']['layout'] = 'compact';
+		$this->assertSame( [], Design\cautions( $seed ) );
+
+		$seed['footer']['layout']  = 'statement';
+		$seed['home']['entries'][] = [ 'block' => 'faq', 'job' => 'c' ];
+		$this->assertSame( [], Design\cautions( $seed ) );
 	}
 
 	public function test_no_direction_keeps_the_boilerplates_type_sizes(): void {

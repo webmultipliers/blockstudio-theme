@@ -206,6 +206,8 @@ test( 'the stylebook shows tokens, every design layout and core blocks to an edi
 	for ( const layout of [ 'bar', 'centred', 'minimal' ] ) {
 		await expect( layouts.locator( `.starter-header[data-layout="${ layout }"]` ) ).toBeVisible();
 	}
+	// A header action is on screen at every width, once (the centred preview has one).
+	await expect( layouts.locator( '.starter-header[data-layout="centred"] a.wp-element-button:visible' ) ).toHaveCount( 1 );
 	for ( const layout of [ 'compact', 'columns', 'statement' ] ) {
 		await expect( layouts.locator( `.starter-footer[data-layout="${ layout }"]` ) ).toBeVisible();
 	}
