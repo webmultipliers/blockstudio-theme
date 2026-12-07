@@ -1,6 +1,8 @@
 <?php
 /**
  * PHPUnit bootstrap: the constants inc/ files expect, and the files under test.
+ * inc/blocks.php is pure but for anchor(), which needs sanitize_title() and
+ * is checked in the browser instead (tests/demo.spec.js, the FAQ link).
  *
  * @package blockstudio-theme
  */
@@ -10,3 +12,4 @@ define( 'STARTER_PATH', dirname( __DIR__, 2 ) );
 
 require dirname( __DIR__, 2 ) . '/vendor/autoload.php';
 require STARTER_PATH . '/inc/tokens.php';
+require STARTER_PATH . '/inc/blocks.php';

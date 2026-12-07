@@ -74,7 +74,10 @@ try {
 			runs.push( result );
 		}
 
-		// The median run by performance score stands for the page.
+		// The median run by performance score stands for the page: its scores
+		// and its resources (bytes and requests are the same in every run).
+		// Timings below are the median of each metric across all runs, so one
+		// slow paint in an otherwise median run does not decide them.
 		const scoreOf = ( r ) => r.lhr.categories.performance?.score ?? 0;
 		const mid = median( runs.map( scoreOf ) );
 		const chosen = runs.find( ( r ) => scoreOf( r ) === mid );

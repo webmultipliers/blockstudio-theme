@@ -4,6 +4,50 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.6.2
+
+Fixes from a second outside review, each checked against the code and
+Blockstudio 7.7.15's source first.
+
+- Blocks read their fields through helpers that tolerate a missing value
+  (`Starter\Blocks\text()`, `rows()`). A repeater row written by hand in a
+  page or pattern can leave a field out, and Blockstudio does not fill it
+  from the default, so `features`, `cards` and `faq` warned on such a row.
+  Unit tests for every helper in `inc/blocks.php` now feed them those shapes.
+- Hero and call to action print no empty heading when the heading is
+  cleared, as cards, features and FAQ already did.
+- FAQ answers get ids that stay unique on the page: a repeated question gets
+  `-2`, and one made only of punctuation gets `question`. The search field's
+  id is unique per form, so two forms on a page keep their labels.
+- `templates/index.html`, the fallback used only without Blockstudio, said
+  "Nothing here yet." in English whatever the site's language; it now shows
+  core's search form, which WordPress translates. `scripts/check.php` fails
+  on words written in any template or part source.
+- `inc/tailwind.php` reports (with WordPress's own notice, which CI's empty
+  error log catches) if Blockstudio's Tailwind source ever stops starting
+  with `@import "tailwindcss"`, instead of letting Preflight back in quietly.
+- The staging reset no longer stops at 500 pages or customizations, and its
+  before-and-after snapshot is an option deleted after the report, not a
+  transient that could expire mid-reset. The field rename says "changed"
+  (it counts a value dropped where the new name already had one) and the
+  runbook says which post types get revisions.
+- `scripts/check.php` also fails when an `inc/` file's `bootstrap()` is not
+  called from `functions.php`, when a template has no entry in
+  `tests/theme.spec.js` (front page and a plain page are now visited, from a
+  new fixture page), and on PHP in any block folder without the ABSPATH
+  guard; it reads either quote style in block names and store names.
+- Two more contrast pairs are measured: links and the accent on the
+  surface colour.
+- Docs: field-reading helpers in AGENTS.md; what `composer check` does not
+  cover (the .pot, browser checks, the budget); how the Lighthouse script
+  samples; lessons for rows written in markup, the wp-env and CI match, and
+  which contrast pairs are listed.
+- Visual change: none on the sample pages; an empty hero or call-to-action
+  heading no longer leaves a gap.
+- Checked: `php scripts/check.php` passes, and fails on each new rule when
+  broken on purpose; 26 unit tests pass; `php scripts/pot.php --check` is
+  current.
+
 ## 0.6.1
 
 Fixes from a full review of the code and the docs.

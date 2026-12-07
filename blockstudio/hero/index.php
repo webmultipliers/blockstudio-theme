@@ -10,8 +10,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$starter_hero_tag   = 'h2' === $a['level'] ? 'h2' : 'h1';
-$starter_hero_links = array_filter(
+$starter_hero_tag     = 'h2' === \Starter\Blocks\text( $a, 'level' ) ? 'h2' : 'h1';
+$starter_hero_heading = \Starter\Blocks\text( $a, 'heading' );
+$starter_hero_text    = \Starter\Blocks\text( $a, 'text' );
+$starter_hero_links   = array_filter(
 	[
 		'primary'   => \Starter\Blocks\link_value( $a, 'primary' ),
 		'secondary' => \Starter\Blocks\link_value( $a, 'secondary' ),
@@ -19,10 +21,12 @@ $starter_hero_links = array_filter(
 );
 ?>
 <div useBlockProps class="starter-hero flex flex-col items-start gap-m py-l">
-	<<?php echo tag_escape( $starter_hero_tag ); ?> class="m-0 max-w-[20ch] text-huge"><?php echo esc_html( $a['heading'] ); ?></<?php echo tag_escape( $starter_hero_tag ); ?>>
+	<?php if ( '' !== $starter_hero_heading ) : ?>
+		<<?php echo tag_escape( $starter_hero_tag ); ?> class="m-0 max-w-[20ch] text-huge"><?php echo esc_html( $starter_hero_heading ); ?></<?php echo tag_escape( $starter_hero_tag ); ?>>
+	<?php endif; ?>
 
-	<?php if ( '' !== trim( $a['text'] ) ) : ?>
-		<p class="m-0 max-w-[60ch] text-large text-muted"><?php echo esc_html( $a['text'] ); ?></p>
+	<?php if ( '' !== $starter_hero_text ) : ?>
+		<p class="m-0 max-w-[60ch] text-large text-muted"><?php echo esc_html( $starter_hero_text ); ?></p>
 	<?php endif; ?>
 
 	<?php if ( $starter_hero_links ) : ?>

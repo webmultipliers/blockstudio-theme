@@ -96,11 +96,16 @@ and of the 404 page), `post-meta` (date, author, Pinned, categories;
 `context="tags"` for the tags under a post), `post-nav` (previous and
 next post), `empty-state` (no results, empty list, 404), `search-form`,
 `attachment` (the file on an attachment page).
-Compose these before writing a new one. Read a `link` field through
-`Starter\Blocks\link_value( $a, 'id' )` and a `files` field through
-`Starter\Blocks\attachment_id( $a, 'id' )` (then
-`wp_get_attachment_image()`). They take the row and key because a repeater
-row written in a page or pattern can leave a field out.
+Compose these before writing a new one. Read fields through the helpers in
+`inc/blocks.php`, never as `$a['id']` or `$row['id']`: text and selects
+through `Starter\Blocks\text( $a, 'id' )`, a repeater through
+`Starter\Blocks\rows( $a, 'id', 'required-field' )` (it drops rows without
+that field), a `link` through `Starter\Blocks\link_value( $a, 'id' )`, a
+`files` field through `Starter\Blocks\attachment_id( $a, 'id' )` (then
+`wp_get_attachment_image()`), and an element a URL fragment opens gets its
+id from `Starter\Blocks\anchor()`. They take the fields and the key
+because a repeater row written in a page or pattern can leave a field out,
+and Blockstudio does not fill it from the default.
 
 ## Templates, parts, patterns, pages
 
@@ -196,15 +201,20 @@ What the theme takes from them, and where it shows:
 
 - `php scripts/check.php`: the rules in `docs/lessons.md` no other tool knows
   (blockstudio objects, init files, components and unknown blocks in
-  sources, block name prefixes, the native index template, versions, token
-  collisions, dark palette completeness, contrast, colour literals, `@use`,
-  enqueues in blocks, ABSPATH guards, command-line guards on `scripts/` and
-  `tests/` tools, PHP in markup sources, `tailwind.css`
-  drift, slugs WordPress would rewrite, the bootstrap pattern in `inc/`,
-  store names, every block and pattern named in `docs/playbook.md`).
-- `composer test`: PHPUnit on the theme's pure PHP (`tests/php`), today
-  `inc/tokens.php`: presets, kebab-case slugs, the Tailwind theme, WCAG
-  contrast. No WordPress is loaded; a file that needs WordPress functions
+  sources, a manifest and source in every template, part and pattern
+  folder, pattern names and category, block name prefixes, the native
+  index template, versions, token collisions, dark palette completeness,
+  contrast, colour literals, `@use`, enqueues in blocks, ABSPATH guards,
+  command-line guards on `scripts/` and `tests/` tools, PHP in markup
+  sources, words in template and part sources, `tailwind.css` drift, slugs
+  WordPress would rewrite, the bootstrap pattern in `inc/` (and every
+  `bootstrap()` called), store names, every block and pattern named in
+  `docs/playbook.md`, `.wp-env.json` matching CI's WordPress and PHP, and
+  every template visited by `tests/theme.spec.js`).
+- `composer test`: PHPUnit on the theme's pure PHP (`tests/php`):
+  `inc/tokens.php` (presets, kebab-case slugs, the Tailwind theme, WCAG
+  contrast) and `inc/blocks.php` (field reads, rows, band, link and
+  attachment values). No WordPress is loaded; a file that needs WordPress functions
   adds Brain Monkey with its first test.
 - `composer lint`: WordPress VIP coding standards.
 - `composer analyse`: Blockstudio PHPStan, `extreme-theme` preset (fields,
@@ -228,7 +238,8 @@ two files:
   protected and comments-closed posts, the dark scheme, the phone menu, the
   stylebook, and the keyboard (skip link, a visible and uncovered focus
   ring). It visits only WordPress URLs and fixture content, so a new project
-  keeps it; a new template gets a line in it.
+  keeps it; a new template gets a line in it (`scripts/check.php` fails
+  without one).
 - `tests/demo.spec.js`: the sample pages in `pages/` and their links. A new
   project replaces it with one `checkPage()` per page it ships.
 
@@ -240,6 +251,9 @@ and CLS, and bytes and requests per resource type. The byte limits are the
 budget: they catch a heavy font, a stray library or a large image. SEO
 stops at 90 because the meta description is the SEO plugin's job. A new
 project keeps the budget and tightens it if its pages are lighter.
+
+`composer check` passing says nothing about the `.pot`, the browser checks
+or the budget: those need WP-CLI or a running site, and CI runs them.
 
 Never loosen a check to get green.
 

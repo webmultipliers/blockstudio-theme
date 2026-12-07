@@ -14,6 +14,8 @@ const site = fixtures();
 
 // One URL per template, and one per voice of a shared template.
 const pages = [
+	{ path: '/', template: 'front-page' },
+	{ path: '/fixture-page/', template: 'page', h1: 'A plain page' },
 	{ path: site.postsPage, template: 'home', h1: site.postsPageTitle || undefined },
 	{ path: '/fixture-comments/', template: 'single', h1: 'A post with comments' },
 	{ path: '/fixture-protected/', template: 'single: password protected', h1: 'Protected: A protected post' },

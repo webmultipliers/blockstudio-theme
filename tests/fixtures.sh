@@ -93,6 +93,12 @@ if [ -z "$(find_post page fixture-landing)" ]; then
 		--post_content="<!-- wp:heading {\"level\":1} --><h1 class=\"wp-block-heading\">A landing page in its own words</h1><!-- /wp:heading -->" --quiet
 fi
 
+if [ -z "$(find_post page fixture-page)" ]; then
+	"${wp_cmd[@]}" post create --post_type=page --post_author=1 --post_status=publish --post_name=fixture-page \
+		--post_title="A plain page" \
+		--post_content="<!-- wp:paragraph --><p>A page on the default template: its title, then its content.</p><!-- /wp:paragraph -->" --quiet
+fi
+
 # A posts page, if the front page is a page and no posts page is set.
 if [ "$("${wp_cmd[@]}" option get show_on_front)" = "page" ] && [ "$("${wp_cmd[@]}" option get page_for_posts)" = "0" ]; then
 	if [ -z "$(find_post page fixture-posts)" ]; then
