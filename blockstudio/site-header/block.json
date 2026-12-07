@@ -4,7 +4,7 @@
 	"title": "Site header",
 	"category": "starter",
 	"icon": "table-row-before",
-	"description": "Brand, primary navigation and the colour scheme switch. Under the lg breakpoint the links fold into a menu that works without JavaScript. Placed once, by the header template part.",
+	"description": "Brand, primary navigation, an optional action button and the colour scheme switch, in one of three layouts. Under the lg breakpoint (and at every width in the minimal layout) the links fold into a menu that works without JavaScript. Placed once, by the header template part; design.json chooses the layout.",
 	"supports": {
 		"html": false,
 		"inserter": false,
@@ -12,6 +12,34 @@
 	},
 	"blockstudio": {
 		"interactivity": true,
-		"attributes": []
+		"attributes": [
+			{
+				"id": "layout",
+				"type": "select",
+				"label": "Layout",
+				"description": "Set by `composer design` from design.json (header.layout).",
+				"default": "bar",
+				"options": [
+					{ "value": "bar", "label": "Bar: brand left, links right" },
+					{ "value": "centred", "label": "Centred: brand over the links" },
+					{ "value": "minimal", "label": "Minimal: brand and a menu button at every width" }
+				]
+			},
+			{
+				"id": "action",
+				"type": "link",
+				"label": "Action button",
+				"description": "The one thing a visitor should do (design.json site.action). Left out when empty.",
+				"default": {}
+			},
+			{
+				"id": "label",
+				"type": "text",
+				"label": "Navigation name",
+				"description": "Only for previews, such as the stylebook, where several headers share a page and each navigation needs its own name.",
+				"hidden": true,
+				"default": ""
+			}
+		]
 	}
 }

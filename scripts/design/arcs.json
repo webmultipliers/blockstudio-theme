@@ -1,0 +1,39 @@
+{
+	"story": {
+		"title": "Story",
+		"summary": "Opens with what the business stands for, then the reason behind it, then the proof, then the ask. For places and people whose why is the reason to choose them.",
+		"entries": [
+			{ "id": "open", "block": "hero", "layout": "statement", "job": "Say what the business stands for, in one line." },
+			{ "id": "why", "block": "section", "layout": "split", "job": "Say why it exists, in the owner's own terms." },
+			{ "id": "signature", "block": "custom", "job": "The thing only this business does, shown in its own form." },
+			{ "id": "how", "block": "media", "job": "Show two or three things that make it itself, each with an image." },
+			{ "id": "proof", "block": "custom", "job": "Evidence a visitor can check: a place, a process, a record." },
+			{ "id": "ask", "block": "cta", "job": "Ask for the one thing a visitor should do." }
+		]
+	},
+	"showcase": {
+		"title": "Showcase",
+		"summary": "Leads with the work itself, large, then lets the visitor browse and act. For businesses whose product sells on sight.",
+		"entries": [
+			{ "id": "open", "block": "hero", "layout": "cover", "job": "Show the work at its best, with one line and the main action." },
+			{ "id": "work", "block": "gallery", "job": "More of the work, without words getting in the way." },
+			{ "id": "signature", "block": "custom", "job": "The offer in its own form (a menu, a collection, a range)." },
+			{ "id": "paths", "block": "cards", "job": "Send each kind of visitor to the page they came for." },
+			{ "id": "proof", "block": "custom", "job": "Why to trust it: where it comes from, who makes it." },
+			{ "id": "ask", "block": "cta", "job": "Ask for the one thing a visitor should do." }
+		]
+	},
+	"direct": {
+		"title": "Direct",
+		"summary": "Puts the action first and answers objections in order. For services a visitor has already decided they need.",
+		"entries": [
+			{ "id": "open", "block": "hero", "layout": "split", "job": "Say who it helps with what, and put the action up front." },
+			{ "id": "offer", "block": "features", "job": "What a client gets, in short concrete facts." },
+			{ "id": "signature", "block": "custom", "job": "How working together goes, in a form specific to this business." },
+			{ "id": "process", "block": "steps", "job": "What happens after they get in touch." },
+			{ "id": "proof", "block": "custom", "job": "Who is behind it, and what they have done." },
+			{ "id": "questions", "block": "faq", "job": "The questions clients ask before they call." },
+			{ "id": "ask", "block": "cta", "job": "Ask them to get in touch." }
+		]
+	}
+}

@@ -72,19 +72,20 @@ function text( array $fields, string $key ): string {
 /**
  * A repeater's rows, each an array, keeping only rows whose `$required`
  * text field has text. An empty row added in the editor, or a row written
- * without that field, never prints an empty item.
+ * without that field, never prints an empty item. With no `$required`
+ * (a row of images, where every field is optional) every row is kept.
  *
  * @param array<mixed> $fields   Block fields.
  * @param string       $key      The repeater's id.
- * @param string       $required The text field a row needs to be shown.
+ * @param string       $required The text field a row needs to be shown, or '' for none.
  * @return list<array<mixed>>
  */
-function rows( array $fields, string $key, string $required ): array {
+function rows( array $fields, string $key, string $required = '' ): array {
 	$rows = $fields[ $key ] ?? null;
 	$out  = [];
 
 	foreach ( is_array( $rows ) ? $rows : [] as $row ) {
-		if ( is_array( $row ) && '' !== text( $row, $required ) ) {
+		if ( is_array( $row ) && ( '' === $required || '' !== text( $row, $required ) ) ) {
 			$out[] = $row;
 		}
 	}

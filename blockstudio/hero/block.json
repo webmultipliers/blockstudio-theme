@@ -4,7 +4,7 @@
 	"title": "Hero",
 	"category": "starter",
 	"icon": "cover-image",
-	"description": "The page's opening: one heading, one paragraph, up to two links. Use it once per page, first.",
+	"description": "The page's opening, once per page and first: an eyebrow, one heading, one paragraph and up to two links, in one of four layouts. Split and cover take an image and show the theme's placeholder until there is one.",
 	"supports": {
 		"html": false
 	},
@@ -16,6 +16,13 @@
 					{
 						"title": "Content",
 						"attributes": [
+							{
+								"id": "eyebrow",
+								"type": "text",
+								"label": "Eyebrow",
+								"description": "A short line above the heading: a place, a category, a date. Optional.",
+								"default": ""
+							},
 							{
 								"id": "heading",
 								"type": "text",
@@ -62,6 +69,72 @@
 								"type": "link",
 								"label": "Second link",
 								"default": {}
+							}
+						]
+					},
+					{
+						"title": "Layout",
+						"attributes": [
+							{
+								"id": "layout",
+								"type": "select",
+								"label": "Layout",
+								"default": "stack",
+								"options": [
+									{
+										"value": "stack",
+										"label": "Stack: words only, left-aligned"
+									},
+									{
+										"value": "split",
+										"label": "Split: words beside an image"
+									},
+									{
+										"value": "cover",
+										"label": "Cover: an image behind, words on a panel"
+									},
+									{
+										"value": "statement",
+										"label": "Statement: oversized heading, one action"
+									}
+								]
+							},
+							{
+								"id": "image",
+								"type": "files",
+								"label": "Image",
+								"description": "Split and cover only. Until there is one, the theme's placeholder holds the space.",
+								"allowedTypes": [
+									"image"
+								],
+								"multiple": false,
+								"max": 1,
+								"returnFormat": "id",
+								"default": 0
+							},
+							{
+								"id": "imageLabel",
+								"type": "text",
+								"label": "What the image should show",
+								"description": "Recorded on the placeholder until the image arrives.",
+								"default": ""
+							},
+							{
+								"id": "side",
+								"type": "select",
+								"label": "Image side",
+								"description": "Split only.",
+								"default": "end",
+								"options": [
+									{
+										"value": "end",
+										"label": "After the words"
+									},
+									{
+										"value": "start",
+										"label": "Before the words"
+									}
+								]
 							}
 						]
 					}

@@ -1,1 +1,1 @@
-<bs:starter-site-footer />
+<bs:starter-site-footer layout="compact" />

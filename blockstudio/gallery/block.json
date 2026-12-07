@@ -1,0 +1,60 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/gallery",
+	"title": "Image band",
+	"category": "starter",
+	"icon": "format-gallery",
+	"description": "Two to six images in a band (three or five lead with a larger first image), each with an optional caption. Slots without an image show the theme's placeholder.",
+	"keywords": [
+		"gallery",
+		"photos",
+		"images"
+	],
+	"supports": {
+		"html": false
+	},
+	"blockstudio": {
+		"attributes": [
+			{
+				"id": "heading",
+				"type": "text",
+				"label": "Heading",
+				"default": ""
+			},
+			{
+				"id": "items",
+				"type": "repeater",
+				"label": "Images",
+				"min": 2,
+				"max": 6,
+				"textButton": "Add image",
+				"default": [
+					{ "image": 0, "caption": "" },
+					{ "image": 0, "caption": "" },
+					{ "image": 0, "caption": "" }
+				],
+				"attributes": [
+					{
+						"id": "image",
+						"type": "files",
+						"label": "Image",
+						"allowedTypes": [
+							"image"
+						],
+						"multiple": false,
+						"max": 1,
+						"returnFormat": "id",
+						"default": 0
+					},
+					{
+						"id": "caption",
+						"type": "text",
+						"label": "Caption",
+						"description": "Shown under the image, and recorded on the placeholder until the image arrives.",
+						"default": ""
+					}
+				]
+			}
+		]
+	}
+}

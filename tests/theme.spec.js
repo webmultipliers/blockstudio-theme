@@ -191,7 +191,7 @@ test( 'a protected post asks for its password, then shows the post', async ( { p
 	expect( await axe( page ) ).toEqual( [] );
 } );
 
-test( 'the stylebook shows tokens and core blocks to an editor', async ( { page } ) => {
+test( 'the stylebook shows tokens, every design layout and core blocks to an editor', async ( { page } ) => {
 	await logIn( page );
 	const response = await page.goto( '/stylebook/', { waitUntil: 'networkidle' } );
 	expect( response.status() ).toBe( 200 );
@@ -201,6 +201,21 @@ test( 'the stylebook shows tokens and core blocks to an editor', async ( { page 
 	for ( const block of [ 'quote', 'pullquote', 'table', 'code', 'buttons', 'details', 'columns', 'search' ] ) {
 		await expect( page.locator( `.starter-stylebook-core .wp-block-${ block }` ).first() ).toBeVisible();
 	}
+	// Every layout `composer design` can choose renders, with the site's tokens.
+	const layouts = page.locator( '.starter-stylebook-layouts' );
+	for ( const layout of [ 'bar', 'centred', 'minimal' ] ) {
+		await expect( layouts.locator( `.starter-header[data-layout="${ layout }"]` ) ).toBeVisible();
+	}
+	for ( const layout of [ 'compact', 'columns', 'statement' ] ) {
+		await expect( layouts.locator( `.starter-footer[data-layout="${ layout }"]` ) ).toBeVisible();
+	}
+	for ( const layout of [ 'stack', 'split', 'cover', 'statement' ] ) {
+		await expect( page.locator( `.starter-hero[data-layout="${ layout }"]` ) ).toBeVisible();
+	}
+	for ( const block of [ 'steps', 'media', 'quote', 'gallery', 'placeholder' ] ) {
+		await expect( page.locator( `.starter-${ block }` ).first() ).toBeVisible();
+	}
+	await expect( page.locator( '.starter-section[data-layout="split"]' ).first() ).toBeVisible();
 	expect( await axe( page, [ '#wpadminbar' ] ) ).toEqual( [] );
 } );
 

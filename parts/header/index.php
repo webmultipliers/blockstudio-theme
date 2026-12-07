@@ -1,1 +1,1 @@
-<bs:starter-site-header />
+<bs:starter-site-header layout="bar" />

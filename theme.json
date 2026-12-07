@@ -55,7 +55,16 @@
 				[ "accent", "base", 4.5 ],
 				[ "primary", "surface", 4.5 ],
 				[ "accent", "surface", 4.5 ]
-			]
+			],
+			"heading": {
+				"weight": "700",
+				"transform": "none",
+				"tracking": "-0.01em",
+				"lineHeight": "1.15"
+			},
+			"motif": {
+				"pattern": "dots"
+			}
 		},
 		"layout": {
 			"contentSize": "44rem",
@@ -109,19 +118,16 @@
 						}
 					]
 				},
-				{
-					"slug": "mono",
-					"name": "Monospace",
-					"fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-				}
+				{ "slug": "display", "name": "Archivo", "fontFamily": "\"Archivo\", ui-sans-serif, system-ui, sans-serif" },
+				{ "slug": "mono", "name": "Monospace", "fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" }
 			],
 			"fontSizes": [
-				{ "slug": "small", "name": "Small", "size": "0.875rem", "fluid": false },
+				{ "slug": "small", "name": "Small", "size": "0.8766rem", "fluid": false },
 				{ "slug": "medium", "name": "Medium", "size": "1.0625rem", "fluid": false },
-				{ "slug": "large", "name": "Large", "size": "1.25rem", "fluid": { "min": "1.125rem", "max": "1.25rem" } },
-				{ "slug": "x-large", "name": "X-Large", "size": "1.75rem", "fluid": { "min": "1.375rem", "max": "1.75rem" } },
-				{ "slug": "xx-large", "name": "XX-Large", "size": "2.5rem", "fluid": { "min": "1.875rem", "max": "2.5rem" } },
-				{ "slug": "huge", "name": "Huge", "size": "4rem", "fluid": { "min": "2.5rem", "max": "4rem" } }
+				{ "slug": "large", "name": "Large", "size": "1.3281rem", "fluid": { "min": "1.1688rem", "max": "1.3281rem" } },
+				{ "slug": "x-large", "name": "X-Large", "size": "1.7554rem", "fluid": { "min": "1.3692rem", "max": "1.7554rem" } },
+				{ "slug": "xx-large", "name": "XX-Large", "size": "2.4532rem", "fluid": { "min": "1.7663rem", "max": "2.4532rem" } },
+				{ "slug": "huge", "name": "Huge", "size": "3.8332rem", "fluid": { "min": "2.2999rem", "max": "3.8332rem" } }
 			]
 		}
 	},
@@ -150,19 +156,34 @@
 			},
 			"heading": {
 				"color": { "text": "inherit" },
-				"typography": { "fontWeight": "700", "lineHeight": "1.15", "letterSpacing": "-0.01em" }
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--display)",
+					"fontWeight": "var(--wp--custom--heading--weight)",
+					"lineHeight": "var(--wp--custom--heading--line-height)",
+					"letterSpacing": "var(--wp--custom--heading--tracking)",
+					"textTransform": "var(--wp--custom--heading--transform)"
+				}
 			},
-			"h1": { "typography": { "fontSize": "var(--wp--preset--font-size--huge)" } },
-			"h2": { "typography": { "fontSize": "var(--wp--preset--font-size--xx-large)" } },
-			"h3": { "typography": { "fontSize": "var(--wp--preset--font-size--x-large)" } },
-			"h4": { "typography": { "fontSize": "var(--wp--preset--font-size--large)" } },
-			"h5": { "typography": { "fontSize": "var(--wp--preset--font-size--medium)" } },
-			"h6": { "typography": { "fontSize": "var(--wp--preset--font-size--small)", "textTransform": "uppercase", "letterSpacing": "0.06em" } },
+			"h1": {
+				"typography": { "fontSize": "var(--wp--preset--font-size--huge)" }
+			},
+			"h2": {
+				"typography": { "fontSize": "var(--wp--preset--font-size--xx-large)" }
+			},
+			"h3": {
+				"typography": { "fontSize": "var(--wp--preset--font-size--x-large)" }
+			},
+			"h4": {
+				"typography": { "fontSize": "var(--wp--preset--font-size--large)" }
+			},
+			"h5": {
+				"typography": { "fontSize": "var(--wp--preset--font-size--medium)" }
+			},
+			"h6": {
+				"typography": { "fontSize": "var(--wp--preset--font-size--small)", "textTransform": "uppercase", "letterSpacing": "0.06em" }
+			},
 			"button": {
-				"color": {
-					"background": "var(--wp--preset--color--primary)",
-					"text": "var(--wp--preset--color--on-primary)"
-				},
+				"color": { "background": "var(--wp--preset--color--primary)", "text": "var(--wp--preset--color--on-primary)" },
 				"border": { "radius": "var(--wp--custom--radius--md)" },
 				"spacing": { "padding": { "top": "0.75em", "bottom": "0.75em", "left": "1.25em", "right": "1.25em" } },
 				"typography": { "fontWeight": "600", "textDecoration": "none" },
@@ -197,19 +218,12 @@
 			},
 			"core/comment-author-name": {
 				"typography": { "fontWeight": "600" },
-				"elements": {
-					"link": {
-						"color": { "text": "inherit" },
-						"typography": { "textDecoration": "none" }
-					}
-				}
+				"elements": { "link": { "color": { "text": "inherit" }, "typography": { "textDecoration": "none" } } }
 			},
 			"core/comment-date": {
 				"color": { "text": "var(--wp--preset--color--muted)" },
 				"typography": { "fontSize": "var(--wp--preset--font-size--small)" },
-				"elements": {
-					"link": { "color": { "text": "inherit" } }
-				}
+				"elements": { "link": { "color": { "text": "inherit" } } }
 			},
 			"core/comment-reply-link": {
 				"typography": { "fontSize": "var(--wp--preset--font-size--small)" }

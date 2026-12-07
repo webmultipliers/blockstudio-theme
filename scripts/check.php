@@ -335,6 +335,95 @@ if ( is_file( $theme_spec ) ) {
 	}
 }
 
+// 16. The design seed. design.json records the site's look and feel once;
+// scripts/design.php (`composer design`) applies it, and this compares the
+// theme to it, so a site cannot drift back to the boilerplate by small edits.
+// scripts/design/lib.php holds the rules both use.
+require __DIR__ . '/design/lib.php';
+$seed_file = "$root/design.json";
+if ( ! is_file( $seed_file ) ) {
+	$fail( $seed_file, 'missing. Every theme has a design seed: run `composer design` (or `composer design -- --adopt` on an existing site).' );
+} else {
+	$seed       = (array) $json( $seed_file );
+	$catalogue  = (array) $json( "$root/scripts/design/fonts.json" );
+	$manual     = Starter\Design\get( $seed, 'type.manual' );
+	$catalogue += is_array( $manual ) ? $manual : [];
+	$directions = [];
+	foreach ( glob( "$root/scripts/design/directions/*.json" ) ?: [] as $direction_file ) {
+		$directions[ basename( $direction_file, '.json' ) ] = (array) $json( $direction_file );
+	}
+
+	$problems = Starter\Design\problems( $seed, $directions, $catalogue );
+	foreach ( $problems as $problem ) {
+		$fail( $seed_file, $problem );
+	}
+
+	if ( ! $problems ) {
+		$set = 'set' === Starter\Design\str( $seed, 'status' );
+
+		// The seed owns these theme.json paths; a hand edit to one is drift.
+		foreach ( Starter\Design\drift( $theme, Starter\Design\tokens( $seed, $catalogue ) ) as $path ) {
+			$fail( "$root/theme.json", "settings.$path is not what design.json produces. The seed owns it: change design.json and run `composer design -- --apply`." );
+		}
+
+		// The header and footer layouts.
+		foreach ( [ 'header' => [ 'site-header', 'bar' ], 'footer' => [ 'site-footer', 'compact' ] ] as $part => [ $block, $default ] ) {
+			$part_file = "$root/parts/$part/index.php";
+			$have      = Starter\Design\part_layout( (string) @file_get_contents( $part_file ), "bs:$ns-$block", $default );
+			$want      = Starter\Design\str( $seed, "$part.layout", $default );
+			if ( $have !== $want ) {
+				$fail( $part_file, "layout is \"$have\" but design.json chose \"$want\". Change one of them; `composer design -- --apply` writes the seed's." );
+			}
+		}
+
+		// The home page tells the seed's story: the same sections, in order,
+		// each identified by the theme block that does its job.
+		$home_file = "$root/pages/home/index.php";
+		$home      = Starter\Design\story( (string) @file_get_contents( $home_file ), $ns );
+		$entries   = (array) Starter\Design\get( $seed, 'home.entries' );
+		$have      = array_map( static fn ( array $e ): string => $e['block'], $home );
+		$want      = array_map( static fn ( $e ): string => Starter\Design\str( (array) $e, 'block' ), $entries );
+		if ( $have !== $want ) {
+			$fail( $home_file, 'sections are [' . implode( ', ', $have ) . '] but design.json home.entries are [' . implode( ', ', $want ) . ']. Make the page tell the story the seed records, or change the seed.' );
+		} else {
+			foreach ( $entries as $i => $entry ) {
+				$layout = Starter\Design\str( (array) $entry, 'layout' );
+				if ( '' !== $layout && $home[ $i ]['layout'] !== $layout ) {
+					$fail( $home_file, 'section ' . ( $i + 1 ) . ' (' . $want[ $i ] . ") has layout \"{$home[ $i ]['layout']}\" but design.json says \"$layout\"." );
+				}
+			}
+		}
+
+		if ( $set ) {
+			// Sections written for this site: at least two on the home page.
+			$own = array_values( array_diff( $want, Starter\Design\KIT ) );
+			if ( count( $own ) < 2 ) {
+				$fail( $seed_file, 'home.entries has ' . count( $own ) . ' section(s) built for this site (' . ( $own ? implode( ', ', $own ) : 'none' ) . '). A site needs at least two blocks of its own on the home page; the kit alone makes the boilerplate again.' );
+			}
+
+			// Far enough from the boilerplate: two of palette, type and home.
+			$baseline_file = "$root/docs/baseline/boilerplate.json";
+			$baseline      = is_file( $baseline_file ) ? (array) $json( $baseline_file ) : [];
+			if ( [] === $baseline ) {
+				$fail( $baseline_file, 'missing: it is the boilerplate this site is measured against. Restore it from the boilerplate repository.' );
+			} else {
+				$axes = Starter\Design\differs( Starter\Design\fingerprint( $theme, $home ), $baseline );
+				$same = array_keys( array_filter( $axes, static fn ( bool $d ): bool => ! $d ) );
+				if ( count( $same ) > 1 ) {
+					$fail( $seed_file, 'the site is still the boilerplate on ' . implode( ' and ', $same ) . '. At least two of palette, type and home composition must differ from docs/baseline/boilerplate.json (see docs/playbook.md, "How different is different").' );
+				}
+			}
+		}
+	}
+}
+
+// Scaffolded copy left in a page.
+foreach ( $files( '#^pages/.+\.(php|html|md)$#' ) as $path ) {
+	if ( str_contains( (string) file_get_contents( $path ), '[write:' ) ) {
+		$fail( $path, 'still has [write: ...] placeholders from `composer design`. Write the copy, or remove the section.' );
+	}
+}
+
 if ( $errors ) {
 	fwrite( STDERR, implode( "\n", $errors ) . "\n\n" . count( $errors ) . " problem(s).\n" );
 	exit( 1 );

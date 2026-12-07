@@ -138,6 +138,10 @@ if ( ! $dry ) {
 	file_put_contents( $root . '/style.css', $style );
 	$functions = (string) file_get_contents( $root . '/functions.php' );
 	file_put_contents( $root . '/functions.php', (string) preg_replace( "/(_VERSION',\s*')[^']+'/", "\${1}0.1.0'", $functions, 1 ) );
+
+	// The seed describes the boilerplate's demo, not this site. Reset it so
+	// scripts/check.php fails until the design step has been taken.
+	file_put_contents( $root . '/design.json', "{\n\t\"status\": \"new\",\n\t\"brief\": \"\"\n}\n" );
 }
 
 // Say what the theme header now claims, so nothing is filled in silently.
@@ -160,6 +164,7 @@ if ( $dry ) {
 echo "  Description: still the starter's\n";
 echo "\nLeft to do by hand:\n";
 echo "- Rename the theme folder to $slug and the GitHub repository.\n";
-echo "- Write the Description in style.css. Set the palette, fonts and dark palette in theme.json.\n";
+echo "- Write the Description in style.css.\n";
+echo "- Take the design step (docs/playbook.md): composer design -- --directions, propose two directions to the owner, then composer design -- --answers=FILE --apply. The check fails until then.\n";
 echo "- Replace screenshot.png, the pages in pages/, the links in inc/nav.php, and tests/demo.spec.js (one checkPage() per page you ship). Keep tests/theme.spec.js.\n";
 echo "- Run: php scripts/check.php && composer update --lock && composer agents\n";

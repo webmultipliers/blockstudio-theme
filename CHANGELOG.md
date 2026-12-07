@@ -4,6 +4,72 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.8.0
+
+Sites built from this theme by an agent came out as the theme in new
+colours: same type, same hero, cards, FAQ and CTA in the same order, same
+header and footer. This release adds a design step that lands a look of
+each site's own before any page is written, the layouts to express it, and
+a check that fails a site that is still the boilerplate. The boilerplate's
+own pages change too (home page, stylebook); the visual changes are listed
+at the end.
+
+- **`design.json`**, the design seed: direction, palette, type, rhythm,
+  shape, motif, voice, header and footer layouts, and the home page as a
+  list of sections, each with a job. It owns a fixed list of theme.json
+  paths (palette, dark palette, fonts, sizes, spacing, widths, radii,
+  shadows, heading style, motif), the part layouts and the home page's
+  order. The boilerplate ships a seed that describes its own demo.
+- **`composer design`** (`scripts/design.php`): questions for a person;
+  `--directions` (the five directions, three home arcs and the font
+  library, for an agent to propose two to the owner); `--answers=FILE`;
+  `--apply` (writes the owned tokens with contrast met in both schemes and
+  a note for every colour it moved, copies fonts and licences, sets the
+  header and footer layouts, scaffolds the home page and missing pages
+  with `[write: ...]` markers while they are still the boilerplate's);
+  `--adopt` (a seed for an existing site, changing nothing); `--prune`.
+- **Directions** in `scripts/design/directions/`: editorial, crafted,
+  bold, quiet, technical, each with type, scale, rhythm, shape, motif,
+  layouts, home arc and a dark-palette tint. **Home arcs** (story,
+  showcase, direct) in `arcs.json`, each with two sections the site must
+  write itself. **Font library**: eight open-licence variable fonts in
+  `scripts/design/fonts/`, each with its licence; only the chosen ones are
+  copied into `assets/fonts/`.
+- **Layouts**: `site-header` bar, centred, minimal (with an optional
+  action button); `site-footer` compact, columns, statement; `hero` stack,
+  split, cover, statement (eyebrow, image); `section` split with a rail,
+  and the motif. New blocks: `media` (image and words, alternating),
+  `steps`, `gallery`, `quote`, and the `placeholder` component, a designed
+  empty image slot in the palette and motif (no stock photos). Headings
+  read the display font and the seed's weight, case and tracking.
+- **The check** (`scripts/check.php`): theme.json, the parts and the home
+  page must match the seed; a site's seed puts at least two blocks of its
+  own on the home page; a site must differ from the boilerplate's frozen
+  fingerprint (`docs/baseline/boilerplate.json`) on at least two of
+  palette, type and home composition; no `[write: ...]` may be left in
+  `pages/`. `scripts/new-project.php` resets the seed, so a new project
+  fails until the design step is taken.
+- `Starter\Blocks\rows()` takes the required field as optional, for
+  repeaters (the gallery) whose rows are all optional.
+- The playbook starts with the design step: propose two directions, wait
+  for the owner's pick, land it, build the site's own sections. "Prefer
+  boring and the smallest site" is gone. The runbook says how to adopt a
+  seed on an existing site and change the design later; lessons.md has
+  why.
+
+Visual changes: the home page is rebuilt on the Story arc (statement hero,
+split section, media, steps with the motif, cards, FAQ, CTA); `/stylebook`
+shows every header, footer, hero and section layout and the new blocks;
+the footer and header are unchanged in layout (bar, compact).
+
+Checked with `composer check` (theme rules, 53 unit tests, PHPCS, PHPStan
+extreme-theme, no findings), the browser suite on a fresh WordPress 7.1.5
+at desktop and phone width (85 passed, 1 skipped, now also checking every
+stylebook layout), and a trial build in a copy: `new-project.php`, then a
+restaurant on the Crafted direction and Showcase arc through
+`--answers --apply`, two blocks of its own and copy, to a passing check;
+its home page renders in its own type, palette, motif and layouts.
+
 ## 0.7.5
 
 - The repository shows a Sponsor button that links to Buy Me a Coffee

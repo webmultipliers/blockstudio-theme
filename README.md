@@ -13,6 +13,10 @@ taught us, in one place. [docs/lessons.md](docs/lessons.md) has every lesson;
 - **Files, not database.** Templates, parts, blocks and pages live in git.
   Pages sync on deploy.
 - **Dark mode from a second palette.** No `dark:` variants.
+- **A look of each site's own.** `composer design` lands a direction
+  (editorial, crafted, bold, quiet, technical), palette, type, header,
+  footer and home story in `design.json` and applies it; the check fails a
+  site that is still the boilerplate in new colours.
 
 ## Requirements
 
@@ -25,16 +29,18 @@ taught us, in one place. [docs/lessons.md](docs/lessons.md) has every lesson;
 ## Start a new project
 
 1. Create the repository from this one (GitHub: Use this template). From a
-   plain `git clone`, drop the starter's history first:
+   plain `git clone`, drop the boilerplate's history first:
    `rm -rf .git && git init`.
 2. `php scripts/new-project.php --name="Acme" --slug=acme-theme --ns=acme
    --author="Acme Co." --author-uri=https://acme.test --repo=owner/acme-theme`
    renames blocks, tags, namespace and constants, and prints the theme
    header it wrote (`--dry-run` lists files). Write the Description in
    `style.css` yourself.
-3. Set the brand in `theme.json` (palette, `custom.dark` or delete it,
-   `custom.contrast`, fonts in `assets/fonts/`, sizes, spacing), then
-   `composer tokens`.
+3. Land the design: `composer design` asks the questions (or
+   `composer design -- --directions`, then `--answers=FILE --apply` for an
+   agent; see the playbook). It writes `design.json`, the owned tokens in
+   `theme.json`, fonts, header and footer layouts, and scaffolds the home
+   page. An existing site gets a seed with `composer design -- --adopt`.
 4. Decide on a Tailwind prefix now if the site has content you don't control
    (`PREFIX` in `inc/tailwind.php`).
 5. Replace `pages/`, the links in `inc/nav.php`, `screenshot.png` and
@@ -114,11 +120,13 @@ that carries its own Blockstudio. Versions with a suffix are pre-releases.
 | `blockstudio/` | The `starter/*` blocks, shared field groups (`fields/`) and site-wide CSS (`global/`). |
 | `templates/`, `parts/` | The native `index.html` and the Blockstudio templates and parts. |
 | `bs-patterns/`, `pages/` | Inserter patterns; file-backed pages. |
-| `scripts/` | `post-deploy.sh` and `reset-staging.php` ship; `check.php`, `tokens.php` and `new-project.php` are development tools. |
+| `design.json` | The site's look: direction, palette, type, layouts, home story (`composer design`). |
+| `scripts/` | `post-deploy.sh` and `reset-staging.php` ship; `check.php`, `tokens.php`, `new-project.php` and `design.php` (with `design/`: directions, home arcs, the font library) are development tools. |
 | `tests/` | Browser checks (`theme.spec.js` keep, `demo.spec.js` replace), fixtures, unit tests, the Lighthouse budget. |
-| `docs/` | Lessons, playbook, runbook, and the generated Blockstudio contract. |
+| `docs/` | Lessons, playbook, runbook, the boilerplate's frozen design fingerprint (`baseline/`), and the generated Blockstudio contract. |
 
 ## License
 
-GPL-2.0-or-later, see `LICENSE`. Archivo is under the SIL Open Font License
-1.1.
+GPL-2.0-or-later, see `LICENSE`. Every font in `assets/fonts/` and
+`scripts/design/fonts/` is under the SIL Open Font License 1.1; each
+carries its licence file.

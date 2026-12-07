@@ -1,0 +1,39 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/quote",
+	"title": "Quote",
+	"category": "starter",
+	"icon": "format-quote",
+	"description": "One large quotation with who said it. Real words from a real person only: leave the block out rather than write one.",
+	"keywords": [
+		"testimonial",
+		"blockquote"
+	],
+	"supports": {
+		"html": false
+	},
+	"blockstudio": {
+		"attributes": [
+			{
+				"id": "quote",
+				"type": "textarea",
+				"label": "Quote",
+				"description": "Word for word, with permission.",
+				"rows": 4,
+				"default": ""
+			},
+			{
+				"id": "name",
+				"type": "text",
+				"label": "Who said it",
+				"default": ""
+			},
+			{
+				"id": "role",
+				"type": "text",
+				"label": "Who they are",
+				"default": ""
+			}
+		]
+	}
+}
