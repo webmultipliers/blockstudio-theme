@@ -10,7 +10,8 @@ name: CI
 #            pages synced by scripts/post-deploy.sh exactly as a deploy does,
 #            then every template at desktop and phone width: no PHP errors,
 #            Tailwind compiled, header/main/footer present, axe WCAG 2.2 AA
-#            clean, dark scheme and phone menu working (tests/site.spec.js).
+#            clean, dark scheme, phone menu and keyboard working
+#            (tests/theme.spec.js on fixtures, tests/demo.spec.js on pages/).
 
 on:
   pull_request:

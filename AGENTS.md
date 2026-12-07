@@ -200,13 +200,24 @@ What the theme takes from them, and where it shows:
 
 CI (`.github/workflows/ci.yml`) runs those, plus a browser job: a fresh
 WordPress with the bundled Blockstudio, `scripts/post-deploy.sh` as a deploy
-runs it, then `tests/site.spec.js` on every template at desktop and phone
-width (no PHP errors, Tailwind compiled, landmarks, axe WCAG 2.2 AA, dark
-scheme, phone menu) and an empty PHP error log. A new template gets a line in
-`tests/site.spec.js`. Never loosen a check to get green.
+runs it, `tests/fixtures.sh` for test content, then the browser checks at
+desktop and phone width, and an empty PHP error log. The browser checks are
+two files:
+
+- `tests/theme.spec.js`: the theme on any site. Every template (no PHP
+  errors, Tailwind compiled, landmarks, axe WCAG 2.2 AA), comments, sticky,
+  protected and comments-closed posts, the dark scheme, the phone menu, the
+  stylebook, and the keyboard (skip link, a visible and uncovered focus
+  ring). It visits only WordPress URLs and fixture content, so a new project
+  keeps it; a new template gets a line in it.
+- `tests/demo.spec.js`: the sample pages in `pages/` and their links. A new
+  project replaces it with one `checkPage()` per page it ships.
+
+Never loosen a check to get green.
 
 Locally: `composer install && composer check`; for the browser checks, any
-WordPress serving the theme and `SITE_URL=http://... npx playwright test`.
+WordPress serving the theme, `bash tests/fixtures.sh --path=...`, then
+`SITE_URL=http://... npx playwright test`.
 
 ## Deploy
 
