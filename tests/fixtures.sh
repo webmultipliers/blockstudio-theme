@@ -5,7 +5,10 @@
 #
 # - posts: a dated post, a sticky post, a post with a comment and a threaded
 #   reply, a post with comments closed, a password-protected post;
-# - a category with a description, a tag, an author with a biography;
+# - posts in three months over two years, for the date archives' ways
+#   around in time (year months, previous and next, up);
+# - a category with a description and a child category, two tags that
+#   share posts, an author with a biography and a website, an aside;
 # - an image with its attachment page turned on;
 # - a page on the full-width template, and a posts page if the site has none.
 #
@@ -27,13 +30,20 @@ find_post() {
 	"${wp_cmd[@]}" post list --post_type="$1" --name="$2" --post_status=any --field=ID --posts_per_page=1
 }
 
-"${wp_cmd[@]}" user update 1 --display_name="Ada Writer" --description="Writes the example posts. This sentence is the author biography an author archive shows." --quiet
+"${wp_cmd[@]}" user update 1 --display_name="Ada Writer" --description="Writes the example posts. This sentence is the author biography an author archive shows." \
+	--user_url="https://example.test/ada" --quiet
 author_slug=$("${wp_cmd[@]}" user get 1 --field=user_nicename)
 
 if ! "${wp_cmd[@]}" term get category guides --by=slug --field=term_id > /dev/null 2>&1; then
 	"${wp_cmd[@]}" term create category Guides --slug=guides --description="Longer pieces that explain how something works." --quiet
 fi
 cat_id=$("${wp_cmd[@]}" term get category guides --by=slug --field=term_id)
+
+# A child category, so the hierarchical archive has a way up and a way down.
+if ! "${wp_cmd[@]}" term get category setup --by=slug --field=term_id > /dev/null 2>&1; then
+	"${wp_cmd[@]}" term create category Setup --slug=setup --parent="$cat_id" --quiet
+fi
+child_id=$("${wp_cmd[@]}" term get category setup --by=slug --field=term_id)
 
 if [ -z "$(find_post post fixture-dated)" ]; then
 	"${wp_cmd[@]}" post create --post_type=post --post_author=1 --post_status=publish --post_name=fixture-dated \
@@ -42,6 +52,21 @@ if [ -z "$(find_post post fixture-dated)" ]; then
 		--post_category="$cat_id" --tags_input="examples" --quiet
 fi
 dated=$(find_post post fixture-dated)
+
+# Two more dated posts: one earlier in 2025 (filed under the child category,
+# tagged with both tags, so "examples" has a neighbour) and one in 2024.
+if [ -z "$(find_post post fixture-nested)" ]; then
+	"${wp_cmd[@]}" post create --post_type=post --post_author=1 --post_status=publish --post_name=fixture-nested \
+		--post_title="A post from March 2025" --post_date="2025-03-02 09:00:00" \
+		--post_content="<!-- wp:paragraph --><p>Filed under a child category.</p><!-- /wp:paragraph -->" \
+		--post_category="$child_id" --tags_input="examples,notes" --quiet
+fi
+if [ -z "$(find_post post fixture-older)" ]; then
+	"${wp_cmd[@]}" post create --post_type=post --post_author=1 --post_status=publish --post_name=fixture-older \
+		--post_title="A post from November 2024" --post_date="2024-11-20 08:00:00" \
+		--post_content="<!-- wp:paragraph --><p>The year before.</p><!-- /wp:paragraph -->" \
+		--post_category="$cat_id" --quiet
+fi
 
 if [ -z "$(find_post post fixture-pinned)" ]; then
 	"${wp_cmd[@]}" post create --post_type=post --post_author=1 --post_status=publish --post_name=fixture-pinned \
@@ -69,6 +94,10 @@ if [ -z "$(find_post post fixture-closed)" ]; then
 		--post_title="A post with comments closed" --comment_status=closed \
 		--post_content="<!-- wp:paragraph --><p>Nobody can comment here.</p><!-- /wp:paragraph -->" --quiet
 fi
+# An aside, so the post format archive (/type/aside/) has a post: the only
+# list that still uses the generic `archive` template on a site without
+# post type archives.
+"${wp_cmd[@]}" post term set "$(find_post post fixture-closed)" post_format post-format-aside --quiet
 
 if [ -z "$(find_post post fixture-protected)" ]; then
 	"${wp_cmd[@]}" post create --post_type=post --post_author=1 --post_status=publish --post_name=fixture-protected \

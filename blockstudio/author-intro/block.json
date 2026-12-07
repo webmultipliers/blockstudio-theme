@@ -1,0 +1,15 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/author-intro",
+	"title": "Author introduction",
+	"category": "starter",
+	"icon": "admin-users",
+	"description": "The top of an author's archive: their avatar, name and biography, their website, how many posts and since when.",
+	"supports": {
+		"html": false,
+		"inserter": false
+	},
+	"blockstudio": {
+		"attributes": []
+	}
+}

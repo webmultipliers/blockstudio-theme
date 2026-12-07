@@ -125,11 +125,12 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | `inc/color-scheme.php` | Light, dark, system: the pre-paint script and the preset overrides (screens only; paper is light). |
 | `inc/nav.php` | The site's links; a page link shows once the page is published. |
 | `inc/pages.php` | Page sync hooks: description to excerpt, `pageTemplate` to the page template, front and posts pages, cache purge, stable lastmod. |
+| `inc/archives.php` | Sends each term to `term-hierarchical` or `term-flat` by its taxonomy, and the cached lookups the archive introductions need (first post, related terms, neighbouring periods). |
 | `blockstudio/<block>/` | The `starter/*` blocks: `block.json`, `index.php`, optional `style.css`, `script.js`. |
 | `blockstudio/fields/<name>/` | Field groups more than one block uses (`band`: tone, width, space), placed with `{"type": "custom/<name>"}`. |
 | `blockstudio/global/` | Site-wide CSS, print styles included (`init.php` must stay: it is what makes Blockstudio load the folder). |
 | `languages/` | `blockstudio-theme.pot`, written by `composer pot` and checked by CI; a project's `.po`/`.mo` files go beside it. |
-| `templates/` | `index.html` (native, the block-theme flag) and Blockstudio templates: front-page, page, single, home, archive, search, 404, attachment, and `full-width` (a page template editors can pick). Category, tag, author and date pages use `archive`; `starter/list-intro` gives each its own heading, and the 404 page its own. |
+| `templates/` | `index.html` (native, the block-theme flag) and Blockstudio templates: front-page, page, single, home, search, 404, attachment, `full-width` (a page template editors can pick), and one per kind of archive: `author`, `date`, `term-hierarchical` and `term-flat` (chosen in `inc/archives.php`), with `archive` for post type archives and as the fallback. Each archive has its own introduction block; blog, search, post type archives and 404 share `starter/list-intro`. |
 | `parts/` | Header and footer parts, each placing its block, and `post-list`: the one list of posts the blog, archives and search share. |
 | `bs-patterns/` | Inserter patterns built from the theme's blocks: page opening, card grid, FAQ, call to action, text section. |
 | `pages/` | File-backed pages: home, about (Markdown), blog (the posts page), stylebook (private). |

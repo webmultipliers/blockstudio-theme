@@ -127,8 +127,9 @@ Reach for things in this order, and stop at the first that fits:
    nearest existing block. Then `composer agents`.
 
 Blocks the templates already use, so a page never needs them: `site-header`,
-`site-footer`, `brand`, `theme-toggle`, `list-intro`, `post-meta`,
-`post-nav`, `empty-state`, `search-form`, `attachment`, `stylebook`.
+`site-footer`, `brand`, `theme-toggle`, `list-intro`, `author-intro`,
+`category-intro`, `tag-intro`, `date-intro`, `post-meta`, `post-nav`,
+`empty-state`, `search-form`, `attachment`, `stylebook`.
 
 Fewer, stronger sections beat many thin ones. A home page is usually a
 `hero`, two or three sections, and a `cta`.

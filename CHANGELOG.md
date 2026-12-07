@@ -4,6 +4,54 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.7.0
+
+Each kind of archive now has its own page. Authors, categories, tags and
+dates had shared one archive template with a different heading, which
+treated them all as "some posts". They are different visits, and the
+difference shows most at the top of the page.
+
+- **Author archives** (`templates/author`, `starter/author-intro`) show
+  the person: their avatar, name, biography, how many posts they have, the
+  month of their first post ("Writing here since"), and their website,
+  linked with `rel="me"`. An author without a biography still gets a
+  sentence that reads as a person.
+- **Hierarchical term archives** (`templates/term-hierarchical`,
+  `starter/category-intro`) cover categories and any taxonomy with
+  parents. They show each parent, linked, above the name, and the terms
+  inside this one below it. A term with no children lists the others
+  under the same parent. Without a description, a line says how many
+  posts the term holds.
+- **Flat term archives** (`templates/term-flat`, `starter/tag-intro`)
+  cover tags and any taxonomy without parents. They show the taxonomy's
+  label, the description and the post count, and "Often with": the terms
+  that appear most on the same posts, read from the newest 50.
+- **Date archives** (`templates/date`, `starter/date-intro`) show the
+  period in words. Year, month and day titles now all use a translatable
+  date format; the day title used the site's default format before. Below
+  the title are the nearest earlier and later periods that have posts
+  (empty months and years are skipped) and the way up from a day to its
+  month and from a month to its year. A year also lists its months that
+  have posts.
+- `inc/archives.php` adds `term-hierarchical` or `term-flat` after the
+  term's own templates, based on whether its taxonomy is hierarchical. A
+  custom taxonomy gets the right page with no template of its own, and a
+  `category-{slug}` or `taxonomy-{tax}` template a site adds still wins.
+  Every lookup there is one bounded query (`no_found_rows`, `fields` set
+  to `ids`), kept in the object cache until a post or term changes.
+- The post list under each archive is still the one `parts/post-list`.
+  `archive` now serves post type archives and acts as the fallback.
+  `starter/list-intro` keeps the blog, search, post type archives and 404.
+- Visual change: author, category, tag and date archives (the list below
+  is unchanged).
+- Fixtures: a child category (Setup, under Guides), a second tag that
+  shares a post with `examples`, an author website, and posts in March
+  2025 and November 2024, so every new element has something to show.
+- Checked: the browser checks now visit the year, month and day archives,
+  a child category, the tag and the author, each with axe. New tests cover
+  each introduction's own parts (77 passed, 1 skipped, desktop and phone).
+  Also run: `composer check`, PHPCS, Blockstudio PHPStan, the contract,
+  `pot.php --check` and Lighthouse.
 ## 0.6.2
 
 Fixes from a second outside review, each checked against the code and
