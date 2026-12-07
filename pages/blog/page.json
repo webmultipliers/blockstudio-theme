@@ -1,0 +1,9 @@
+{
+	"name": "blog",
+	"title": "Blog",
+	"slug": "blog",
+	"postType": "page",
+	"postStatus": "publish",
+	"templateLock": "all",
+	"description": "The latest posts."
+}

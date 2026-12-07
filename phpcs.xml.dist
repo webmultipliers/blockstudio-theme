@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<!--
+	WordPress VIP coding standards (automattic/vipwpcs), which include
+	WordPress-Extra. `composer lint` runs them; CI fails on errors and shows
+	warnings. A phpcs:ignore names the sniff and says why.
+
+	templates/, parts/ and pages/ hold block markup in .php files that
+	Blockstudio parses and never executes, so they are left out.
+-->
+<ruleset name="Blockstudio Theme">
+	<description>WordPress VIP Go standards for the theme.</description>
+
+	<file>.</file>
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/_dist/*</exclude-pattern>
+	<exclude-pattern>/templates/*</exclude-pattern>
+	<exclude-pattern>/parts/*</exclude-pattern>
+	<exclude-pattern>/pages/*</exclude-pattern>
+	<exclude-pattern>/tests/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="basepath" value="."/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+	<config name="ignore_warnings_on_exit" value="1"/>
+
+	<config name="minimum_wp_version" value="6.7"/>
+	<config name="testVersion" value="8.2-"/>
+
+	<rule ref="WordPress-VIP-Go"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="blockstudio-theme"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="starter"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Blockstudio includes block templates inside a function: their variables are local, not WordPress globals. -->
+	<rule ref="WordPress.WP.GlobalVariablesOverride">
+		<exclude-pattern>/blockstudio/*/index.php</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound">
+		<exclude-pattern>/blockstudio/*/index.php</exclude-pattern>
+	</rule>
+
+	<!-- scripts/ are command-line tools, not code WordPress loads. -->
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>/scripts/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Security.EscapeOutput">
+		<exclude-pattern>/scripts/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPressVIPMinimum.Performance.FetchingRemoteData">
+		<exclude-pattern>/scripts/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.NoSilencedErrors">
+		<exclude-pattern>/scripts/*</exclude-pattern>
+	</rule>
+	<!-- scripts/ run on their own, outside WordPress, so their top-level variables are not WordPress globals. -->
+	<rule ref="WordPress.WP.GlobalVariablesOverride">
+		<exclude-pattern>/scripts/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<exclude-pattern>/scripts/*</exclude-pattern>
+	</rule>
+</ruleset>

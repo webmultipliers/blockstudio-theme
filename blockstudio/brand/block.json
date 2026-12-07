@@ -1,0 +1,12 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/brand",
+	"title": "Brand",
+	"category": "starter",
+	"icon": "admin-home",
+	"description": "The site logo (Site Identity) or, without one, the site name, linking home. A component: rendered by the header and footer with bs_render_block(), never placed in content.",
+	"blockstudio": {
+		"component": true,
+		"attributes": []
+	}
+}

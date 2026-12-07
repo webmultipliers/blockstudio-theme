@@ -1,0 +1,13 @@
+{
+	"name": "blockstudio-theme-tests",
+	"private": true,
+	"description": "Browser checks for the theme: smoke, accessibility (axe) and behaviour, against a running WordPress (SITE_URL). See README.md, Checks.",
+	"license": "GPL-2.0-or-later",
+	"scripts": {
+		"test": "playwright test"
+	},
+	"devDependencies": {
+		"@axe-core/playwright": "4.14.1",
+		"@playwright/test": "1.63.0"
+	}
+}

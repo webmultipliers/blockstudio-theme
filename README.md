@@ -1,1 +1,170 @@
 # blockstudio-theme
+
+A file-first [Blockstudio](https://blockstudio.dev) 7 block theme, and the
+starting point for new WordPress projects. It is what five production themes
+(Vinny S. Green, Word Ricochet, BmoreWatched, RedeemID, On The Water) taught
+us, in one place, with checks that catch the mistakes that used to reach
+production. [docs/lessons.md](docs/lessons.md) has every lesson and where it
+came from.
+
+- **One token source.** `theme.json` holds every colour, font, size, space,
+  radius, shadow and breakpoint. Tailwind's theme is built from it on every
+  compile, so the Site Editor, core blocks and utilities never drift.
+- **No build step.** Blockstudio compiles Tailwind v4 on the server from the
+  classes in each page, and loads each block's CSS and JS only where the
+  block renders.
+- **Files, not database.** Templates, parts, blocks and pages live in git.
+  Pages sync on deploy; the Site Editor still works.
+- **Dark mode from a second palette.** No `dark:` variants anywhere.
+- **Checks that bite.** Blockstudio PHPStan (extreme-theme), WordPress VIP
+  PHPCS, the theme's own rules, and a browser job that installs WordPress
+  from scratch, deploys the theme and checks every template with axe.
+
+## Requirements
+
+- WordPress 6.7 or later (tested on 7.1), PHP 8.2 or later, pretty permalinks.
+- Blockstudio 7.7.15 or later: `composer install --no-dev` bundles it in
+  `vendor/` (the release zip already has it), or install the Blockstudio
+  plugin. When both are present the plugin wins and the bundled copy steps
+  aside. Without either, wp-admin says so and the site falls back to plain
+  core templates.
+- An SEO plugin (The SEO Framework or similar) for meta tags. The theme
+  prints none.
+
+## Start a new project
+
+1. Create the new repository from this one (GitHub: Use this template, or
+   copy the files).
+2. Rename everything in one go:
+
+   ```bash
+   php scripts/new-project.php --name="Acme" --slug=acme-theme --ns=acme
+   ```
+
+   Blocks become `acme/*`, tags `<bs:acme-section>`, PHP namespace `Acme\`,
+   constants `ACME_*`. `--dry-run` lists the files first.
+3. Set the brand in `theme.json`: palette, `custom.dark` (or delete it for a
+   light-only site), `custom.contrast` pairs, fonts (put the woff2 files in
+   `assets/fonts/`), sizes, spacing. Then `composer tokens` rewrites
+   `tailwind.css` from it.
+4. Decide on a Tailwind prefix now, if the site has content or plugins you do
+   not control (`PREFIX` in `inc/tailwind.php`).
+5. Replace the pages in `pages/`, the links in `inc/nav.php`, and
+   `screenshot.png`.
+6. `composer install && composer check`, then `composer agents` to regenerate
+   `docs/blockstudio-contract.md`.
+
+## Local development
+
+Any local WordPress works (Cove, wp-env, LocalWP). Link or copy the theme into
+`wp-content/themes/`, then:
+
+```bash
+composer install                       # Blockstudio + the analysis tools
+wp theme activate blockstudio-theme
+wp rewrite structure '/%postname%/'
+bash scripts/post-deploy.sh            # syncs pages/, sets the front and posts pages
+```
+
+Run `bash scripts/post-deploy.sh` (or `wp bs pages sync`) again after editing
+anything in `pages/`. Template, part and block changes show on the next
+request.
+
+`/stylebook` (a private page, so log in) reads the design system back from
+theme.json: swatches in both schemes, measured contrast, type scale, spacing,
+radii, shadows and buttons. Check it after changing a token.
+
+## Deploy
+
+Merging to `development` deploys (InstaWP or any host that pulls the repository).
+After the files land, run the post-deploy script from the WordPress root; on
+InstaWP, make it the post-deploy command:
+
+```bash
+bash wp-content/themes/blockstudio-theme/scripts/post-deploy.sh
+```
+
+It runs `wp bs pages sync` and fails the deploy if any page fails (live pages
+stay as they were), then purges and re-warms prerendered HTML when static
+prerendering is on. Purge the host or CDN cache after it. If the host does not
+run `composer install`, either activate the Blockstudio plugin there or deploy
+the release zip.
+
+Each new version on `development` becomes a GitHub release
+(`.github/workflows/release.yml`) with `blockstudio-theme.zip`, its SHA-256
+and the version's changelog entry. The zip carries its own Blockstudio and
+uploads in Appearance > Themes > Add New. Versions with a suffix
+(`0.2.0-beta.1`) are pre-releases.
+
+## Where things live
+
+| Path | Holds |
+| --- | --- |
+| `style.css` | The theme header and version. No styles. |
+| `functions.php` | Constants, includes and one `bootstrap()` call per `inc/` file: the whole map of what the theme hooks into. |
+| `theme.json` | Every token, element default and core block style. `custom.dark` is the dark palette, `custom.contrast` the pairs CI measures, `custom.breakpoint` Tailwind's breakpoints. |
+| `tailwind.css` | Generated from theme.json by `composer tokens`: the `@theme` block Blockstudio compiles and PHPStan validates utilities against. Never edited by hand. |
+| `blockstudio.json` | Blockstudio settings: Tailwind, block tags (`starter/*`, `core/*`), assets compiled into the cache directory, editor policy, the PHPStan preset. |
+| `inc/tokens.php` | `Starter\Tokens`: typed reads of theme.json (palette, sizes, spacing, radii, shadows, breakpoints, dark palette, fonts), the Tailwind `@theme` block and WCAG contrast maths. No WordPress calls, so the scripts share it. |
+| `inc/blockstudio.php` | The wp-admin notice when Blockstudio is missing or too old; moves Blockstudio's cache to the temp directory on read-only hosts (WordPress VIP). |
+| `inc/blocks.php` | Markup helpers block templates share, beside the field groups in `blockstudio/fields/`. |
+| `inc/setup.php` | Theme supports, the block category, font preloading. |
+| `inc/tailwind.php` | Feeds `tailwind.css` to Blockstudio without Preflight, utilities unlayered, optional prefix. |
+| `inc/color-scheme.php` | Light, dark, system: the pre-paint script and the preset overrides. |
+| `inc/nav.php` | The site's links; a page link shows once the page is published. |
+| `inc/pages.php` | Page sync hooks: description to excerpt, front and posts pages, cache purge, stable lastmod. |
+| `inc/page-paths.php` | Rebases the absolute page paths Blockstudio stores (InstaWP's jailed WP-CLI). |
+| `blockstudio/<block>/` | The `starter/*` blocks: `block.json`, `index.php`, optional `style.css`, `script.js`. |
+| `blockstudio/fields/<name>/` | Field groups more than one block uses (`band`: tone, width, space), placed with `{"type": "custom/<name>"}`. |
+| `blockstudio/global/` | Site-wide CSS (`init.php` must stay: it is what makes Blockstudio load the folder). |
+| `templates/` | `index.html` (native, the block-theme flag) and Blockstudio templates: front-page, page, single, home, archive, search, 404. |
+| `parts/` | Header and footer parts, each placing its block. |
+| `pages/` | File-backed pages: home, about (Markdown), blog (the posts page), stylebook (private). |
+| `assets/fonts/` | Self-hosted Archivo variable (SIL OFL 1.1). |
+| `scripts/post-deploy.sh` | Page sync and cache refresh after a deploy. Ships with the theme. |
+| `scripts/check.php` | The theme's own rules. |
+| `scripts/tokens.php` | Writes `tailwind.css` from theme.json (`composer tokens`). |
+| `scripts/new-project.php` | Renames the boilerplate for a new project. |
+| `tests/site.spec.js` | Browser checks (Playwright + axe). |
+| `docs/lessons.md` | What the five themes taught, and what this theme does about each. |
+| `docs/blockstudio-contract.md` | Generated by `composer agents`: what Blockstudio's analysis enforces here. |
+
+## Building pages
+
+A page in `pages/<name>/` is a `page.json` and an `index.php` of HTML-like
+markup (or `index.md`). Sections are bands:
+
+```html
+<bs:starter-section tone="surface" width="wide" space="xl">
+  <h2>Heading</h2>
+  <p>Any blocks or HTML.</p>
+</bs:starter-section>
+```
+
+`tone` is `base`, `surface`, `contrast` or `primary` (the last two invert
+everything inside, in both schemes), `width` is `content` or `wide`, `space`
+is `m` to `xxl`. Utilities read the tokens: `bg-surface`, `text-muted`,
+`p-m`, `gap-s`, `text-x-large`, `rounded-md`, `shadow-md`, `max-w-content`,
+`lg:grid-cols-3`. Tailwind's own palette and scales are switched off, so a
+stray `bg-red-500` produces nothing.
+
+## Checks
+
+```bash
+composer check          # scripts/check.php, PHPCS, PHPStan, contract
+```
+
+The browser checks need a running site:
+
+```bash
+npm ci
+SITE_URL=http://localhost:8080 npx playwright test
+```
+
+CI runs all of it on every pull request; see
+[AGENTS.md](AGENTS.md#checks) for what each check covers.
+
+## License
+
+GPL-2.0-or-later, see `LICENSE`. Archivo is under the SIL Open Font License
+1.1.

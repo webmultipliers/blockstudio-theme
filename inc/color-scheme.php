@@ -1,0 +1,95 @@
+<?php
+/**
+ * Light, dark or system colour scheme, driven by theme.json.
+ *
+ * The dark palette is `settings.custom.dark` in theme.json, slug for slug with
+ * the palette. The CSS below overrides WordPress's preset custom properties
+ * with it, so theme.json styles, core blocks, block stylesheets and Tailwind
+ * utilities (which all read `--wp--preset--color--*`) switch together, with no
+ * `dark:` variants in the markup. A site without dark mode deletes
+ * `custom.dark` from theme.json; this file then prints nothing and the
+ * starter/theme-toggle block renders nothing.
+ *
+ * The visitor's choice lives only in the browser (localStorage), so a cached
+ * or prerendered page is the same document for everyone. A tiny script at
+ * the top of <head> applies it before first paint: <html data-theme> holds
+ * the scheme in use, <html data-theme-pref> the choice (light, dark, system).
+ * Without JavaScript the operating system's preference applies.
+ *
+ * @package blockstudio-theme
+ */
+
+namespace Starter\Color_Scheme;
+
+use Starter\Tokens;
+
+defined( 'ABSPATH' ) || exit;
+
+/** localStorage key for the visitor's choice. */
+const STORAGE_KEY = 'starter-scheme';
+
+/**
+ * Hook in.
+ */
+function bootstrap(): void {
+	add_action( 'wp_head', __NAMESPACE__ . '\\print_head_script', 0 );
+	add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\\enqueue', 20 );
+}
+
+/**
+ * Whether the site offers a dark scheme.
+ */
+function has_dark(): bool {
+	return [] !== Tokens\dark_palette( Tokens\theme_json() );
+}
+
+/**
+ * Apply the saved choice before anything paints.
+ */
+function print_head_script(): void {
+	if ( ! has_dark() ) {
+		return;
+	}
+
+	echo '<meta name="color-scheme" content="light dark">' . "\n";
+
+	$script = '(function(d,k){var p="system";try{p=localStorage.getItem(k)||p}catch(e){}if(p!=="light"&&p!=="dark")p="system";var r=d.documentElement;r.setAttribute("data-theme-pref",p);r.setAttribute("data-theme",p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light")})(document,%s);';
+
+	wp_print_inline_script_tag( sprintf( $script, (string) wp_json_encode( STORAGE_KEY ) ), [ 'id' => 'starter-color-scheme' ] );
+}
+
+/**
+ * The dark overrides: WordPress's preset properties pointed at the dark palette.
+ *
+ * `:root[data-theme=dark]` outranks the `:root` rule WordPress prints for the
+ * presets. The media query covers visitors without JavaScript.
+ */
+function dark_css(): string {
+	$vars = '';
+
+	foreach ( array_keys( Tokens\dark_palette( Tokens\theme_json() ) ) as $slug ) {
+		$slug  = Tokens\kebab( $slug );
+		$vars .= sprintf( '--wp--preset--color--%1$s:var(--wp--custom--dark--%1$s);', $slug );
+	}
+
+	if ( '' === $vars ) {
+		return '';
+	}
+
+	$vars .= 'color-scheme:dark;';
+
+	return ':root[data-theme=dark]{' . $vars . '}@media (prefers-color-scheme:dark){:root:not([data-theme]){' . $vars . '}}';
+}
+
+/**
+ * Print the overrides after WordPress's global styles.
+ */
+function enqueue(): void {
+	$css = dark_css();
+
+	if ( '' !== $css ) {
+		wp_register_style( 'starter-color-scheme', false, [ 'global-styles' ], \STARTER_VERSION );
+		wp_enqueue_style( 'starter-color-scheme' );
+		wp_add_inline_style( 'starter-color-scheme', $css );
+	}
+}

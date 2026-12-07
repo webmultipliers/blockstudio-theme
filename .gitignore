@@ -1,0 +1,9 @@
+/vendor/
+/node_modules/
+/test-results/
+/playwright-report/
+/build/
+*.zip
+_dist/
+.DS_Store
+.env
