@@ -4,6 +4,15 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.1.1
+
+- The Light/Dark/System switch no longer shows to visitors without
+  JavaScript, where it could do nothing. Its `inline-flex` utility beat the
+  browser's `[hidden]` rule; `[hidden]` now always hides
+  (`blockstudio/global/global-styles.css`).
+- Checked with a new browser test that loads the front page with JavaScript
+  off and expects the switch hidden; the existing tests still pass.
+
 ## 0.1.0
 
 The first version of the boilerplate, built from what vinnysgreen-theme,
