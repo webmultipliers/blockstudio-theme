@@ -1,0 +1,8 @@
+{
+	"name": "starter-hero",
+	"title": "Page opening",
+	"description": "A hero in a plain band: the first thing on a page.",
+	"categories": ["starter"],
+	"keywords": ["hero", "intro", "header"],
+	"viewportWidth": 1200
+}

@@ -1,0 +1,8 @@
+{
+	"name": "starter-cards",
+	"title": "Card grid",
+	"description": "A heading and three linked cards on a surface band.",
+	"categories": ["starter"],
+	"keywords": ["cards", "grid", "links", "teasers"],
+	"viewportWidth": 1200
+}

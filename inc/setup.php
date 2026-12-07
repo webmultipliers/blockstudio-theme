@@ -1,6 +1,6 @@
 <?php
 /**
- * Theme supports, the block category, font preloading.
+ * Theme supports, the block and pattern categories, font preloading.
  *
  * @package blockstudio-theme
  */
@@ -17,6 +17,8 @@ defined( 'ABSPATH' ) || exit;
 function bootstrap(): void {
 	add_action( 'after_setup_theme', __NAMESPACE__ . '\\supports' );
 	add_filter( 'block_categories_all', __NAMESPACE__ . '\\block_category' );
+	add_action( 'init', __NAMESPACE__ . '\\pattern_category' );
+	add_filter( 'blockstudio/patterns/paths', __NAMESPACE__ . '\\pattern_paths' );
 	add_action( 'wp_head', __NAMESPACE__ . '\\preload_fonts', 1 );
 }
 
@@ -57,6 +59,38 @@ function block_category( array $categories ): array {
 	);
 
 	return $categories;
+}
+
+/**
+ * The inserter category for the theme's patterns (bs-patterns/, registered
+ * by Blockstudio). Core's patterns are off, so these are what editors get.
+ */
+function pattern_category(): void {
+	$name = wp_get_theme()->get( 'Name' );
+
+	register_block_pattern_category(
+		\STARTER_NS,
+		[
+			'label'       => is_string( $name ) ? $name : \STARTER_NS,
+			'description' => __( 'Sections built from the theme\'s blocks and tokens.', 'blockstudio-theme' ),
+		]
+	);
+}
+
+/**
+ * Where Blockstudio finds the theme's patterns.
+ *
+ * Not `patterns/`, Blockstudio's default: WordPress scans that folder
+ * recursively for its own PHP pattern files and logs a "Slug field missing"
+ * notice for every Blockstudio `index.php` it finds there.
+ *
+ * @param array<mixed> $paths Pattern folders.
+ * @return array<mixed>
+ */
+function pattern_paths( array $paths ): array {
+	$paths[] = get_theme_file_path( 'bs-patterns' );
+
+	return $paths;
 }
 
 /**

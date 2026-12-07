@@ -4,6 +4,38 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.2.0
+
+What editors build first, and patterns to start them from.
+
+- New blocks:
+  - `starter/cards`: a grid of cards (2, 3 or 4 columns on wide screens),
+    each with an optional image, a title, a sentence and a link that makes
+    the whole card clickable. Images use `wp_get_attachment_image()`, so they
+    get srcset, dimensions and lazy loading.
+  - `starter/faq`: questions in native `<details>`. Works without
+    JavaScript, and `#question-slug` in a URL opens that answer.
+  - `starter/cta`: one centred ask with up to two links, for a contrast or
+    primary band.
+- Patterns: `bs-patterns/` holds a page opening, a card grid, an FAQ, a call to
+  action band and a plain text section, in the theme's own inserter
+  category. Core patterns stay off; until now the inserter offered nothing.
+- `Starter\Blocks\link_value()` and `attachment_id()` read `link` and
+  `files` fields the same way in every block; the hero uses the first.
+- `scripts/check.php` covers `bs-patterns/`: blocks that exist, no PHP, a
+  `pattern.json` whose name starts `starter-` and whose category is the
+  theme's.
+- Visual change: the home page gains a card grid, an FAQ and a call to action
+  band in place of the closing text band.
+- Docs: Site Editor colour changes don't reach utilities (README), the
+  `color-mix()` browser floor (lessons), and why post-deploy syncs every
+  time (post-deploy.sh). These close the last three review notes.
+- Checked with `composer check` (PHPCS, Blockstudio PHPStan, contract) and
+  the browser tests on WordPress 7.1.5, with new tests for the FAQ (with
+  JavaScript off) and for clicking anywhere on a card. All five patterns
+  register in the theme's category; a card with an image renders srcset and
+  dimensions.
+
 ## 0.1.2
 
 Fixes from an outside review of 0.1.1. Each finding was checked against

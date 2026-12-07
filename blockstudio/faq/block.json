@@ -1,0 +1,54 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/faq",
+	"title": "FAQ",
+	"category": "starter",
+	"icon": "editor-help",
+	"description": "Questions that open to their answers. Works without JavaScript, and each question can be linked to.",
+	"keywords": [
+		"questions",
+		"accordion",
+		"details"
+	],
+	"supports": {
+		"html": false
+	},
+	"blockstudio": {
+		"attributes": [
+			{
+				"id": "heading",
+				"type": "text",
+				"label": "Heading",
+				"default": "Questions"
+			},
+			{
+				"id": "items",
+				"type": "repeater",
+				"label": "Questions",
+				"min": 1,
+				"max": 20,
+				"textButton": "Add question",
+				"default": [
+					{ "question": "What is the first thing people ask?", "answer": "Answer it in two or three sentences." },
+					{ "question": "What do people get wrong?", "answer": "Correct it plainly, and link to more if there is more." }
+				],
+				"attributes": [
+					{
+						"id": "question",
+						"type": "text",
+						"label": "Question",
+						"default": ""
+					},
+					{
+						"id": "answer",
+						"type": "textarea",
+						"label": "Answer",
+						"description": "Plain text. Links, bold and italics are kept: <a href>, <strong>, <em>.",
+						"rows": 4,
+						"default": ""
+					}
+				]
+			}
+		]
+	}
+}

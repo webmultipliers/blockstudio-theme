@@ -1,0 +1,60 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/cta",
+	"title": "Call to action",
+	"category": "starter",
+	"icon": "megaphone",
+	"description": "One ask, centred: a heading, a sentence and up to two links. Put it in a contrast or primary Section to stand out.",
+	"keywords": [
+		"cta",
+		"button",
+		"signup"
+	],
+	"supports": {
+		"html": false
+	},
+	"blockstudio": {
+		"attributes": [
+			{
+				"type": "tabs",
+				"tabs": [
+					{
+						"title": "Content",
+						"attributes": [
+							{
+								"id": "heading",
+								"type": "text",
+								"label": "Heading",
+								"default": "Ask for one thing."
+							},
+							{
+								"id": "text",
+								"type": "textarea",
+								"label": "Text",
+								"rows": 2,
+								"default": "One sentence on what happens when they say yes."
+							}
+						]
+					},
+					{
+						"title": "Links",
+						"attributes": [
+							{
+								"id": "primary",
+								"type": "link",
+								"label": "Main link",
+								"default": {}
+							},
+							{
+								"id": "secondary",
+								"type": "link",
+								"label": "Second link",
+								"default": {}
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

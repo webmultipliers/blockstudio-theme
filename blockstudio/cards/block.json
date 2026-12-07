@@ -1,0 +1,108 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/cards",
+	"title": "Cards",
+	"category": "starter",
+	"icon": "screenoptions",
+	"description": "A grid of cards, each with an optional image, a title, a sentence and a link that makes the whole card clickable.",
+	"keywords": [
+		"grid",
+		"teaser",
+		"links"
+	],
+	"supports": {
+		"html": false
+	},
+	"blockstudio": {
+		"attributes": [
+			{
+				"type": "tabs",
+				"tabs": [
+					{
+						"title": "Content",
+						"attributes": [
+							{
+								"id": "heading",
+								"type": "text",
+								"label": "Heading",
+								"default": ""
+							},
+							{
+								"id": "items",
+								"type": "repeater",
+								"label": "Cards",
+								"min": 1,
+								"max": 12,
+								"textButton": "Add card",
+								"default": [
+									{ "title": "First card", "text": "One sentence on where this goes.", "link": {} },
+									{ "title": "Second card", "text": "One sentence on where this goes.", "link": {} },
+									{ "title": "Third card", "text": "One sentence on where this goes.", "link": {} }
+								],
+								"attributes": [
+									{
+										"id": "image",
+										"type": "files",
+										"label": "Image",
+										"allowedTypes": [
+											"image"
+										],
+										"multiple": false,
+										"max": 1,
+										"returnFormat": "id",
+										"default": 0
+									},
+									{
+										"id": "title",
+										"type": "text",
+										"label": "Title",
+										"default": ""
+									},
+									{
+										"id": "text",
+										"type": "textarea",
+										"label": "Text",
+										"rows": 2,
+										"default": ""
+									},
+									{
+										"id": "link",
+										"type": "link",
+										"label": "Link",
+										"description": "Makes the whole card a link. Its name for screen readers is the card's title.",
+										"default": {}
+									}
+								]
+							}
+						]
+					},
+					{
+						"title": "Layout",
+						"attributes": [
+							{
+								"id": "columns",
+								"type": "select",
+								"label": "Columns on wide screens",
+								"default": "3",
+								"options": [
+									{
+										"value": "2",
+										"label": "2"
+									},
+									{
+										"value": "3",
+										"label": "3"
+									},
+									{
+										"value": "4",
+										"label": "4"
+									}
+								]
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

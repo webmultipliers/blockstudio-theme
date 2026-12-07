@@ -1,0 +1,8 @@
+{
+	"name": "starter-faq",
+	"title": "Questions and answers",
+	"description": "An FAQ at reading width. Each question opens without JavaScript.",
+	"categories": ["starter"],
+	"keywords": ["faq", "questions", "accordion"],
+	"viewportWidth": 1200
+}

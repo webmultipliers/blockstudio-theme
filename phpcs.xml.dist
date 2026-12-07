@@ -17,6 +17,7 @@
 	<exclude-pattern>/templates/*</exclude-pattern>
 	<exclude-pattern>/parts/*</exclude-pattern>
 	<exclude-pattern>/pages/*</exclude-pattern>
+	<exclude-pattern>/bs-patterns/*</exclude-pattern>
 	<exclude-pattern>/tests/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>

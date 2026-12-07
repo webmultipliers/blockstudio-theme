@@ -89,16 +89,23 @@ Don't revisit these without the owner asking.
 
 Existing blocks: `site-header`, `site-footer` (placed by the parts),
 `brand`, `theme-toggle` (components), `section` (full-bleed band: the
-`band` field group plus `classes`), `hero`, `features`, `stylebook`.
-Compose these before writing a new one.
+`band` field group plus `classes`), `hero`, `features`, `cards` (linked
+cards, optional images), `faq` (`<details>`), `cta`, `stylebook`.
+Compose these before writing a new one. Read a `link` field through
+`Starter\Blocks\link_value()` and a `files` field through
+`Starter\Blocks\attachment_id()` (then `wp_get_attachment_image()`).
 
-## Templates, parts, pages
+## Templates, parts, patterns, pages
 
 - Every template starts with the header part and ends with the footer part:
   `<block name="core/template-part" slug="header" tagName="header" />`.
 - `core/post-content` is `align="full"` with a constrained layout, so
   sections inside it can bleed.
 - Don't add a template that would equal its fallback.
+- Patterns: `bs-patterns/<name>/pattern.json` + `index.php`, the same markup as
+  pages. The name is `starter-<name>` and the category `["starter"]`
+  (registered in `inc/setup.php`); the check enforces both. Core and remote
+  patterns stay off, so a section editors should reach for gets a pattern.
 - Pages: `pages/<name>/page.json` + `index.php` (markup) or `index.md`.
   `templateLock: "all"` for pages that live in files; `false` when editors
   may change them. A `description` becomes the excerpt.
