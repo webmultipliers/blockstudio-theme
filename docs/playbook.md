@@ -7,10 +7,12 @@ when a rule surprises you. When this file and the code disagree, the code
 and `scripts/check.php` win: fix this file in the same pull request.
 
 The boilerplate gives you rails: tokens, templates, checks, accessibility,
-deploys. It does not give you a look. A site that comes out as the
-boilerplate in new colours has failed, however green its checks are. The
-design step below lands a look of the site's own before any page is
-written, and the check measures how far the result moved.
+deploys. It does not give you a look, and its blocks are not parts to
+assemble a site from. They are worked examples of the methods (in a new
+project they sit in `reference/`, outside the running theme). A site that
+comes out as the boilerplate in new colours has failed, however green its
+checks are: each site starts from a concept of its own and gets a header,
+an opening and sections written for it.
 
 ## The rails
 
@@ -63,34 +65,48 @@ php scripts/new-project.php --name="Hearth & Vine" --slug=hearth-vine-theme --ns
 ```
 
 It renames the namespace everywhere, resets `design.json` (the check fails
-until step 4), prints the theme header it wrote and what is left by hand.
+until step 4), moves the boilerplate's content blocks, its header and
+footer and its patterns to `reference/` (see step 5), removes the sample
+About page, and prints the theme header it wrote and what is left by hand.
 Leave out `--author` or `--repo` and the boilerplate's values stay; the
 summary says so. If the copy came from `git clone` rather than a template,
 it still carries the boilerplate's history: `rm -rf .git && git init`
-before the first commit. Block names in this file (`hero`, `cards`, ...)
-stay the same; only their prefix changes.
+before the first commit.
 
-### 3. Propose two directions, and wait
+### 3. Propose two designs, and wait
+
+A design is a **concept** first: one sentence on what this site is, as an
+object or a place ("a printer's specimen sheet", "the shop's job board").
+From it come three to six **moves**, things a visitor can see and point at
+(crop marks at the corners of the opening; the wordmark set like an
+imprint), each with the place it shows and the block that carries it.
+Type and colour serve the concept, not the other way round.
 
 ```sh
 composer design -- --directions
 ```
 
-prints the five directions (editorial, crafted, bold, quiet, technical),
-the three home arcs (story, showcase, direct) and the font library. Pick
-the **two** that fit the brief best and propose them to the owner, each
-with:
+prints the five type-and-colour starting points (editorial, crafted, bold,
+quiet, technical), the home arcs (story, showcase, direct: a list of jobs
+for the home page's sections, not of blocks) and the font library.
 
-- one sentence on why it fits this business;
-- the brand colour you would use, and where it came from (the brief, the
-  logo, the trade);
-- the arc for the home page, and the two sections only this site would
-  have (step 5).
+Write **two** proposals for the owner, each with:
 
-Then **wait for the owner's pick.** Never choose for them, and never
-proceed on a direction they have not chosen, even when one looks obvious.
-If they reject both, ask what they disliked and propose two more
-(different directions, or the same with other colours, type or arc).
+- the concept, what stands in for photographs, and what it avoids;
+- the moves, and the header: what it is for this site and why;
+- the direction and brand colour, and where the colour came from;
+- the home page as jobs, with the block you would write for each;
+- a **sketch**: `composer design -- --answers=a.json --sketch=a` writes
+  `docs/design/a.css` (this proposal's tokens and fonts) and an empty
+  `docs/design/a.html`. Draw the header, the opening and one home section
+  in it as plain HTML, with the art, and look at it at desktop and phone
+  width. It changes nothing else, so two sketches sit side by side. Send
+  the owner screenshots of both.
+
+Then **wait for the owner's pick.** Never choose for them, even when one
+looks obvious. If they reject both, ask what they disliked and propose two
+more. If both are weak in your own judgement, say so and redo them before
+sending either.
 
 ### 4. Land the design
 
@@ -99,24 +115,34 @@ Write an answers file with what the owner chose, then apply it:
 ```json
 {
 	"site": { "name": "Hearth & Vine", "business": "A farm-to-table restaurant in Portland.", "action": { "label": "Book a table", "url": "/visit/" } },
-	"direction": { "name": "crafted", "why": "A warm serif and images beside the words suit a place sold on care and sourcing." },
+	"direction": { "name": "crafted", "why": "A warm serif suits a place sold on care and sourcing." },
+	"concept": {
+		"idea": "Tonight's menu card, propped on the table.",
+		"stands_in": "Line drawings of the week's produce.",
+		"avoids": "Dark moody food photography.",
+		"moves": [
+			{ "what": "The opening is the menu card, dated today", "where": "home#open", "block": "menu-card" },
+			{ "what": "The header is the card's top edge: name, a rule, three links", "where": "header", "block": "card-header" },
+			{ "what": "Farms listed like suppliers on a chalkboard", "where": "home#proof", "block": "farm-board" }
+		]
+	},
 	"voice": "Warm and specific, about food and place, never adjectives.",
 	"palette": { "primary": "#7a3b1d", "accent": "#5f7a3a" },
-	"header": { "action": true },
+	"header": { "block": "card-header", "action": true },
+	"footer": { "block": "card-foot" },
+	"reuse": { "faq": "Plain questions about booking; the disclosure is exactly right as it is." },
 	"home": {
 		"arc": "showcase",
 		"entries": [
-			{ "id": "open", "block": "hero", "layout": "cover", "job": "Show the dining room, with booking up front." },
-			{ "id": "work", "block": "gallery", "job": "Plates from this week." },
-			{ "id": "signature", "block": "season-menu", "job": "This season's menu, by course." },
-			{ "id": "paths", "block": "cards", "job": "Send visitors to Menu, Visit and About." },
-			{ "id": "proof", "block": "farm-list", "job": "The farms behind the menu." },
-			{ "id": "ask", "block": "cta", "job": "Book a table." }
+			{ "id": "open", "block": "menu-card", "job": "Shows a visitor what is cooking tonight." },
+			{ "id": "signature", "block": "season-menu", "job": "Lets a visitor read this season's menu by course." },
+			{ "id": "proof", "block": "farm-board", "job": "Shows where the food comes from." },
+			{ "id": "questions", "block": "faq", "job": "Answers what people ask before booking." }
 		]
 	},
 	"pages": [
-		{ "slug": "menu", "title": "Menu", "purpose": "The season's menu." },
-		{ "slug": "visit", "title": "Visit", "purpose": "Address, hours, booking." }
+		{ "slug": "menu", "title": "Menu", "purpose": "The season's menu", "shares": "The season menu is what this page is for." },
+		{ "slug": "visit", "title": "Visit", "purpose": "Address, hours, booking", "plain": "An address, hours and one link." }
 	]
 }
 ```
@@ -125,9 +151,27 @@ Write an answers file with what the owner chose, then apply it:
 composer design -- --answers=answers.json --apply
 ```
 
+The rules the check holds a designed site to (`status: "set"`):
+
+- **A concept with three to six moves**, each naming a block of this
+  site's and where it shows (`header`, `footer`, `home#<entry id>` or a
+  page slug). The block must be placed there.
+- **The header and the home page's opening are always the site's own.**
+  `header.block` and the first home entry never name a reference block.
+- **Other home sections are the site's own by default.** A reference
+  block used unchanged is named in `reuse` with the reason, and at most a
+  third of the home sections may be reused ones. A site section wrapped
+  in the boilerplate's band counts as a band, not as the site's.
+- **A job is not the boilerplate's.** A home entry whose `job` is the
+  sentence `scripts/design/reference.json` gives for a reference block is
+  that block with a new name.
+- **Every other page** has a section from a block of this site's (one
+  written for it, or one shared from the home page with `shares` and the
+  reason), or is `plain` with the reason.
+
 Anything the answers leave out comes from the direction's defaults; put a
 key in the answers to override one (`type.display`, `rhythm.density`,
-`shape.radius`, `motif`, `footer.layout`, ...). A person can run
+`shape.radius`, `motif`, ...). A person can run
 `composer design` with no arguments and answer the questions instead.
 
 The answers file is the input and `design.json` the output: the check
@@ -139,15 +183,8 @@ relative path is read from the folder you typed the command in.
   in the editor, no switch; it prints light). For a dark site use `dark`,
   and put hand-picked colours in `palette.dark_roles`, never dark colours
   in `palette.roles` (the check fails on a dark `roles.base` unless the
-  scheme is `dark`).
-- **Choose every layout.** The header, footer and hero each get a reason in
-  your proposal, even when you keep the direction's default ("bar, because
-  the shop button must always be visible"). A default kept without a
-  reason is a layout nobody chose. Read the footer with the end of the
-  home page: a `statement` footer is itself a closing ask, so a home
-  page whose last section is a `cta` band says the same thing twice in a
-  row. Pick a `compact` or `columns` footer, or end home on something
-  else (`--apply` warns about this pair).
+  scheme is `dark`). With `light-dark`, the header or footer places the
+  `theme-toggle` component.
 
 `--apply`:
 
@@ -157,7 +194,12 @@ relative path is read from the folder you typed the command in.
   regenerates `tailwind.css`;
 - copies the chosen fonts and their licences into `assets/fonts/`
   (`composer design -- --prune` then deletes the ones no longer used);
-- sets the header and footer layouts in `parts/`;
+- moves each `reuse` block back from `reference/` to `blockstudio/`, with
+  the component it renders;
+- points `parts/header` and `parts/footer` at the seed's blocks;
+- writes a stub in `blockstudio/` for every block the seed names that
+  does not exist yet. A stub holds a `[design: ...]` line with the block's
+  job, and the check fails while one is left;
 - scaffolds `pages/home/index.php` from `home.entries` while the home page
   is still the boilerplate's, and creates missing pages, with
   `[write: ...]` markers where copy goes. It never rewrites a page after
@@ -166,89 +208,82 @@ relative path is read from the folder you typed the command in.
 Read what it prints: the colour notes, and the list of what is left.
 Commit `design.json`, `theme.json`, `tailwind.css` and the fonts together.
 
-### 5. Build what only this site has
+An existing project is not touched by any of this: its blocks stay where
+they are, and `composer design -- --adopt` records its look with
+`status: "adopted"`, which keeps the rules it was built under.
 
-Every `home.entries` item whose `block` is not one of the kit's (`hero`,
-`section`, `features`, `cards`, `faq`, `cta`, `media`, `steps`, `quote`,
-`gallery`) is a block you write: `blockstudio/<name>/`, one job, every
-field declared with a `default`, classes written literally in `class`
-attributes, the structure of the nearest existing block. A restaurant's
-menu by course, a studio's project index, a practice's case list, a shop's
-range. **A site needs at least two of these on its home page** (the check
-fails with fewer): the kit alone builds the boilerplate again. The check
-counts folder names; it cannot tell a new idea from a kit block drawn
-again. That part is judged in review, by this rule: a block counts when
-the kit has nothing that does its job (a repair ticket, a menu by course).
-A kit block with new styling or one extra line (a checklist that is
-`steps` with ticks, a card grid with a price) is a variant and does not
-count. In the pull request, name the block that carries the site's
-difference. If one of the two is a variant, list it under failed in the
-report ("second own block is a variant of `steps`"), and either replace
-it with a new idea or let the owner accept it; never report the build as
-passing on that rule.
+### 5. Design the site's blocks
+
+Every block the seed names is one you design: `blockstudio/<name>/`, one
+job, drawn from the concept. Replace each stub.
+
+`reference/blockstudio/` holds the boilerplate's blocks (`hero`,
+`section`, `features`, `cards`, `media`, `steps`, `gallery`, `quote`,
+`faq`, `cta`, `site-header`, `site-footer`, `placeholder`) and
+`reference/bs-patterns/` its patterns. WordPress and Blockstudio do not
+load that folder. Read them for **how** a block is made here:
+
+- every field declared with a `default`, read through the helpers in
+  `inc/blocks.php`; repeaters with `min` and `max`;
+- classes written literally in `class` attributes, layouts switched by
+  `data-*` attributes;
+- every value a token (`bg-surface`, `text-contrast`,
+  `var(--wp--preset--*)`), so the dark palette and print follow;
+- markup that works without JavaScript (`<details>` for anything that
+  opens), an Interactivity store only for what markup cannot do;
+- a full-bleed block is `alignfull` with its own inner width.
+
+What a block looks like, how it is laid out and what it is called come
+from the site's concept. Do not copy a reference block and rename it. To
+use one exactly as it is, name it in `reuse` with the reason and apply
+again.
+
+**The header** is the site's own block, and the browser tests hold any
+header to this:
+
+- it sits in the header part (`header.wp-block-template-part`), with the
+  links in a `<nav>` that has an `aria-label`;
+- a menu that folds on phones is a `<details>` with a `<summary>`, or a
+  button with `aria-expanded`; Escape closes it and returns focus to its
+  control; every link is reachable without JavaScript;
+- the main action's link carries `data-header-action` and stays on screen
+  at phone width without opening the menu;
+- links come from `\Starter\Nav\menu( 'primary' )`, the brand from the
+  `brand` component.
+
+`reference/blockstudio/site-header/` shows one way to meet all of it.
+
+**Art.** No stock photographs. Where the concept needs imagery before the
+owner's photographs arrive, draw it: inline SVG in the block, reading the
+palette tokens (`currentColor`, `var(--wp--preset--color--*)`), from what
+`concept.stands_in` says.
 
 Content shown on more than one page (a product range on the home page and
-its own page, the booking steps on the home and Book pages) lives once:
-
-- in a block of the site's own, as the defaults of its fields, which both
-  pages place without attributes; or
-- in a pattern, `bs-patterns/<name>/` (a section and its blocks, kit
-  blocks included), placed in each page with
-  `<block name="core/pattern" slug="blockstudio/starter-<name>" />`. The
-  check reads a placed pattern as the sections inside it, so the home
-  page's story still matches the seed.
-
-Two hand-kept copies drift. Kit blocks keep their items inline, so kit
-content on two pages always goes in a pattern. Example: the direct arc
-puts the booking `steps` on home and the Book page needs them too. Write
-`bs-patterns/booking-steps/` (a `section` band holding the `steps`
-block) and place it in both pages; or, if home only needs the gist, make
-home's entry a short summary that links to the Book page. No check
-requires a section on home: the home story is the seed you wrote, so if
-it and "lives once" pull apart, change the seed or share the content.
-
-Then compose the rest of each page, reaching for things in this order:
-
-1. **The kit blocks**, inside `<bs:starter-section>` bands:
-
-   | Block | For | Fields |
-   | --- | --- | --- |
-   | `section` | a full-width band around other blocks | `tone` (base, surface, contrast, primary), `width`, `space`, `layout` (stack, split with `rail` and `railText`), `motif` |
-   | `hero` | the page's opening, once, first | `eyebrow`, `heading`, `text`, `level`, links, `layout` (stack, split, cover, statement), `image`, `imageLabel`, `side` |
-   | `features` | up to six short facts in a grid | `heading`, `items` (title, text) |
-   | `cards` | linked teasers, optional images | `heading`, `items` (image, title, text, link), `columns` |
-   | `media` | image and words, rows alternating | `heading`, `items` (image, imageLabel, heading, text, link), `start` |
-   | `steps` | a numbered process | `heading`, `items` (title, text) |
-   | `gallery` | two to six images | `heading`, `items` (image, caption) |
-   | `quote` | one real quote, attributed | `quote`, `name`, `role` |
-   | `faq` | questions that open, no JavaScript | `heading`, `items` (question, answer) |
-   | `cta` | one ask, centred | `heading`, `text`, `primary`, `secondary` |
-
-   `/stylebook` (logged in) shows every layout of every one, in this
-   site's tokens.
-2. **Patterns** in `bs-patterns/` (`hero`, `cards`, `faq`, `cta`, `text`),
-   copied into the page and rewritten.
-3. **Core blocks** as plain HTML (`<h2>`, `<p>`, `<ul>`, `<table>`) or
-   `<block name="core/columns">`; styled by theme.json.
+its own page) lives once: in a block of the site's own, as the defaults of
+its fields, which both pages place without attributes; or in a pattern,
+`bs-patterns/<name>/`, placed in each page with
+`<block name="core/pattern" slug="blockstudio/starter-<name>" />` (the
+check reads a placed pattern as the sections inside it). Two hand-kept
+copies drift.
 
 Blocks the templates already place, so a page never needs them:
-`site-header`, `site-footer`, `brand`, `theme-toggle`, `list-intro`,
-`author-intro`, `category-intro`, `tag-intro`, `date-intro`, `post-meta`,
-`post-nav`, `empty-state`, `search-form`, `attachment`, `stylebook`,
-`placeholder`.
+`brand`, `theme-toggle`, `list-intro`, `author-intro`, `category-intro`,
+`tag-intro`, `date-intro`, `post-meta`, `post-nav`, `empty-state`,
+`search-form`, `attachment`, `stylebook`.
 
 After adding blocks or pages: `composer agents`, and commit
-`docs/blockstudio-contract.md`.
+`docs/blockstudio-contract.md`. Add each block of the site's to
+`pages/stylebook/index.php`, so the owner sees it beside the tokens.
 
 ### 6. Pages and navigation
 
 - `pages/home` is the front page and `pages/blog` the posts page; keep
   those names. Delete `blog` only if the site has no posts, and say so.
 - Keep `pages/stylebook` (private; it is how the owner checks the design).
-- Inner pages carry the direction too: open with a `hero` in the seed's
-  hero layout or a simpler one, use the same bands and motif, and give
-  each page at least one section that is not prose. The owner judges
-  inner pages as well as the home page.
+- Inner pages carry the concept too: each has a section from a block of
+  this site's (written for the page, or shared from the home page), or
+  is `plain` in the seed with the reason. The owner judges inner pages
+  as well as the home page.
 - Links go in `inc/nav.php` (`primary` for the header, `footer`).
 
 ### 7. Write the copy
@@ -260,11 +295,10 @@ business name spelled the same way. Specific advice the brief did not give
 check fails while one is left). Each home section does the `job` the seed
 gives it.
 
-**Images.** No stock photos, ever. Until the owner sends real ones, image
-slots show the theme's placeholder (the palette and the motif, never an
-empty grey box); give each an `imageLabel` or caption saying what the real
-image should show, and list them in `imagery.owed` in the seed so the
-pull request can name them.
+**Images.** No stock photos, ever. Until the owner sends real ones, the
+site's drawn art stands in (step 5), never an empty grey box. List the
+photographs the owner owes in `imagery.owed` in the seed, each with what
+it should show, so the pull request can name them.
 
 ### 8. Check, fix, repeat
 
@@ -288,10 +322,16 @@ file. The fix is always in the seed or the page, never in the check:
 | The check says | Cause | Fix |
 | --- | --- | --- |
 | `settings.x is not what design.json produces` | theme.json was edited by hand on a path the seed owns | Move the change into `design.json`, `composer design -- --apply` |
-| `layout is "a" but design.json chose "b"` | a part was edited away from the seed | Change `header`/`footer` in the seed, apply |
+| `parts/header does not place header.block` | a part was edited away from the seed | Change `header`/`footer` in the seed, apply |
 | `sections are [...] but design.json home.entries are [...]` | the home page and its recorded story disagree | Make the page tell the seed's story, or change the entries |
-| `section N has layout "a" but design.json says "b"` | a hero or section layout changed | Same: page or seed |
-| `N section(s) built for this site` | fewer than two blocks of the site's own on the home page | Write them (step 5) |
+| `the home page opens with "x", which is not a block written for this site` | the opening is a reference block or a core block | Design the opening (step 5) |
+| `N of M home sections are not this site's own` | more than a third reused, or wrapped in the boilerplate's band | Design them for this site |
+| `is the boilerplate's block, used unchanged, with no reason` | a reference block in `blockstudio/` the seed does not name | Add it to `reuse` with the reason, or write the site's own |
+| `concept.moves[N] is at ..., carried by "x", but ...` | a move with nothing behind it | Place the block there, or change the move |
+| `has the job of the boilerplate's x, word for word` | a reference block under a new name | Say what a visitor comes away with, and design for it |
+| `pages/x has no section from a block of this site's` | an inner page made only of prose | Design or share a section, or mark the page `plain` with the reason |
+| `pages/x places y, also on the home page` | a shared section with no reason | Give the page `shares` with the reason |
+| `is still the stub from composer design` | a block not designed yet | Design it (step 5) |
 | `still the boilerplate on palette and type` (or home) | the site is too close to the boilerplate | See below |
 | `[write: ...] placeholders` | scaffolded copy left | Write it, or remove the section |
 
@@ -309,9 +349,10 @@ one is unchanged:
 
 Every direction differs on palette and type by construction, so a site
 fails this only when the seed is forced back toward the boilerplate. It is
-a floor, not the goal: two sites built from the same direction must still
-read as two businesses, through their own blocks, copy, colours and
-images.
+a floor, not the goal, and it measures tokens and block names, not how a
+page is composed. Two sites built from the same direction must still read
+as two businesses: that is what the concept, the site's own header and
+opening, and the owner's look at the sketches are for.
 
 ### 9. Done
 
@@ -319,10 +360,12 @@ images.
 - The browser tests pass at desktop and phone width.
 - Every page from the brief exists in `pages/` and, where it should, in
   `inc/nav.php`; no `[write: ...]` is left.
-- The home page tells the story in `design.json`, with at least two
-  sections of the site's own, and the inner pages carry the same direction.
-- The pull request has: the direction the owner picked and why, with the
-  reason for each layout; the colour notes `--apply` printed; screenshots
+- The home page tells the story in `design.json` in blocks of the site's
+  own, every move in the concept can be pointed at on the page it names,
+  and the inner pages carry the same concept.
+- The pull request has: the proposal the owner picked and why, with both
+  sketches; each reused block and its reason; the colour notes `--apply`
+  printed; screenshots
   of the home page and one inner page at desktop and phone width, light
   and dark (in the pull request, not committed); the assumptions; and the
   gaps left for the owner (real images from `imagery.owed`, hours, prices,
@@ -334,34 +377,33 @@ images.
   (screenshots, the test output, where to log in) or says where it is.
 - A field you set that does not show on the site is recorded when you see
   it, in the assumptions and the report: the block, the field, the value
-  and the page (`hero` `secondary` "See what we fix" on `pages/home`), and
-  what you did instead. Without that, nobody can reproduce it.
-- A test in `tests/demo.spec.js` that works around starter behaviour
-  rather than checking the site (opening the menu to reach a button the
-  starter hides) carries a comment starting `// Starter:` that says what
-  it works around and the starter version, so it changes when the
-  starter does.
+  and the page, and what you did instead. Without that, nobody can reproduce it.
+- A test in `tests/demo.spec.js` that works around the boilerplate's
+  behaviour rather than checking the site carries a comment starting
+  `// Boilerplate:` that says what it works around and the version, so it
+  changes when the boilerplate does.
 
 ## Two common shapes
 
 **Restaurant, café, hospitality.** Directions: crafted or editorial.
 Pages: Home, Menu, About (story, sourcing, people), Visit (address, hours,
-booking). Home: showcase or story arc, with the menu and the sourcing as
-the site's own sections. Hours, prices and the address come from the
+booking). Home: showcase or story arc, opening on the menu or the room. Hours, prices and the address come from the
 owner: leave them marked if the brief doesn't give them.
 
 **Professional services (law, accounting, consulting).** Directions: quiet
 or editorial (technical for engineering firms). Pages: Home, Services (or
 one page per service when there are few), About (people, approach),
-Contact. Home: direct arc, with how an engagement runs and who is behind it
-as the site's own sections. No promises of outcomes. Contact forms belong
+Contact. Home: direct arc, around how an engagement runs and who is
+behind it. No promises of outcomes. Contact forms belong
 to a forms plugin: link to the contact page and say so.
 
-Anything else: map it onto the closest direction and arc, and propose two.
+These are starting points for type, colour and pages, not for the look:
+the concept comes from the business in front of you. Anything else: take
+the closest direction and arc, and propose two.
 
 ## When to ask
 
-The direction is always the owner's pick (step 3). Beyond that, ask only
+The design is always the owner's pick (step 3). Beyond that, ask only
 where a wrong guess is expensive to undo:
 
 - the kind of business or the site's main goal is unclear;

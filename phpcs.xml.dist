@@ -20,6 +20,7 @@
 	<exclude-pattern>/parts/*</exclude-pattern>
 	<exclude-pattern>/pages/*</exclude-pattern>
 	<exclude-pattern>/bs-patterns/*</exclude-pattern>
+	<exclude-pattern>/reference/*</exclude-pattern>
 	<exclude-pattern>/tests/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
@@ -88,6 +89,12 @@
 		<exclude-pattern>/scripts/*</exclude-pattern>
 	</rule>
 	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink">
+		<exclude-pattern>/scripts/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_rename">
+		<exclude-pattern>/scripts/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.directory_rmdir">
 		<exclude-pattern>/scripts/*</exclude-pattern>
 	</rule>
 	<!-- scripts/ run on their own, outside WordPress, so their top-level variables are not WordPress globals. -->

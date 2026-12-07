@@ -20,6 +20,14 @@
  * a fresh CHANGELOG.md at 0.1.0, removes the starter's .github/FUNDING.yml
  * (its sponsor link is not the new project's), and prints what is left to do
  * by hand.
+ *
+ * It also moves the starter's content blocks, its header and footer and its
+ * patterns to reference/, a folder WordPress and Blockstudio do not load.
+ * They are worked examples of the theme's methods: a site reads them there
+ * and writes its own. One used unchanged is named in design.json `reuse`
+ * with a reason, and `composer design -- --apply` moves it back. The blocks
+ * every site needs (archive introductions, post meta, search and so on) stay
+ * in blockstudio/.
  * Then run `php scripts/check.php` and `composer update --lock`.
  *
  * @package blockstudio-theme
@@ -110,6 +118,54 @@ foreach ( $it as $file ) {
 	}
 }
 
+// The starter's worked examples. scripts/design/lib.php lists the same
+// blocks (REFERENCE, plus the component they render); tests/php/DesignTest.php
+// fails when the two lists differ.
+$reference = [ 'hero', 'section', 'features', 'cards', 'faq', 'cta', 'media', 'steps', 'quote', 'gallery', 'site-header', 'site-footer', 'placeholder' ];
+$moves     = [];
+foreach ( $reference as $block ) {
+	if ( is_dir( "$root/blockstudio/$block" ) ) {
+		$moves[ "blockstudio/$block" ] = "reference/blockstudio/$block";
+	}
+}
+foreach ( glob( "$root/bs-patterns/*", GLOB_ONLYDIR ) ?: [] as $dir ) {
+	$moves[ 'bs-patterns/' . basename( $dir ) ] = 'reference/bs-patterns/' . basename( $dir );
+}
+foreach ( $moves as $from => $to ) {
+	echo ( $dry ? 'would move ' : 'moved ' ) . "$from to $to\n";
+	if ( ! $dry ) {
+		@mkdir( dirname( "$root/$to" ), 0777, true );
+		rename( "$root/$from", "$root/$to" );
+	}
+}
+if ( ! $dry && $moves ) {
+	file_put_contents(
+		"$root/reference/README.md",
+		"# Reference: the starter's blocks\n\nWorked examples of this theme's methods, kept out of the running theme:\nWordPress and Blockstudio do not load this folder, and it is not in the\nrelease zip.\n\nRead them for how a block is made (fields with defaults, layouts switched by\n`data-*` attributes, tokens from theme.json, markup that works without\nJavaScript). Then write this site's own blocks in `blockstudio/`, from the\nconcept in `design.json`. Do not copy one and rename it: the check compares.\n\nTo use one exactly as it is, add it to `reuse` in `design.json` with the\nreason and run `composer design -- --apply`, which moves it back to\n`blockstudio/` with the components it renders. The header and the home\npage's opening are always the site's own.\n"
+	);
+	// Git does not keep an empty folder, and inc/setup.php points Blockstudio at this one.
+	@mkdir( "$root/bs-patterns", 0777, true );
+	file_put_contents( "$root/bs-patterns/.gitkeep", '' );
+	// The stylebook page previewed every starter layout; a new project's
+	// shows the tokens and core blocks, and the site adds its own blocks.
+	$stylebook = (string) file_get_contents( "$root/pages/stylebook/index.php" );
+	$core      = preg_match( '#^<section class="[a-z0-9]+-stylebook-core\b.*?^</section>\n#ms', $stylebook, $found ) ? "\n" . $found[0] : '';
+	file_put_contents( "$root/pages/stylebook/index.php", "<bs:$ns-stylebook />\n$core" );
+	// The sample pages were made of the blocks that just moved. The home page
+	// stays until `composer design -- --apply` lays it out from the seed (it
+	// tells a sample page by its sections); the About page goes, and the
+	// design step writes the pages the seed names.
+	foreach ( glob( "$root/pages/about/*" ) ?: [] as $file ) {
+		unlink( $file );
+	}
+	is_dir( "$root/pages/about" ) && rmdir( "$root/pages/about" );
+	// The sample pages' tests go with the sample pages.
+	is_dir( "$root/tests" ) && file_put_contents(
+		"$root/tests/demo.spec.js",
+		"// This site's pages: one checkPage() per page it ships, plus a test for any\n// behaviour its content depends on (a disclosure that opens from a link to\n// its fragment, with and without JavaScript). tests/theme.spec.js stays as\n// it is.\nconst { test } = require( '@playwright/test' );\nconst { checkPage } = require( './helpers' );\n\nconst pages = [\n\t{ path: '/', name: 'home (front page)' },\n];\n\nfor ( const entry of pages ) {\n\ttest( `\${ entry.name }: \${ entry.path }`, async ( { page } ) => {\n\t\tawait checkPage( page, entry );\n\t} );\n}\n"
+	);
+}
+
 // The starter's sponsor button belongs to the starter, not the new project.
 $funding = $root . '/.github/FUNDING.yml';
 if ( is_file( $funding ) ) {
@@ -165,6 +221,7 @@ echo "  Description: still the starter's\n";
 echo "\nLeft to do by hand:\n";
 echo "- Rename the theme folder to $slug and the GitHub repository.\n";
 echo "- Write the Description in style.css.\n";
-echo "- Take the design step (docs/playbook.md): composer design -- --directions, propose two directions to the owner, then composer design -- --answers=FILE --apply. The check fails until then.\n";
-echo "- Replace screenshot.png, the pages in pages/, the links in inc/nav.php, and tests/demo.spec.js (one checkPage() per page you ship). Keep tests/theme.spec.js.\n";
+echo "- Take the design step (docs/playbook.md): propose two designs to the owner, each with a sketch (composer design -- --answers=FILE --sketch=a), then composer design -- --answers=FILE --apply with the one they pick. The check fails until then.\n";
+echo "- Design the blocks the seed names (--apply writes a stub for each). The starter's blocks are in reference/ to read, not to place.\n";
+echo "- Replace screenshot.png, the pages in pages/, the links in inc/nav.php, and add a checkPage() to tests/demo.spec.js for each page you ship. Keep tests/theme.spec.js.\n";
 echo "- Run: php scripts/check.php && composer update --lock && composer agents\n";

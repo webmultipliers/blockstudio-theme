@@ -26,6 +26,30 @@ async function axe( page, exclude = [] ) {
 }
 
 /**
+ * The site header, whatever block renders it. The contract the tests
+ * assume of any header: it is the page's banner (the header template part),
+ * its links sit in a named <nav>, a menu that folds is a <details> or a
+ * button with aria-expanded, and the main action, when the site has one in
+ * its header, is a link or button carrying data-header-action.
+ */
+function siteHeader( page ) {
+	return page.locator( 'header.wp-block-template-part' );
+}
+
+/** The control that opens a folded menu at this width, or an empty locator. */
+function menuControl( page ) {
+	return siteHeader( page ).locator( 'details > summary:visible, button[aria-expanded]:visible' ).first();
+}
+
+/** Open the folded menu, where the header has one at this width. */
+async function openMenu( page ) {
+	const control = menuControl( page );
+	if ( await control.count() ) {
+		await control.click();
+	}
+}
+
+/**
  * Visit a URL and check what every page of the theme must have: the status,
  * no PHP noise or script errors, compiled Tailwind, the header and footer
  * parts, no gap between the parts and main, the main landmark, one h1
@@ -42,8 +66,11 @@ async function checkPage( page, { path: url, status = 200, h1, text } ) {
 	const html = await page.content();
 	expect( html, 'PHP error in the page' ).not.toMatch( phpNoise );
 	expect( html, 'Tailwind was not compiled' ).toContain( 'id="blockstudio-tailwind"' );
-	await expect( page.locator( 'header.wp-block-template-part .wp-block-starter-site-header' ) ).toHaveCount( 1 );
-	await expect( page.locator( 'footer.wp-block-template-part .wp-block-starter-site-footer' ) ).toHaveCount( 1 );
+	// Whatever block the site's header and footer are: one of each part, not empty.
+	await expect( page.locator( 'header.wp-block-template-part' ) ).toHaveCount( 1 );
+	await expect( page.locator( 'footer.wp-block-template-part' ) ).toHaveCount( 1 );
+	await expect( siteHeader( page ).locator( 'a' ).first() ).toBeAttached();
+	await expect( page.locator( 'footer.wp-block-template-part > *' ).first() ).toBeAttached();
 	await expect( page.locator( 'main#wp--skip-link--target' ) ).toHaveCount( 1 );
 	const gaps = await page.locator( '.wp-site-blocks > *' ).evaluateAll( ( parts ) =>
 		parts.filter( ( el ) => getComputedStyle( el ).marginBlockStart !== '0px' || getComputedStyle( el ).marginBlockEnd !== '0px' ).map( ( el ) => el.tagName.toLowerCase() )
@@ -68,4 +95,4 @@ async function logIn( page ) {
 	await page.context().addCookies( cookies );
 }
 
-module.exports = { axe, checkPage, fixtures, logIn, phpNoise };
+module.exports = { axe, checkPage, fixtures, logIn, menuControl, openMenu, phpNoise, siteHeader };

@@ -3,7 +3,7 @@
 // keeping the shape (one checkPage() per page it ships, plus a test for any
 // behaviour its content depends on). tests/theme.spec.js stays as it is.
 const { test, expect } = require( '@playwright/test' );
-const { checkPage } = require( './helpers' );
+const { axe, checkPage, logIn } = require( './helpers' );
 
 const pages = [
 	{ path: '/', name: 'home (front page)' },
@@ -76,4 +76,28 @@ test( 'the navigation links the sample pages', async ( { page, isMobile } ) => {
 	const nav = page.locator( 'header' );
 	await expect( nav.getByRole( 'link', { name: 'About' } ).locator( 'visible=true' ).first() ).toBeVisible();
 	await expect( nav.getByRole( 'link', { name: 'Blog' } ).locator( 'visible=true' ).first() ).toBeVisible();
+} );
+
+// The boilerplate's own stylebook page previews every layout of its header,
+// footer, hero and section, in this site's tokens.
+test( 'the stylebook previews every layout of the boilerplate\'s blocks', async ( { page } ) => {
+	await logIn( page );
+	await page.goto( '/stylebook/', { waitUntil: 'networkidle' } );
+	const layouts = page.locator( '.starter-stylebook-layouts' );
+	for ( const layout of [ 'bar', 'centred', 'minimal' ] ) {
+		await expect( layouts.locator( `.starter-header[data-layout="${ layout }"]` ) ).toBeVisible();
+	}
+	// A header action is on screen at every width, once (the centred preview has one).
+	await expect( layouts.locator( '.starter-header[data-layout="centred"] [data-header-action]:visible' ) ).toHaveCount( 1 );
+	for ( const layout of [ 'compact', 'columns', 'statement' ] ) {
+		await expect( layouts.locator( `.starter-footer[data-layout="${ layout }"]` ) ).toBeVisible();
+	}
+	for ( const layout of [ 'stack', 'split', 'cover', 'statement' ] ) {
+		await expect( page.locator( `.starter-hero[data-layout="${ layout }"]` ) ).toBeVisible();
+	}
+	for ( const block of [ 'steps', 'media', 'quote', 'gallery', 'placeholder' ] ) {
+		await expect( page.locator( `.starter-${ block }` ).first() ).toBeVisible();
+	}
+	await expect( page.locator( '.starter-section[data-layout="split"]' ).first() ).toBeVisible();
+	expect( await axe( page, [ '#wpadminbar' ] ) ).toEqual( [] );
 } );

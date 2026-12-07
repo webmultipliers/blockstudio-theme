@@ -4,7 +4,8 @@
  * apply it to the theme.
  *
  *     composer design                               ask the questions (a person)
- *     composer design -- --directions               list the directions and home arcs (to propose two)
+ *     composer design -- --directions               list the type and colour directions and the home arcs
+ *     composer design -- --answers=a.json --sketch=a  write docs/design/a.css, a proposal's tokens, and change nothing else
  *     composer design -- --answers=answers.json     build the seed from an answers file (an agent)
  *     composer design -- --apply                    re-apply design.json after editing it by hand
  *     composer design -- --adopt                    write a seed that matches an existing theme, changing nothing
@@ -19,11 +20,17 @@
  * Colour schemes: light-dark (light, a switch to dark), light (no dark
  * palette), dark (always dark on screen, no switch, light only in print).
  *
+ * A sketch is how a proposal is shown before anything is built: one static
+ * HTML file per proposal in docs/design/, styled by the stylesheet --sketch
+ * writes from that proposal's answers. --apply never touches docs/design/.
+ *
  * The seed owns a fixed list of theme.json paths (scripts/design/lib.php,
- * OWNED), the `layout` of the header and footer parts, and the order of the
- * home page's sections. --apply overwrites the owned theme.json paths and the
- * part layouts; it scaffolds the home page and missing pages only while they
- * are still the boilerplate's, and never rewrites a page after that.
+ * OWNED), the block the header and footer parts place, and the order of the
+ * home page's sections. --apply overwrites the owned theme.json paths and
+ * the parts; it brings back from reference/ the reference blocks the seed's
+ * `reuse` names; it writes a stub for each block the seed names that does
+ * not exist yet; it scaffolds the home page and missing pages only while
+ * they are still the boilerplate's, and never rewrites a page after that.
  * scripts/check.php fails when the theme and the seed disagree; the fix is to
  * change the seed and apply it again.
  *
@@ -44,7 +51,7 @@ require __DIR__ . '/design/lib.php';
 use Starter\Design;
 
 $root = STARTER_PATH;
-$opts = getopt( '', [ 'answers:', 'apply', 'adopt', 'prune', 'directions', 'baseline', 'help' ] );
+$opts = getopt( '', [ 'answers:', 'sketch:', 'apply', 'adopt', 'prune', 'directions', 'baseline', 'help' ] );
 
 if ( isset( $opts['help'] ) ) {
 	$doc = (string) file_get_contents( __FILE__ );
@@ -80,9 +87,8 @@ foreach ( glob( "$root/scripts/design/directions/*.json" ) ?: [] as $file ) {
 	$directions[ basename( $file, '.json' ) ] = starter_design_read( $file );
 }
 
-// The block namespace, read from a block so it survives scripts/new-project.php.
-$hero_block = starter_design_read( "$root/blockstudio/hero/block.json" );
-$ns         = explode( '/', (string) ( $hero_block['name'] ?? 'starter/hero' ) )[0];
+// The block namespace. scripts/new-project.php rewrites this word with the project's.
+$ns = 'starter';
 
 /**
  * The font library plus any families the seed adds by hand (type.manual).
@@ -104,11 +110,11 @@ function starter_design_catalogue( array $catalogue, array $seed ): array {
 // --- --directions -----------------------------------------------------------
 
 if ( isset( $opts['directions'] ) ) {
-	echo "# Design directions\n\nPropose two of these to the owner, each with one sentence on why it fits the brief, and wait for their pick.\n\n";
+	echo "# Type and colour directions\n\nStarting points for type, colour, rhythm and shape. A direction is not the site's look: the concept is (docs/playbook.md).\n\n";
 	foreach ( $directions as $name => $direction ) {
 		$d = (array) ( $direction['defaults'] ?? [] );
 		printf(
-			"## %s (`%s`)\n\n%s\n\nSuits: %s\n\nType: %s over %s, scale %s. Rhythm: %s. Corners: %s, shadows: %s. Motif: %s. Header: %s. Footer: %s. Hero: %s. Home arc: %s.\n\n",
+			"## %s (`%s`)\n\n%s\n\nSuits: %s\n\nType: %s over %s, scale %s. Rhythm: %s. Corners: %s, shadows: %s.\n\n",
 			Design\str( $direction, 'title', $name ),
 			$name,
 			Design\str( $direction, 'summary' ),
@@ -118,19 +124,14 @@ if ( isset( $opts['directions'] ) ) {
 			Design\str( $d, 'type.scale' ),
 			Design\str( $d, 'rhythm.density' ),
 			Design\str( $d, 'shape.radius' ),
-			Design\str( $d, 'shape.shadow' ),
-			Design\str( $d, 'motif' ),
-			Design\str( $d, 'header.layout' ),
-			Design\str( $d, 'footer.layout' ),
-			Design\str( $d, 'hero' ),
-			Design\str( $d, 'home.arc' )
+			Design\str( $d, 'shape.shadow' )
 		);
 	}
-	echo "# Home arcs\n\n";
+	echo "# Home arcs\n\nAn arc is the order of the story and each section's job. It names no blocks: each section is a block designed for the site.\n\n";
 	foreach ( $arcs as $name => $arc ) {
 		printf( "## %s (`%s`)\n\n%s\n\n", Design\str( (array) $arc, 'title', (string) $name ), $name, Design\str( (array) $arc, 'summary' ) );
 		foreach ( (array) ( $arc['entries'] ?? [] ) as $entry ) {
-			printf( "- %s%s: %s\n", Design\str( (array) $entry, 'block' ), '' !== Design\str( (array) $entry, 'layout' ) ? ' (' . Design\str( (array) $entry, 'layout' ) . ')' : '', Design\str( (array) $entry, 'job' ) );
+			printf( "- %s: %s\n", Design\str( (array) $entry, 'id' ), Design\str( (array) $entry, 'job' ) );
 		}
 		echo "\n";
 	}
@@ -180,7 +181,7 @@ if ( isset( $opts['baseline'] ) ) {
 // --- --adopt ------------------------------------------------------------------
 
 if ( isset( $opts['adopt'] ) ) {
-	if ( is_file( "$root/design.json" ) && in_array( Design\str( starter_design_read( "$root/design.json" ), 'status' ), [ 'set' ], true ) ) {
+	if ( is_file( "$root/design.json" ) && in_array( Design\str( starter_design_read( "$root/design.json" ), 'status' ), [ 'set', 'adopted' ], true ) ) {
 		starter_design_fail( 'design.json already holds a design. Edit it and run `composer design -- --apply` instead.' );
 	}
 	$theme    = Starter\Tokens\read( "$root/theme.json" );
@@ -220,7 +221,9 @@ if ( isset( $opts['adopt'] ) ) {
 	}
 	$heading = (array) ( Starter\Tokens\setting( $theme, 'custom', 'heading' ) ?? [] );
 	$seed    = [
-		'status'      => 'set',
+		// An adopted theme keeps the look it has: the rules for a site designed
+		// from a concept (status "set") do not apply to it.
+		'status'      => 'adopted',
 		'site'        => [ 'name' => '', 'business' => '', 'action' => [ 'label' => '', 'url' => '' ] ],
 		'direction'   => [ 'name' => '', 'why' => 'Adopted from the theme as it was. Pick a direction and replace the explicit values below to let it shape the site.' ],
 		'voice'       => '',
@@ -318,8 +321,8 @@ function starter_design_ask( string $question, string $fallback, ?array $choices
 
 /**
  * A complete seed from partial answers: the direction's defaults under the
- * answers, the arc's sections when none are given, the hero layout from the
- * direction.
+ * answers, and the arc's sections (an id and a job each, no block) when none
+ * are given.
  *
  * @param array<mixed> $answers    Partial seed.
  * @param array<mixed> $directions Direction files.
@@ -335,15 +338,17 @@ function starter_design_seed( array $answers, array $directions, array $arcs ): 
 		$arc                     = Design\str( $seed, 'home.arc', 'story' );
 		$seed['home']['entries'] = (array) ( $arcs[ $arc ]['entries'] ?? [] );
 	}
-	foreach ( $seed['home']['entries'] as $i => $entry ) {
-		if ( 'hero' === Design\str( (array) $entry, 'block' ) && '' === Design\str( (array) $answers, "home.entries.$i.layout" ) && '' !== Design\str( $seed, 'hero' ) ) {
-			$seed['home']['entries'][ $i ]['layout'] = Design\str( $seed, 'hero' );
+	// A direction's header and footer layouts and its motif belong to the
+	// starter's own blocks. They stay only where the answers ask for them.
+	foreach ( [ 'header', 'footer' ] as $part ) {
+		if ( '' === Design\str( $answers, "$part.layout" ) ) {
+			unset( $seed[ $part ]['layout'] );
 		}
 	}
 	$seed['cta_tone'] = Design\str( $seed, 'cta_tone', Design\str( $direction, 'cta_tone', 'contrast' ) );
 	unset( $seed['hero'] );
 
-	$order = [ 'status', 'site', 'direction', 'voice', 'palette', 'type', 'rhythm', 'shape', 'motif', 'header', 'footer', 'cta_tone', 'home', 'pages', 'imagery', 'assumptions' ];
+	$order = [ 'status', 'site', 'direction', 'concept', 'voice', 'palette', 'type', 'rhythm', 'shape', 'motif', 'header', 'footer', 'reuse', 'cta_tone', 'home', 'pages', 'imagery', 'assumptions' ];
 	$out   = [];
 	foreach ( $order as $key ) {
 		if ( array_key_exists( $key, $seed ) ) {
@@ -379,6 +384,47 @@ function starter_design_path( string $path ): string {
 	}
 	$joined = '/' . implode( '/', $parts );
 	return is_readable( $joined ) ? $joined : $path;
+}
+
+// --- --sketch -----------------------------------------------------------------
+
+if ( isset( $opts['sketch'] ) ) {
+	$sketch = (string) $opts['sketch'];
+	if ( ! isset( $opts['answers'] ) || ! preg_match( '/^[a-z0-9][a-z0-9-]*$/', $sketch ) ) {
+		starter_design_fail( 'Usage: composer design -- --answers=FILE --sketch=NAME (NAME in lowercase, e.g. a or b). It writes docs/design/NAME.css from that proposal and changes nothing else.' );
+	}
+	$answers = starter_design_read( starter_design_path( (string) $opts['answers'] ) );
+	if ( '' === Design\str( $answers, 'direction.name' ) ) {
+		starter_design_fail( 'The answers file names no direction.name: a proposal starts from one of the directions (`composer design -- --directions`).' );
+	}
+	$seed      = starter_design_seed( $answers, $directions, $arcs );
+	$catalogue = starter_design_catalogue( $catalogue, $seed );
+	// A sketch needs the tokens to be valid, not the whole seed: the blocks
+	// and the concept are what the sketch is there to show.
+	$tokens_only = [
+		'status' => 'adopted',
+		'home'   => [ 'entries' => [ [ 'block' => 'sketch', 'job' => 'sketch' ] ] ],
+	] + $seed;
+	$problems    = Design\problems( $tokens_only, $directions, $catalogue );
+	if ( $problems ) {
+		starter_design_fail( "The proposal's tokens cannot be built yet:\n- " . implode( "\n- ", $problems ) );
+	}
+	$theme = Design\apply( Starter\Tokens\read( "$root/theme.json" ), Design\tokens( $seed, $catalogue ) );
+	@mkdir( "$root/docs/design", 0777, true );
+	file_put_contents( "$root/docs/design/$sketch.css", Design\sketch_css( $theme, '../../scripts/design/fonts' ) );
+	echo "Wrote docs/design/$sketch.css (this proposal's tokens as CSS variables). theme.json and design.json are unchanged.\n";
+	foreach ( Design\palette( $seed )['notes'] as $note ) {
+		echo "  note: $note\n";
+	}
+	if ( ! is_file( "$root/docs/design/$sketch.html" ) ) {
+		$title = htmlspecialchars( trim( 'Proposal ' . strtoupper( $sketch ) . ': ' . Design\str( $seed, 'site.name' ) ), ENT_QUOTES );
+		file_put_contents(
+			"$root/docs/design/$sketch.html",
+			"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>$title</title>\n<link rel=\"stylesheet\" href=\"$sketch.css\">\n<style>\n/* This proposal's own CSS. Every value comes from $sketch.css: var(--wp--preset--color--primary), var(--wp--preset--font-family--display), var(--wp--preset--spacing--l), ... */\n</style>\n</head>\n<body>\n<!-- The header, the opening and one home section, with the art, as this proposal would build them. Static HTML: none of it is the theme. -->\n</body>\n</html>\n"
+		);
+		echo "Wrote docs/design/$sketch.html, empty: draw the header, the opening and one home section in it, with the art, and look at it at desktop and phone width.\n";
+	}
+	exit( 0 );
 }
 
 if ( isset( $opts['answers'] ) ) {
@@ -435,30 +481,40 @@ if ( isset( $opts['answers'] ) ) {
 	$answers['rhythm']['density'] = starter_design_ask( 'Rhythm?', Design\str( $d, 'rhythm.density', 'even' ), Design\CHOICES['density'], $guessed );
 	$answers['shape']['radius']   = starter_design_ask( 'Corners?', Design\str( $d, 'shape.radius', 'soft' ), Design\CHOICES['radius'], $guessed );
 	$answers['shape']['shadow']   = starter_design_ask( 'Shadows?', Design\str( $d, 'shape.shadow', 'soft' ), Design\CHOICES['shadow'], $guessed );
-	$answers['motif']             = starter_design_ask( 'Background motif (also fills image slots until real images arrive)?', Design\str( $d, 'motif', 'none' ), Design\CHOICES['motif'], $guessed );
-	$answers['header']['layout']  = starter_design_ask( 'Header: bar (brand left, links right), centred (brand over links), minimal (brand and a menu button)?', Design\str( $d, 'header.layout', 'bar' ), Design\CHOICES['header'], $guessed );
 	$answers['header']['action']  = 'yes' === starter_design_ask( 'Put the main action button in the header?', ! empty( $d['header']['action'] ) ? 'yes' : 'no', [ 'yes', 'no' ], $guessed );
-	$answers['footer']['layout']  = starter_design_ask( 'Footer: compact, columns (brand, link groups), statement (a closing line and action)?', Design\str( $d, 'footer.layout', 'compact' ), Design\CHOICES['footer'], $guessed );
-	if ( 'statement' === $answers['footer']['layout'] ) {
-		$answers['footer']['statement'] = starter_design_ask( 'The closing line in the footer?', '', null, $guessed );
-	}
-	$answers['hero'] = starter_design_ask( 'Home opening: stack, split (image beside), cover (image behind), statement (big type)?', Design\str( $d, 'hero', 'stack' ), Design\CHOICES['hero'], $guessed );
+
+	echo "\nThe concept: the site's visual idea, drawn from the trade, and the moves that carry it.\n";
+	$answers['concept']['idea'] = starter_design_ask( 'The idea, in one sentence (a letterpress studio: "a printer\'s specimen sheet")?', '', null, $guessed );
+	$name_of                    = static fn ( string $words ): string => trim( (string) preg_replace( '/[^a-z0-9]+/', '-', strtolower( $words ) ), '-' );
+	$answers['header']['block'] = $name_of( starter_design_ask( 'The header block this site writes (folder name, e.g. masthead)?', 'masthead', null, $guessed ) );
+	$answers['footer']['block'] = $name_of( starter_design_ask( 'The footer block this site writes (folder name, e.g. colophon)?', 'colophon', null, $guessed ) );
 
 	$arc                     = starter_design_ask( 'Home page arc?', Design\str( $d, 'home.arc', 'story' ), array_map( 'strval', array_keys( $arcs ) ), $guessed );
 	$answers['home']['arc']  = $arc;
 	$entries                 = (array) ( $arcs[ $arc ]['entries'] ?? [] );
-	echo "\nThe $arc arc has these sections. Each \"custom\" one is a block you will write for this site.\n";
+	echo "\nThe $arc arc has these sections. Each is a block you will write for this site.\n";
 	foreach ( $entries as $i => $entry ) {
-		echo '  ' . ( $i + 1 ) . '. ' . Design\str( (array) $entry, 'block' ) . ': ' . Design\str( (array) $entry, 'job' ) . "\n";
+		echo '  ' . ( $i + 1 ) . '. ' . Design\str( (array) $entry, 'id' ) . ': ' . Design\str( (array) $entry, 'job' ) . "\n";
 	}
 	foreach ( $entries as $i => $entry ) {
-		if ( 'custom' !== Design\str( (array) $entry, 'block' ) ) {
-			continue;
-		}
-		$entries[ $i ]['job']   = starter_design_ask( 'Section ' . ( $i + 1 ) . ', in this site\'s terms (what it must make a visitor think or do)?', Design\str( (array) $entry, 'job' ), null, $guessed );
-		$entries[ $i ]['block'] = starter_design_ask( 'Section ' . ( $i + 1 ) . ', the block\'s folder name (lowercase-with-dashes, e.g. menu-highlights)?', '', null, $guessed );
+		$entries[ $i ]['job']   = starter_design_ask( 'Section ' . ( $i + 1 ) . ', in this site\'s terms (what a visitor comes away with)?', '', null, $guessed );
+		$entries[ $i ]['block'] = $name_of( starter_design_ask( 'Section ' . ( $i + 1 ) . ', the block\'s folder name (e.g. menu-by-course)?', '', null, $guessed ) );
 	}
 	$answers['home']['entries'] = $entries;
+
+	echo "\nThree to six moves. Each is something a visitor sees, where, and the block that carries it.\nWhere is: header, footer, or home#<section id> (" . implode( ', ', array_map( static fn ( $e ): string => Design\str( (array) $e, 'id' ), $entries ) ) . ").\n";
+	for ( $n = 1; $n <= 6; $n++ ) {
+		$what = starter_design_ask( "Move $n: what does a visitor see?" . ( $n > 3 ? ' (Enter "done" to stop.)' : '' ), $n > 3 ? 'done' : '', null, $guessed );
+		if ( 'done' === $what ) {
+			array_pop( $guessed );
+			break;
+		}
+		$answers['concept']['moves'][] = [
+			'what'  => $what,
+			'where' => starter_design_ask( "Move $n: where?", '', null, $guessed ),
+			'block' => $name_of( starter_design_ask( "Move $n: the block that carries it?", '', null, $guessed ) ),
+		];
+	}
 
 	$titles           = starter_design_ask( 'Other pages, comma-separated (e.g. Menu, About, Visit)?', 'About, Contact', null, $guessed );
 	$answers['pages'] = [];
@@ -482,11 +538,6 @@ if ( isset( $opts['answers'] ) ) {
 
 $catalogue = starter_design_catalogue( $catalogue, $seed );
 $problems  = Design\problems( $seed, $directions, $catalogue );
-foreach ( (array) Design\get( $seed, 'home.entries' ) as $i => $entry ) {
-	if ( 'custom' === Design\str( (array) $entry, 'block' ) ) {
-		$problems[] = "home.entries[$i] (\"" . Design\str( (array) $entry, 'job' ) . '") is a custom section with no name yet: set its block to the folder of the block you will write, e.g. "menu-highlights".';
-	}
-}
 if ( $problems ) {
 	starter_design_fail( "design.json cannot be applied yet:\n- " . implode( "\n- ", $problems ) );
 }
@@ -530,7 +581,31 @@ echo "Copied fonts: " . implode( ', ', array_unique( array_diff( Design\fonts( $
 // 3. tailwind.css follows theme.json.
 file_put_contents( "$root/tailwind.css", Starter\Tokens\stylesheet( Starter\Tokens\read( "$root/theme.json" ) ) );
 
-// 4. Header and footer parts: the layout (and the action) only.
+// 4. Reference blocks the seed reuses unchanged come back from reference/,
+// with the components they render.
+$is_starter = 'boilerplate' === Design\str( $seed, 'status' );
+$designed   = 'set' === Design\str( $seed, 'status' );
+$reuse      = Design\get( $seed, 'reuse' );
+$reuse      = is_array( $reuse ) ? array_map( 'strval', array_keys( $reuse ) ) : [];
+if ( $designed ) {
+	foreach ( $reuse as $block ) {
+		foreach ( array_merge( [ $block ], Design\NEEDS[ $block ] ?? [] ) as $folder ) {
+			if ( is_dir( "$root/blockstudio/$folder" ) ) {
+				continue;
+			}
+			if ( ! is_dir( "$root/reference/blockstudio/$folder" ) ) {
+				$todo[] = "reuse.$block: neither blockstudio/$folder/ nor reference/blockstudio/$folder/ exists. Restore it from the boilerplate.";
+				continue;
+			}
+			rename( "$root/reference/blockstudio/$folder", "$root/blockstudio/$folder" );
+			echo "Brought blockstudio/$folder/ back from reference/ (reuse.$block).\n";
+		}
+	}
+}
+
+// 5. Header and footer parts. A designed site's parts place the blocks the
+// seed names; the boilerplate's (and an adopted theme's) keep the boilerplate's
+// blocks and take only their layout.
 $action      = Design\get( $seed, 'site.action' );
 $action_json = is_array( $action ) && '' !== Design\str( $action, 'url' ) ? (string) json_encode(
 	[
@@ -540,27 +615,84 @@ $action_json = is_array( $action ) && '' !== Design\str( $action, 'url' ) ? (str
 	JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_APOS
 ) : '';
 
+$header_block = $designed ? Design\str( $seed, 'header.block' ) : 'site-header';
+$footer_block = $designed ? Design\str( $seed, 'footer.block' ) : 'site-footer';
+
 $header = (string) file_get_contents( "$root/parts/header/index.php" );
-$header = Design\set_attribute( $header, "bs:$ns-site-header", 'layout', Design\str( $seed, 'header.layout', 'bar' ) );
-if ( ! empty( $seed['header']['action'] ) && '' !== $action_json && ! preg_match( '/\saction=/', $header ) ) {
-	$header = Design\set_attribute( $header, "bs:$ns-site-header", 'action', $action_json );
+if ( ! in_array( $header_block, Design\placed( $header, $ns ), true ) ) {
+	$header = "<bs:$ns-$header_block />\n";
+}
+if ( 'site-header' === $header_block ) {
+	$header = Design\set_attribute( $header, "bs:$ns-site-header", 'layout', Design\str( $seed, 'header.layout', 'bar' ) );
+	if ( ! empty( $seed['header']['action'] ) && '' !== $action_json && ! preg_match( '/\saction=/', $header ) ) {
+		$header = Design\set_attribute( $header, "bs:$ns-site-header", 'action', $action_json );
+	}
 }
 file_put_contents( "$root/parts/header/index.php", $header );
 
 $footer = (string) file_get_contents( "$root/parts/footer/index.php" );
-$footer = Design\set_attribute( $footer, "bs:$ns-site-footer", 'layout', Design\str( $seed, 'footer.layout', 'compact' ) );
-if ( 'statement' === Design\str( $seed, 'footer.layout' ) ) {
-	if ( '' !== Design\str( $seed, 'footer.statement' ) && ! preg_match( '/\sstatement=/', $footer ) ) {
-		$footer = Design\set_attribute( $footer, "bs:$ns-site-footer", 'statement', htmlspecialchars( Design\str( $seed, 'footer.statement' ), ENT_QUOTES ) );
-	}
-	if ( '' !== $action_json && ! preg_match( '/\saction=/', $footer ) ) {
-		$footer = Design\set_attribute( $footer, "bs:$ns-site-footer", 'action', $action_json );
+if ( ! in_array( $footer_block, Design\placed( $footer, $ns ), true ) ) {
+	$footer = "<bs:$ns-$footer_block />\n";
+}
+if ( 'site-footer' === $footer_block ) {
+	$footer = Design\set_attribute( $footer, "bs:$ns-site-footer", 'layout', Design\str( $seed, 'footer.layout', 'compact' ) );
+	if ( 'statement' === Design\str( $seed, 'footer.layout' ) ) {
+		if ( '' !== Design\str( $seed, 'footer.statement' ) && ! preg_match( '/\sstatement=/', $footer ) ) {
+			$footer = Design\set_attribute( $footer, "bs:$ns-site-footer", 'statement', htmlspecialchars( Design\str( $seed, 'footer.statement' ), ENT_QUOTES ) );
+		}
+		if ( '' !== $action_json && ! preg_match( '/\saction=/', $footer ) ) {
+			$footer = Design\set_attribute( $footer, "bs:$ns-site-footer", 'action', $action_json );
+		}
 	}
 }
 file_put_contents( "$root/parts/footer/index.php", $footer );
-echo 'Header: ' . Design\str( $seed, 'header.layout', 'bar' ) . '. Footer: ' . Design\str( $seed, 'footer.layout', 'compact' ) . ".\n";
+echo "Header: $header_block" . ( 'site-header' === $header_block ? ' (' . Design\str( $seed, 'header.layout', 'bar' ) . ')' : '' ) . ". Footer: $footer_block" . ( 'site-footer' === $footer_block ? ' (' . Design\str( $seed, 'footer.layout', 'compact' ) . ')' : '' ) . ".\n";
 
-// 5. The home page: scaffolded once, while it is still the boilerplate's.
+// 6. A stub for each block the seed names and nobody has written yet, so the
+// theme loads and the checks can run while the site is being designed. A stub
+// says what the block is for and nothing about how it looks.
+$named = [];
+if ( $designed ) {
+	$named[ $header_block ] = 'The site header: the brand, the way around the site' . ( ! empty( $seed['header']['action'] ) ? ', and the main action (its link carries data-header-action)' : '' ) . '. The links sit in a named <nav>; a folded menu is a <details> or a button with aria-expanded, and Escape closes it and returns focus' . ( 'light-dark' === Design\str( $seed, 'palette.scheme', 'light-dark' ) ? '; the theme-toggle component goes here or in the footer' : '' ) . '.';
+	$named[ $footer_block ] = 'The site footer.';
+	foreach ( (array) Design\get( $seed, 'home.entries' ) as $entry ) {
+		$named[ Design\str( (array) $entry, 'block' ) ] = Design\str( (array) $entry, 'job' );
+	}
+	foreach ( (array) Design\get( $seed, 'concept.moves' ) as $move ) {
+		$block = Design\str( (array) $move, 'block' );
+		$named[ $block ] = rtrim( $named[ $block ] ?? '', ' ' ) . ( isset( $named[ $block ] ) ? ' ' : '' ) . 'Carries the move: ' . Design\str( (array) $move, 'what' ) . '.';
+	}
+}
+foreach ( $named as $block => $job ) {
+	if ( in_array( $block, Design\REFERENCE, true ) || in_array( $block, Design\STRUCTURAL, true ) || is_dir( "$root/blockstudio/$block" ) ) {
+		continue;
+	}
+	mkdir( "$root/blockstudio/$block", 0777, true );
+	file_put_contents(
+		"$root/blockstudio/$block/block.json",
+		Design\json(
+			[
+				'$schema'     => 'https://blockstudio.dev/schema/block',
+				'name'        => "$ns/$block",
+				'title'       => ucfirst( str_replace( '-', ' ', $block ) ),
+				'category'    => $ns,
+				'icon'        => 'block-default',
+				'description' => $job,
+				'supports'    => [ 'html' => false ],
+				'blockstudio' => [ 'attributes' => [] ],
+			]
+		) . "\n"
+	);
+	$words = '[design: ' . str_replace( [ '*/', "'" ], [ '', '’' ], $job ) . ']';
+	file_put_contents(
+		"$root/blockstudio/$block/index.php",
+		"<?php\n/**\n * " . ucfirst( $ns ) . "/$block: a stub from `composer design`.\n *\n * " . wordwrap( str_replace( '*/', '', $job ), 72, "\n * " ) . "\n *\n * Design this block for this site, from the concept in design.json. The\n * blocks in reference/ show the methods (fields, layouts by data\n * attribute, tokens, no JavaScript needed); the look is this site's own.\n * The check fails while the [design: ...] line below is still here.\n *\n * @package blockstudio-theme\n */\n\ndefined( 'ABSPATH' ) || exit;\n?>\n<div useBlockProps class=\"$ns-$block\">\n\t<p><?php echo esc_html( '$words' ); ?></p>\n</div>\n"
+	);
+	echo "Wrote a stub: blockstudio/$block/.\n";
+	$todo[] = "Design blockstudio/$block/: $job";
+}
+
+// 7. The home page: scaffolded once, while it is still the boilerplate's.
 
 /** Text safe inside a double-quoted attribute. */
 function starter_design_attr( string $text ): string {
@@ -659,12 +791,18 @@ function starter_design_section( array $entry, array $seed, string $ns, string $
 $baseline   = is_file( "$root/docs/baseline/boilerplate.json" ) ? starter_design_read( "$root/docs/baseline/boilerplate.json" ) : [];
 $home_file  = "$root/pages/home/index.php";
 $home_story = Design\fingerprint( [], Design\story( (string) @file_get_contents( $home_file ), $ns, "$root/bs-patterns" ) )['home'];
-$is_starter = 'boilerplate' === Design\str( $seed, 'status' );
 if ( ! $is_starter && ( ! is_file( $home_file ) || $home_story === ( $baseline['home'] ?? null ) ) ) {
 	$sections = [];
 	$tones    = [ 'base', 'surface' ];
 	foreach ( (array) Design\get( $seed, 'home.entries' ) as $i => $entry ) {
-		$sections[] = starter_design_section( (array) $entry, $seed, $ns, $tones[ $i % 2 ] );
+		$block  = Design\str( (array) $entry, 'block' );
+		$markup = starter_design_section( (array) $entry, $seed, $ns, $tones[ $i % 2 ] );
+		// A designed site's sections stand on their own: the boilerplate's band
+		// wraps them only when the seed reuses it.
+		if ( $designed && 'section' !== $block && ! in_array( 'section', $reuse, true ) ) {
+			$markup = in_array( $block, Design\REFERENCE, true ) && preg_match( '#^\s*(<bs:' . preg_quote( "$ns-$block", '#' ) . '\b.*/>)\s*$#m', $markup, $inner ) ? $inner[1] : "<bs:$ns-$block />";
+		}
+		$sections[] = $markup;
 	}
 	file_put_contents( $home_file, implode( "\n", $sections ) . "\n" );
 	echo "Scaffolded pages/home/index.php from the home story. Replace every [write: ...].\n";
@@ -672,7 +810,7 @@ if ( ! $is_starter && ( ! is_file( $home_file ) || $home_story === ( $baseline['
 	echo "pages/home/index.php is already this site's; left as it is. The check compares its sections to the seed.\n";
 }
 
-// 6. Pages the seed names that do not exist yet.
+// 8. Pages the seed names that do not exist yet.
 foreach ( (array) Design\get( $seed, 'pages' ) as $page ) {
 	$slug = Design\str( (array) $page, 'slug' );
 	if ( $is_starter || '' === $slug || is_dir( "$root/pages/$slug" ) ) {
@@ -697,16 +835,18 @@ foreach ( (array) Design\get( $seed, 'pages' ) as $page ) {
 	);
 	file_put_contents(
 		"$root/pages/$slug/index.php",
-		"<bs:$ns-section tone=\"base\" space=\"l\">\n  <bs:$ns-hero heading=\"" . starter_design_attr( $title ) . '" text="' . starter_design_attr( '[write: ' . Design\str( (array) $page, 'purpose', 'what this page is for' ) . ']' ) . "\" />\n</bs:$ns-section>\n<bs:$ns-section tone=\"surface\">\n  <p>[write: the page]</p>\n</bs:$ns-section>\n"
+		$designed
+			? '<h1>' . htmlspecialchars( $title, ENT_NOQUOTES ) . "</h1>\n<p>[write: " . htmlspecialchars( rtrim( Design\str( (array) $page, 'purpose', 'what this page is for' ), '.' ), ENT_NOQUOTES ) . ". Open it with a block of this site's, then at least one section designed for this page or shared from the home page; or mark the page plain in design.json.]</p>\n"
+			: "<bs:$ns-section tone=\"base\" space=\"l\">\n  <bs:$ns-hero heading=\"" . starter_design_attr( $title ) . '" text="' . starter_design_attr( '[write: ' . Design\str( (array) $page, 'purpose', 'what this page is for' ) . ']' ) . "\" />\n</bs:$ns-section>\n<bs:$ns-section tone=\"surface\">\n  <p>[write: the page]</p>\n</bs:$ns-section>\n"
 	);
 	echo "Scaffolded pages/$slug.\n";
 	$todo[] = "Link /$slug/ in inc/nav.php if it belongs in the header or footer.";
 }
 
-// 7. What is left by hand.
+// 9. What is left by hand.
 foreach ( (array) Design\get( $seed, 'home.entries' ) as $entry ) {
 	$block = Design\str( (array) $entry, 'block' );
-	if ( ! in_array( $block, Design\KIT, true ) && ! is_dir( "$root/blockstudio/$block" ) ) {
+	if ( ! is_dir( "$root/blockstudio/$block" ) ) {
 		$todo[] = "Write blockstudio/$block/ (block.json + index.php): " . Design\str( (array) $entry, 'job' );
 	}
 }
@@ -715,6 +855,9 @@ foreach ( (array) Design\get( $seed, 'imagery.owed' ) as $owed ) {
 }
 if ( ! $is_starter ) {
 	$todo[] = 'Replace every [write: ...] in pages/ with copy in the seed\'s voice: ' . Design\str( $seed, 'voice' );
+	if ( $designed ) {
+		$todo[] = 'Draw the site\'s art from the concept (' . Design\str( $seed, 'concept.idea' ) . '): inline SVG that reads the palette tokens.';
+	}
 	$todo[] = 'Run `composer design -- --prune`, `composer agents`, then `composer check`.';
 }
 if ( $todo ) {

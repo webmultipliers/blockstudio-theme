@@ -44,7 +44,7 @@ $starter_header_menu   = $starter_header_items || ( $starter_header_action && 'm
 					</ul>
 				</nav>
 				<?php if ( $starter_header_action ) : ?>
-					<a class="wp-element-button" href="<?php echo esc_url( $starter_header_action['url'] ); ?>"<?php echo $starter_header_action['blank'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $starter_header_action['label'] ); ?></a>
+					<a data-header-action class="wp-element-button" href="<?php echo esc_url( $starter_header_action['url'] ); ?>"<?php echo $starter_header_action['blank'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $starter_header_action['label'] ); ?></a>
 				<?php endif; ?>
 				<?php bs_render_block( [ 'name' => 'starter/theme-toggle' ] ); ?>
 			</div>
@@ -53,7 +53,7 @@ $starter_header_menu   = $starter_header_items || ( $starter_header_action && 'm
 		<?php if ( ! $starter_header_inline ) : ?>
 			<div class="ml-auto flex items-center gap-s">
 				<?php if ( $starter_header_action ) : ?>
-					<a class="wp-element-button" href="<?php echo esc_url( $starter_header_action['url'] ); ?>"<?php echo $starter_header_action['blank'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $starter_header_action['label'] ); ?></a>
+					<a data-header-action class="wp-element-button" href="<?php echo esc_url( $starter_header_action['url'] ); ?>"<?php echo $starter_header_action['blank'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $starter_header_action['label'] ); ?></a>
 				<?php endif; ?>
 				<div class="<?php echo $starter_header_menu ? 'hidden lg:block' : ''; ?>">
 					<?php bs_render_block( [ 'name' => 'starter/theme-toggle' ] ); ?>
@@ -62,7 +62,7 @@ $starter_header_menu   = $starter_header_items || ( $starter_header_action && 'm
 		<?php endif; ?>
 
 		<?php if ( $starter_header_action && $starter_header_inline ) : ?>
-			<a class="wp-element-button ml-auto shrink-0 px-3! py-2! text-small! lg:hidden" href="<?php echo esc_url( $starter_header_action['url'] ); ?>"<?php echo $starter_header_action['blank'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $starter_header_action['label'] ); ?></a>
+			<a data-header-action class="wp-element-button ml-auto shrink-0 px-3! py-2! text-small! lg:hidden" href="<?php echo esc_url( $starter_header_action['url'] ); ?>"<?php echo $starter_header_action['blank'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $starter_header_action['label'] ); ?></a>
 		<?php endif; ?>
 
 		<?php if ( $starter_header_menu ) : ?>

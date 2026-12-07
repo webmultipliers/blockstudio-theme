@@ -263,12 +263,13 @@
 	}
 
 	/* Navigation, controls and forms do nothing on paper. */
-	.starter-header nav,
-	.starter-menu,
+	header.wp-block-template-part nav,
+	header.wp-block-template-part details,
+	header.wp-block-template-part [aria-expanded],
 	.starter-theme-toggle,
 	.starter-search-form,
 	.starter-post-nav,
-	.starter-footer nav,
+	footer.wp-block-template-part nav,
 	.skip-link,
 	.comment-respond,
 	.comment-reply-link,
@@ -283,8 +284,8 @@
 		min-block-size: 0;
 	}
 
-	.starter-header,
-	.starter-footer {
+	header.wp-block-template-part > *,
+	footer.wp-block-template-part > * {
 		border: 0;
 		background: none;
 	}

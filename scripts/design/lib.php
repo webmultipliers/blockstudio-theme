@@ -68,10 +68,25 @@ const CHOICES = [
 ];
 
 /**
- * Blocks the boilerplate ships. A home page section built from one of these
- * is the kit; a section that makes a site that site is a block of its own.
+ * The boilerplate's content blocks, header and footer: worked examples of the
+ * theme's methods. A site develops its own blocks from them. In a new project
+ * scripts/new-project.php moves them to reference/, which WordPress does not
+ * load; one used unchanged is moved back and named in the seed's `reuse`.
  */
-const KIT = [ 'hero', 'section', 'features', 'cards', 'faq', 'cta', 'media', 'steps', 'quote', 'gallery' ];
+const REFERENCE = [ 'hero', 'section', 'features', 'cards', 'faq', 'cta', 'media', 'steps', 'quote', 'gallery', 'site-header', 'site-footer' ];
+
+/** Components a reference block renders; they move with it, both ways. */
+const NEEDS = [
+	'hero'    => [ 'placeholder' ],
+	'media'   => [ 'placeholder' ],
+	'gallery' => [ 'placeholder' ],
+];
+
+/** Blocks every site keeps loaded: structure, not a site's look. */
+const STRUCTURAL = [ 'list-intro', 'author-intro', 'category-intro', 'tag-intro', 'date-intro', 'post-meta', 'post-nav', 'empty-state', 'search-form', 'attachment', 'brand', 'theme-toggle', 'stylebook', 'placeholder' ];
+
+/** Pages that are not judged as designed pages: the posts page and the private stylebook. */
+const UNJUDGED_PAGES = [ 'home', 'blog', 'stylebook' ];
 
 /** Pairs that must pass in both schemes, the same in every theme. */
 const CONTRAST = [
@@ -707,10 +722,14 @@ function drift( array $theme, array $tokens ): array {
  * @param string $source   Page markup.
  * @param string $ns       Block namespace (starter, or a project's).
  * @param string $patterns The theme's bs-patterns folder, to read placed patterns; empty to skip.
+ * `top` is the block at the top level itself: `section` when the boilerplate's
+ * band wraps the block, else the same as `block`. Sections are counted as
+ * a site's own or the boilerplate's by `top`.
+ *
  * @param int    $nest     Nesting guard for patterns that place patterns.
- * @return list<array{block: string, layout: string}>
+ * @return list<array{block: string, layout: string, top: string}>
  */
-function story( string $source, string $ns, string $patterns = '', int $nest = 0 ): array {
+function sections( string $source, string $ns, string $patterns = '', int $nest = 0 ): array {
 	$source = (string) preg_replace( '/<!--.*?-->/s', '', $source );
 	$void   = [ 'img', 'br', 'hr', 'input', 'meta', 'link', 'source', 'col', 'wbr' ];
 	$depth  = 0;
@@ -733,7 +752,7 @@ function story( string $source, string $ns, string $patterns = '', int $nest = 0
 			&& preg_match( '/\sname=(["\'])core\/pattern\1/', $attrs )
 			&& preg_match( '/\sslug=(["\'])(?:blockstudio\/)?' . preg_quote( $ns, '/' ) . '-([a-z0-9-]+)\1/', $attrs, $slug )
 			&& is_readable( "$patterns/{$slug[2]}/index.php" ) ) {
-			foreach ( story( (string) file_get_contents( "$patterns/{$slug[2]}/index.php" ), $ns, $patterns, $nest + 1 ) as $entry ) {
+			foreach ( sections( (string) file_get_contents( "$patterns/{$slug[2]}/index.php" ), $ns, $patterns, $nest + 1 ) as $entry ) {
 				++$index;
 				$out[ $index ] = $entry + [ 'inner' => true ];
 			}
@@ -742,12 +761,14 @@ function story( string $source, string $ns, string $patterns = '', int $nest = 0
 			$out[ $index ] = [
 				'block'  => '' !== $theme ? $theme : $name,
 				'layout' => $layout,
+				'top'    => '' !== $theme ? $theme : $name,
 				'inner'  => false,
 			];
 		} elseif ( '' !== $theme && $index >= 0 && 'section' === $out[ $index ]['block'] && ! $out[ $index ]['inner'] ) {
 			$out[ $index ] = [
 				'block'  => $theme,
 				'layout' => $layout,
+				'top'    => 'section',
 				'inner'  => true,
 			];
 		}
@@ -761,9 +782,53 @@ function story( string $source, string $ns, string $patterns = '', int $nest = 0
 		static fn ( array $entry ): array => [
 			'block'  => $entry['block'],
 			'layout' => $entry['layout'],
+			'top'    => $entry['top'],
 		],
 		$out
 	);
+}
+
+/**
+ * sections() without `top`: what the home story and the fingerprint compare.
+ *
+ * @param string $source   Page markup.
+ * @param string $ns       Block namespace.
+ * @param string $patterns The theme's bs-patterns folder; empty to skip.
+ * @return list<array{block: string, layout: string}>
+ */
+function story( string $source, string $ns, string $patterns = '' ): array {
+	return array_map(
+		static fn ( array $entry ): array => [
+			'block'  => $entry['block'],
+			'layout' => $entry['layout'],
+		],
+		sections( $source, $ns, $patterns )
+	);
+}
+
+/**
+ * Every theme block a source places, at any depth, patterns included.
+ *
+ * @param string $source   Markup.
+ * @param string $ns       Block namespace.
+ * @param string $patterns The theme's bs-patterns folder; empty to skip.
+ * @param int    $nest     Nesting guard for patterns that place patterns.
+ * @return list<string>
+ */
+function placed( string $source, string $ns, string $patterns = '', int $nest = 0 ): array {
+	$source = (string) preg_replace( '/<!--.*?-->/s', '', $source );
+	$out    = [];
+	if ( preg_match_all( '#<bs:' . preg_quote( $ns, '#' ) . '-([a-z0-9-]+)[\s/>]#', $source, $m ) ) {
+		$out = $m[1];
+	}
+	if ( '' !== $patterns && $nest < 3 && preg_match_all( '#<block\b[^>]*\sslug=(["\'])(?:blockstudio/)?' . preg_quote( $ns, '#' ) . '-([a-z0-9-]+)\1#', $source, $m ) ) {
+		foreach ( $m[2] as $slug ) {
+			if ( is_readable( "$patterns/$slug/index.php" ) ) {
+				$out = array_merge( $out, placed( (string) file_get_contents( "$patterns/$slug/index.php" ), $ns, $patterns, $nest + 1 ) );
+			}
+		}
+	}
+	return array_values( array_unique( $out ) );
 }
 
 /**
@@ -866,12 +931,12 @@ function problems( array $seed, array $directions, array $catalogue ): array {
 	$out = [];
 
 	$status = str( $seed, 'status' );
-	if ( ! in_array( $status, [ 'boilerplate', 'set' ], true ) ) {
+	if ( ! in_array( $status, [ 'boilerplate', 'set', 'adopted' ], true ) ) {
 		$out[] = 'status is "' . $status . '": no design has been landed. Run `composer design`.';
 		return $out;
 	}
 
-	if ( 'set' === $status && ! isset( $directions[ str( $seed, 'direction.name' ) ] ) ) {
+	if ( 'boilerplate' !== $status && ! isset( $directions[ str( $seed, 'direction.name' ) ] ) ) {
 		$out[] = 'direction.name "' . str( $seed, 'direction.name' ) . '" is not one of: ' . implode( ', ', array_keys( $directions ) ) . '.';
 	}
 	if ( null === hex( get( $seed, 'palette.primary' ) ) && ! is_array( get( $seed, 'palette.roles' ) ) ) {
@@ -922,9 +987,9 @@ function problems( array $seed, array $directions, array $catalogue ): array {
 		foreach ( $entries as $i => $entry ) {
 			$block = is_array( $entry ) ? str( $entry, 'block' ) : '';
 			if ( ! preg_match( '/^[a-z][a-z0-9-]*$/', $block ) ) {
-				$out[] = "home.entries[$i] has no block (a kit block such as hero, or the folder name of a block written for this site).";
+				$out[] = "home.entries[$i] has no block: name the block this site writes for the job (its folder in blockstudio/, lowercase-with-dashes).";
 			}
-			if ( 'set' === $status && '' === ( is_array( $entry ) ? str( $entry, 'job' ) : '' ) ) {
+			if ( 'boilerplate' !== $status && '' === ( is_array( $entry ) ? str( $entry, 'job' ) : '' ) ) {
 				$out[] = "home.entries[$i] has no job: say what the section must make a visitor think or do.";
 			}
 			$layout = is_array( $entry ) ? str( $entry, 'layout' ) : '';
@@ -934,7 +999,307 @@ function problems( array $seed, array $directions, array $catalogue ): array {
 		}
 	}
 
+	return 'set' === $status ? array_merge( $out, concept_problems( $seed ) ) : $out;
+}
+
+/**
+ * A lowercase-with-dashes block folder name.
+ */
+function is_block_name( string $name ): bool {
+	return 1 === preg_match( '/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/', $name );
+}
+
+/**
+ * What is wrong with a site's concept and the blocks it names, as far as the
+ * seed alone can tell. site_problems() compares the same seed with the files.
+ *
+ * A move is three things: what a visitor sees, where, and the block that
+ * carries it. `where` is `header`, `footer`, `home#<entry id>` or a page slug,
+ * so the check can go and look. "Warm, inviting sections" names nothing
+ * visible, no place and no block, and fails here.
+ *
+ * @param array<mixed> $seed Resolved seed with status "set".
+ * @return list<string>
+ */
+function concept_problems( array $seed ): array {
+	$out = [];
+
+	$ids = [];
+	foreach ( (array) get( $seed, 'home.entries' ) as $i => $entry ) {
+		$id = is_array( $entry ) ? str( $entry, 'id' ) : '';
+		if ( ! is_block_name( $id ) || in_array( $id, $ids, true ) ) {
+			$out[] = "home.entries[$i] needs an id of its own (lowercase-with-dashes): concept moves point at a section as home#<id>.";
+		}
+		$ids[] = $id;
+	}
+	$slugs = [];
+	foreach ( (array) get( $seed, 'pages' ) as $i => $page ) {
+		$slugs[] = is_array( $page ) ? str( $page, 'slug' ) : '';
+		foreach ( [ 'plain', 'shares' ] as $key ) {
+			if ( is_array( $page ) && array_key_exists( $key, $page ) && '' === str( $page, $key ) ) {
+				$out[] = "pages[$i].$key must be a sentence giving the reason, or be left out.";
+			}
+		}
+	}
+
+	if ( '' === str( $seed, 'concept.idea' ) ) {
+		$out[] = 'concept.idea is missing: say the site\'s visual idea in one sentence, drawn from the trade (a letterpress studio: "a printer\'s specimen sheet").';
+	}
+	$moves = get( $seed, 'concept.moves' );
+	$moves = is_array( $moves ) ? array_values( $moves ) : [];
+	if ( count( $moves ) < 3 || count( $moves ) > 6 ) {
+		$out[] = 'concept.moves has ' . count( $moves ) . ' move(s): give three to six, each with what a visitor sees, where, and the block that carries it.';
+	}
+	foreach ( $moves as $i => $move ) {
+		$move  = is_array( $move ) ? $move : [];
+		$what  = str( $move, 'what' );
+		$label = "concept.moves[$i]" . ( '' !== $what ? ' ("' . $what . '")' : ( is_string( $moves[ $i ] ) ? ' ("' . $moves[ $i ] . '")' : '' ) );
+		$lacks = array_values( array_filter( [ 'what', 'where', 'block' ], static fn ( string $key ): bool => '' === str( $move, $key ) ) );
+		if ( $lacks ) {
+			$out[] = "$label lacks " . implode( ', ', $lacks ) . ': a move names a visible thing (an element, a mark, a layout, a piece of art), where it appears, and the block that carries it.';
+			continue;
+		}
+		$where = str( $move, 'where' );
+		if ( str_starts_with( $where, 'home#' ) ) {
+			if ( ! in_array( substr( $where, 5 ), $ids, true ) ) {
+				$out[] = "$label is at \"$where\", but home.entries has no section with that id.";
+			}
+		} elseif ( ! in_array( $where, [ 'header', 'footer' ], true ) && ! in_array( $where, $slugs, true ) ) {
+			$out[] = "$label is at \"$where\": use header, footer, home#<entry id> or the slug of a page in the seed's pages.";
+		}
+		if ( ! is_block_name( str( $move, 'block' ) ) ) {
+			$out[] = "$label names the block \"" . str( $move, 'block' ) . '": use its folder name, lowercase-with-dashes.';
+		}
+	}
+
+	$header = str( $seed, 'header.block' );
+	if ( ! is_block_name( $header ) ) {
+		$out[] = 'header.block is missing: name the header block this site writes (its folder in blockstudio/, e.g. "masthead").';
+	} elseif ( in_array( $header, REFERENCE, true ) || in_array( $header, STRUCTURAL, true ) ) {
+		$out[] = "header.block is \"$header\", one of the boilerplate's blocks. A site's header is always its own: write one.";
+	}
+	$footer = str( $seed, 'footer.block' );
+	if ( ! is_block_name( $footer ) ) {
+		$out[] = 'footer.block is missing: name the footer block this site writes (e.g. "colophon"), or "site-footer" with a reason under reuse.';
+	} elseif ( 'site-footer' !== $footer && ( in_array( $footer, REFERENCE, true ) || in_array( $footer, STRUCTURAL, true ) ) ) {
+		$out[] = "footer.block is \"$footer\", which is not a footer.";
+	}
+
+	$reuse = get( $seed, 'reuse' );
+	foreach ( is_array( $reuse ) ? $reuse : [] as $block => $reason ) {
+		if ( 'site-header' === $block || ! in_array( $block, REFERENCE, true ) ) {
+			$out[] = "reuse.$block: only a reference content block or site-footer can be reused unchanged (" . implode( ', ', array_diff( REFERENCE, [ 'site-header' ] ) ) . ').';
+		} elseif ( ! is_string( $reason ) || '' === trim( $reason ) ) {
+			$out[] = "reuse.$block needs its reason: one sentence on why the boilerplate's block fits this site as it is.";
+		}
+	}
+
 	return $out;
+}
+
+/**
+ * A job sentence reduced to its words, for comparing with a reference block's.
+ */
+function job_key( string $job ): string {
+	return trim( (string) preg_replace( '/[^a-z0-9]+/', ' ', strtolower( $job ) ) );
+}
+
+/**
+ * What is wrong when a site's files are held against its seed: the rules
+ * that make a site its own. Pure: scripts/check.php gathers $site.
+ *
+ * - The header, and the home page's opening, are the site's own blocks.
+ * - At most a third of home sections are the boilerplate's. A section is one
+ *   top-level entry of the home page and is counted by its top-level block:
+ *   a site block that places a reference block inside itself is a site section;
+ *   a site block wrapped in the boilerplate's `section` band is a reference one.
+ * - A reference block in blockstudio/ is named in `reuse` with a reason.
+ * - A job is not a reference block's job, word for word.
+ * - Each concept move's block exists and is placed where the move says.
+ * - A page has a section from a site block, or says why it is plain; a page
+ *   that places a home section says why it fits there.
+ *
+ * @param array<mixed> $seed Resolved seed with status "set".
+ * @param array{blocks: list<string>, home: list<array{block: string, layout: string, top: string}>, header: list<string>, footer: list<string>, pages: array<string, list<string>>, header_source: string, jobs: array<string, string>} $site The theme's files.
+ * @return list<string>
+ */
+function site_problems( array $seed, array $site ): array {
+	$out    = [];
+	$blocks = $site['blocks'];
+	$own    = static fn ( string $block ): bool => in_array( $block, $blocks, true ) && ! in_array( $block, REFERENCE, true ) && ! in_array( $block, STRUCTURAL, true );
+	$reuse  = get( $seed, 'reuse' );
+	$reuse  = is_array( $reuse ) ? $reuse : [];
+
+	// Header and footer.
+	foreach ( [ 'header', 'footer' ] as $part ) {
+		$block = str( $seed, "$part.block" );
+		if ( '' === $block ) {
+			continue;
+		}
+		if ( ! in_array( $block, $blocks, true ) ) {
+			$out[] = "$part.block is \"$block\", but blockstudio/$block/ does not exist. Write it.";
+		} elseif ( ! in_array( $block, $site[ $part ], true ) ) {
+			$out[] = "parts/$part does not place $part.block (\"$block\"). Run `composer design -- --apply`, or place it by hand.";
+		}
+	}
+	if ( ! empty( $seed['header']['action'] ) && '' !== str( $seed, 'header.block' ) && '' !== $site['header_source'] && ! str_contains( $site['header_source'], 'data-header-action' ) ) {
+		$out[] = 'header.action is on, but blockstudio/' . str( $seed, 'header.block' ) . '/index.php has no element with data-header-action. Put that attribute on the action\'s link or button: the browser tests find it by it.';
+	}
+
+	// Reuse is explained.
+	foreach ( array_intersect( REFERENCE, $blocks ) as $block ) {
+		if ( ! array_key_exists( $block, $reuse ) ) {
+			$out[] = "blockstudio/$block/ is the boilerplate's block, used unchanged, with no reason. Add reuse.$block to design.json saying why it fits as it is, or move it back to reference/ and write this site's own.";
+		}
+	}
+	foreach ( array_keys( $reuse ) as $block ) {
+		if ( in_array( $block, REFERENCE, true ) && ! in_array( $block, $blocks, true ) ) {
+			$out[] = "reuse.$block is in design.json, but blockstudio/$block/ is not there. Run `composer design -- --apply` to bring it back from reference/, or remove the entry.";
+		}
+	}
+
+	// Own by default.
+	$home = $site['home'];
+	if ( $home && ! $own( $home[0]['top'] ) ) {
+		$out[] = 'the home page opens with "' . $home[0]['top'] . '", which is not a block written for this site. The opening is always the site\'s own.';
+	}
+	$theirs = array_values( array_filter( $home, static fn ( array $e ): bool => ! $own( $e['top'] ) ) );
+	if ( $home && count( $theirs ) * 3 > count( $home ) ) {
+		$out[] = count( $theirs ) . ' of ' . count( $home ) . ' home sections are not this site\'s own (' . implode( ', ', array_map( static fn ( array $e ): string => 'section' === $e['top'] && 'section' !== $e['block'] ? $e['block'] . ' inside the boilerplate\'s section' : $e['top'], $theirs ) ) . '). At most a third may be; design the rest for this site.';
+	}
+
+	// Jobs.
+	$jobs = array_map( __NAMESPACE__ . '\\job_key', $site['jobs'] );
+	foreach ( (array) get( $seed, 'home.entries' ) as $i => $entry ) {
+		$block = is_array( $entry ) ? str( $entry, 'block' ) : '';
+		$found = is_array( $entry ) ? array_search( job_key( str( $entry, 'job' ) ), $jobs, true ) : false;
+		if ( false !== $found && ! in_array( $block, REFERENCE, true ) ) {
+			$out[] = "home.entries[$i] ($block) has the job of the boilerplate's $found, word for word. Say what a visitor comes away with on this site, not the format.";
+		}
+	}
+
+	// Moves are where they say.
+	$entries = [];
+	foreach ( (array) get( $seed, 'home.entries' ) as $entry ) {
+		if ( is_array( $entry ) ) {
+			$entries[ str( $entry, 'id' ) ] = str( $entry, 'block' );
+		}
+	}
+	foreach ( (array) get( $seed, 'concept.moves' ) as $i => $move ) {
+		if ( ! is_array( $move ) ) {
+			continue;
+		}
+		$block = str( $move, 'block' );
+		$where = str( $move, 'where' );
+		$label = "concept.moves[$i] (\"" . str( $move, 'what' ) . '")';
+		if ( ! in_array( $block, $blocks, true ) ) {
+			$out[] = "$label is carried by \"$block\", but blockstudio/$block/ does not exist.";
+		} elseif ( in_array( $where, [ 'header', 'footer' ], true ) ) {
+			if ( str( $seed, "$where.block" ) !== $block ) {
+				$out[] = "$label is in the $where, carried by \"$block\", but $where.block is \"" . str( $seed, "$where.block" ) . '".';
+			}
+		} elseif ( str_starts_with( $where, 'home#' ) ) {
+			if ( ( $entries[ substr( $where, 5 ) ] ?? '' ) !== $block ) {
+				$out[] = "$label is at $where, carried by \"$block\", but that section's block is \"" . ( $entries[ substr( $where, 5 ) ] ?? '' ) . '".';
+			}
+		} elseif ( ! in_array( $block, $site['pages'][ $where ] ?? [], true ) ) {
+			$out[] = "$label is on the $where page, carried by \"$block\", but pages/$where does not place that block.";
+		}
+	}
+
+	// Inner pages.
+	$pages = [];
+	foreach ( (array) get( $seed, 'pages' ) as $page ) {
+		if ( is_array( $page ) ) {
+			$pages[ str( $page, 'slug' ) ] = $page;
+		}
+	}
+	foreach ( $site['pages'] as $slug => $placed ) {
+		if ( in_array( $slug, UNJUDGED_PAGES, true ) ) {
+			continue;
+		}
+		$page = $pages[ $slug ] ?? [];
+		if ( ! array_filter( $placed, $own ) && '' === str( $page, 'plain' ) ) {
+			$out[] = "pages/$slug has no section from a block of this site's. Design one for it, place one from the home page where it fits, or give the page `plain` in design.json with the reason (a contact page: an address and a link).";
+		}
+		$shared = array_values( array_intersect( array_filter( $placed, $own ), array_values( $entries ) ) );
+		if ( $shared && '' === str( $page, 'shares' ) ) {
+			$out[] = "pages/$slug places " . implode( ', ', $shared ) . ', also on the home page. Give the page `shares` in design.json: one sentence on why it fits this page.';
+		}
+	}
+
+	return $out;
+}
+
+/**
+ * A theme.json as plain CSS custom properties, the names WordPress prints,
+ * for a proposal's sketch (docs/design/<name>.css): a static HTML file can
+ * then be styled with a proposal's tokens before any of it touches the theme.
+ *
+ * @param array<mixed> $theme theme.json, with the proposal's tokens applied.
+ * @param string       $fonts Path from the stylesheet to the theme's assets/fonts-style folder of the font library.
+ */
+function sketch_css( array $theme, string $fonts ): string {
+	$vars  = [];
+	$faces = [];
+	$add   = static function ( string $kind, mixed $list, string $key ) use ( &$vars ): void {
+		foreach ( is_array( $list ) ? $list : [] as $preset ) {
+			if ( is_array( $preset ) && isset( $preset['slug'], $preset[ $key ] ) && is_string( $preset[ $key ] ) ) {
+				$vars[ "--wp--preset--$kind--" . \Starter\Tokens\kebab( (string) $preset['slug'] ) ] = $preset[ $key ];
+			}
+		}
+	};
+	$add( 'color', get( $theme, 'settings.color.palette' ), 'color' );
+	$add( 'font-size', get( $theme, 'settings.typography.fontSizes' ), 'size' );
+	$add( 'spacing', get( $theme, 'settings.spacing.spacingSizes' ), 'size' );
+	$add( 'shadow', get( $theme, 'settings.shadow.presets' ), 'shadow' );
+	$add( 'font-family', get( $theme, 'settings.typography.fontFamilies' ), 'fontFamily' );
+	foreach ( (array) get( $theme, 'settings.typography.fontFamilies' ) as $family ) {
+		foreach ( is_array( $family ) ? (array) ( $family['fontFace'] ?? [] ) : [] as $face ) {
+			$src = is_array( $face ) ? (array) ( $face['src'] ?? [] ) : [];
+			if ( ! $src || ! is_string( $src[0] ) ) {
+				continue;
+			}
+			$file    = basename( $src[0] );
+			$folder  = (string) preg_replace( '/-latin.*$/', '', $file );
+			$faces[] = '@font-face{font-family:"' . str( $face, 'fontFamily' ) . '";font-weight:' . str( $face, 'fontWeight', '400' ) . ';font-style:' . str( $face, 'fontStyle', 'normal' ) . ';font-display:swap;src:url("' . $fonts . '/' . $folder . '/' . $file . '") format("woff2")}';
+		}
+	}
+	$walk = static function ( mixed $value, string $name ) use ( &$walk, &$vars ): void {
+		if ( is_array( $value ) ) {
+			foreach ( $value as $key => $child ) {
+				$walk( $child, $name . '--' . \Starter\Tokens\kebab( (string) $key ) );
+			}
+		} elseif ( is_string( $value ) || is_int( $value ) || is_float( $value ) ) {
+			$vars[ $name ] = (string) $value;
+		}
+	};
+	foreach ( (array) get( $theme, 'settings.custom' ) as $key => $value ) {
+		if ( 'dark' !== $key && 'contrast' !== $key ) {
+			$walk( $value, '--wp--custom--' . \Starter\Tokens\kebab( (string) $key ) );
+		}
+	}
+	$vars['--wp--style--global--content-size'] = (string) ( get( $theme, 'settings.layout.contentSize' ) ?? '44rem' );
+	$vars['--wp--style--global--wide-size']    = (string) ( get( $theme, 'settings.layout.wideSize' ) ?? '72rem' );
+
+	$block = static function ( array $pairs ): string {
+		$out = '';
+		foreach ( $pairs as $name => $value ) {
+			$out .= "\t$name: $value;\n";
+		}
+		return $out;
+	};
+	$css  = "/* A proposal's tokens, written by `composer design -- --answers=FILE --sketch=NAME`.\n   A record of the proposal: never regenerated by --apply, never shipped. */\n";
+	$css .= implode( "\n", $faces ) . ( $faces ? "\n" : '' );
+	$css .= ":root {\n" . $block( $vars ) . "}\n";
+	$dark = [];
+	foreach ( \Starter\Tokens\dark_palette( $theme ) as $slug => $color ) {
+		$dark[ '--wp--preset--color--' . \Starter\Tokens\kebab( $slug ) ] = $color;
+	}
+	if ( $dark ) {
+		$css .= 'dark' === \Starter\Tokens\scheme( $theme ) ? ":root {\n" . $block( $dark ) . "}\n" : "/* Add class=\"dark\" to <html> to see the dark palette. */\n.dark {\n" . $block( $dark ) . "}\n";
+	}
+	return $css;
 }
 
 /**

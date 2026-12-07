@@ -366,8 +366,9 @@ if ( ! is_file( $seed_file ) ) {
 			$fail( "$root/theme.json", "settings.$path is not what design.json produces. The seed owns it: change design.json and run `composer design -- --apply`." );
 		}
 
-		// The header and footer layouts.
-		foreach ( [ 'header' => [ 'site-header', 'bar' ], 'footer' => [ 'site-footer', 'compact' ] ] as $part => [ $block, $default ] ) {
+		// The header and footer: the boilerplate's blocks with the seed's layout,
+		// or, on a designed site, the blocks the seed names (below).
+		foreach ( $set ? [] : [ 'header' => [ 'site-header', 'bar' ], 'footer' => [ 'site-footer', 'compact' ] ] as $part => [ $block, $default ] ) {
 			$part_file = "$root/parts/$part/index.php";
 			$have      = Starter\Design\part_layout( (string) @file_get_contents( $part_file ), "bs:$ns-$block", $default );
 			$want      = Starter\Design\str( $seed, "$part.layout", $default );
@@ -379,6 +380,7 @@ if ( ! is_file( $seed_file ) ) {
 		// The home page tells the seed's story: the same sections, in order,
 		// each identified by the theme block that does its job.
 		$home_file = "$root/pages/home/index.php";
+		$sections  = Starter\Design\sections( (string) @file_get_contents( $home_file ), $ns, "$root/bs-patterns" );
 		$home      = Starter\Design\story( (string) @file_get_contents( $home_file ), $ns, "$root/bs-patterns" );
 		$entries   = (array) Starter\Design\get( $seed, 'home.entries' );
 		$have      = array_map( static fn ( array $e ): string => $e['block'], $home );
@@ -395,10 +397,30 @@ if ( ! is_file( $seed_file ) ) {
 		}
 
 		if ( $set ) {
-			// Sections written for this site: at least two on the home page.
-			$own = array_values( array_diff( $want, Starter\Design\KIT ) );
-			if ( count( $own ) < 2 ) {
-				$fail( $seed_file, 'home.entries has ' . count( $own ) . ' section(s) built for this site (' . ( $own ? implode( ', ', $own ) : 'none' ) . '). A site needs at least two blocks of its own on the home page; the kit alone makes the boilerplate again.' );
+			// A site is its own: its header, its opening and most of its home
+			// page are blocks written for it, a reference block used unchanged
+			// has a reason, each concept move is where it says, and each page
+			// has a section of the site's or says why it is plain.
+			// Starter\Design\site_problems() holds the rules; docs/lessons.md
+			// has the three builds that passed every check as the boilerplate
+			// in new colours.
+			$page_blocks = [];
+			foreach ( glob( "$root/pages/*", GLOB_ONLYDIR ) ?: [] as $page_dir ) {
+				$page_source                         = (string) @file_get_contents( is_file( "$page_dir/index.php" ) ? "$page_dir/index.php" : "$page_dir/index.md" );
+				$page_blocks[ basename( $page_dir ) ] = Starter\Design\placed( $page_source, $ns, "$root/bs-patterns" );
+			}
+			$header_block = Starter\Design\str( $seed, 'header.block' );
+			$site         = [
+				'blocks'        => array_map( 'basename', glob( "$root/blockstudio/*", GLOB_ONLYDIR ) ?: [] ),
+				'home'          => $sections,
+				'header'        => Starter\Design\placed( (string) @file_get_contents( "$root/parts/header/index.php" ), $ns ),
+				'footer'        => Starter\Design\placed( (string) @file_get_contents( "$root/parts/footer/index.php" ), $ns ),
+				'pages'         => $page_blocks,
+				'header_source' => (string) @file_get_contents( "$root/blockstudio/$header_block/index.php" ),
+				'jobs'          => array_map( static fn ( $entry ): string => Starter\Design\str( (array) $entry, 'job' ), (array) $json( "$root/scripts/design/reference.json" ) ),
+			];
+			foreach ( Starter\Design\site_problems( $seed, $site ) as $problem ) {
+				$fail( $seed_file, $problem );
 			}
 
 			// Far enough from the boilerplate: two of palette, type and home.
@@ -414,6 +436,13 @@ if ( ! is_file( $seed_file ) ) {
 				}
 			}
 		}
+	}
+}
+
+// A block `composer design` stubbed and nobody has designed yet.
+foreach ( $files( '#^blockstudio/[^/]+/index\.php$#' ) as $path ) {
+	if ( str_contains( (string) file_get_contents( $path ), '[design:' ) ) {
+		$fail( $path, 'is still the stub from `composer design`. Design the block for this site, from the concept in design.json.' );
 	}
 }
 
