@@ -2,8 +2,8 @@
 
 For an agent (or a person) handed a short brief, such as "a farm-to-table
 restaurant in Portland called Hearth & Vine", who has to turn this
-boilerplate into that site. Read `AGENTS.md` first and `docs/lessons.md`
-when a rule surprises you. When this file and the code disagree, the code
+boilerplate into that site. Read `AGENTS.md` first, `docs/methods.md`
+before you write a block, and `docs/lessons.md` when a rule surprises you. When this file and the code disagree, the code
 and `scripts/check.php` win: fix this file in the same pull request.
 
 The boilerplate gives you rails: tokens, templates, checks, accessibility,
@@ -217,41 +217,36 @@ they are, and `composer design -- --adopt` records its look with
 Every block the seed names is one you design: `blockstudio/<name>/`, one
 job, drawn from the concept. Replace each stub.
 
+**Read `docs/methods.md` first.** It is the nine methods a block is made
+by here (one job, fields with defaults, classes written out and variants
+by data attribute, every value a token, no JavaScript needed, the header's
+landmarks, full width, content once, drawn art), each shown in a
+reference block with a screenshot.
+
 `reference/blockstudio/` holds the boilerplate's blocks (`hero`,
 `section`, `features`, `cards`, `media`, `steps`, `gallery`, `quote`,
 `faq`, `cta`, `site-header`, `site-footer`, `placeholder`) and
 `reference/bs-patterns/` its patterns. WordPress and Blockstudio do not
-load that folder. Read them for **how** a block is made here:
+load that folder. They show **how**; what a block looks like, how it is
+laid out and what it is called come from the site's concept.
 
-- every field declared with a `default`, read through the helpers in
-  `inc/blocks.php`; repeaters with `min` and `max`;
-- classes written literally in `class` attributes, layouts switched by
-  `data-*` attributes;
-- every value a token (`bg-surface`, `text-contrast`,
-  `var(--wp--preset--*)`), so the dark palette and print follow;
-- markup that works without JavaScript (`<details>` for anything that
-  opens), an Interactivity store only for what markup cannot do;
-- a full-bleed block is `alignfull` with its own inner width.
+Work in this order, because the first three decide whether the site is
+its own:
 
-What a block looks like, how it is laid out and what it is called come
-from the site's concept. Do not copy a reference block and rename it. To
+1. **The header** (`header.block`). Methods, section 6, lists what the
+   browser tests hold any header to.
+2. **The home page's opening.** The move a visitor sees first.
+3. **The other blocks the moves name**, then the rest of `home.entries`,
+   then the footer.
+4. Look at the home page beside the sketch the owner picked, at desktop
+   and phone width. Where they differ, the page is wrong or the owner
+   hears why.
+
+Do not copy a reference block and rename it: the check compares markup
+(the same elements in the same order with the same classes fails). To
 use one exactly as it is, name it in `reuse` with the reason and apply
-again.
-
-**The header** is the site's own block, and the browser tests hold any
-header to this:
-
-- it sits in the header part (`header.wp-block-template-part`), with the
-  links in a `<nav>` that has an `aria-label`;
-- a menu that folds on phones is a `<details>` with a `<summary>`, or a
-  button with `aria-expanded`; Escape closes it and returns focus to its
-  control; every link is reachable without JavaScript;
-- the main action's link carries `data-header-action` and stays on screen
-  at phone width without opening the menu;
-- links come from `\Starter\Nav\menu( 'primary' )`, the brand from the
-  `brand` component.
-
-`reference/blockstudio/site-header/` shows one way to meet all of it.
+again. Do not wrap the site's sections in the reference `section` band:
+the check counts a wrapped section as the band.
 
 **Art.** No stock photographs. Where the concept needs imagery before the
 owner's photographs arrive, draw it: inline SVG in the block, reading the
@@ -332,6 +327,7 @@ file. The fix is always in the seed or the page, never in the check:
 | `pages/x has no section from a block of this site's` | an inner page made only of prose | Design or share a section, or mark the page `plain` with the reason |
 | `pages/x places y, also on the home page` | a shared section with no reason | Give the page `shares` with the reason |
 | `is still the stub from composer design` | a block not designed yet | Design it (step 5) |
+| `has the markup of the boilerplate's x` | a reference block copied and renamed | Design the block from the concept, or reuse `x` as it is with a reason |
 | `still the boilerplate on palette and type` (or home) | the site is too close to the boilerplate | See below |
 | `[write: ...] placeholders` | scaffolded copy left | Write it, or remove the section |
 

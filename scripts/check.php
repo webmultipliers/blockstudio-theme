@@ -423,6 +423,26 @@ if ( ! is_file( $seed_file ) ) {
 				$fail( $seed_file, $problem );
 			}
 
+			// A reference block copied and renamed is not a block of the site's.
+			// Narrow on purpose: see Starter\Design\copy_of().
+			$references = [];
+			foreach ( [ "$root/reference/blockstudio", "$root/blockstudio" ] as $reference_dir ) {
+				foreach ( Starter\Design\REFERENCE as $reference_block ) {
+					if ( ! isset( $references[ $reference_block ] ) && is_file( "$reference_dir/$reference_block/index.php" ) ) {
+						$references[ $reference_block ] = (string) file_get_contents( "$reference_dir/$reference_block/index.php" );
+					}
+				}
+			}
+			foreach ( $site['blocks'] as $site_block ) {
+				if ( in_array( $site_block, Starter\Design\REFERENCE, true ) || in_array( $site_block, Starter\Design\STRUCTURAL, true ) || ! is_file( "$root/blockstudio/$site_block/index.php" ) ) {
+					continue;
+				}
+				$copied = Starter\Design\copy_of( (string) file_get_contents( "$root/blockstudio/$site_block/index.php" ), $references );
+				if ( '' !== $copied ) {
+					$fail( "$root/blockstudio/$site_block/index.php", "has the markup of the boilerplate's $copied: the same elements in the same order, with the same classes. Design the block from this site's concept, or name $copied in design.json `reuse` with the reason and place it as it is." );
+				}
+			}
+
 			// Far enough from the boilerplate: two of palette, type and home.
 			$baseline_file = "$root/docs/baseline/boilerplate.json";
 			$baseline      = is_file( $baseline_file ) ? (array) $json( $baseline_file ) : [];
