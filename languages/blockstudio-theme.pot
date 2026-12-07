@@ -95,25 +95,24 @@ msgstr ""
 msgid "Size"
 msgstr ""
 
-#. translators: 1: width in pixels, 2: height in pixels.
-#: blockstudio/attachment/index.php:49
+#: blockstudio/attachment/index.php:48
 msgid "Dimensions"
 msgstr ""
 
 #. translators: 1: width in pixels, 2: height in pixels.
-#: blockstudio/attachment/index.php:49
+#: blockstudio/attachment/index.php:50
 #, php-format
 msgid "%1$d × %2$d pixels"
 msgstr ""
 
 #. translators: %s: file name.
-#: blockstudio/attachment/index.php:62
+#: blockstudio/attachment/index.php:66
 #, php-format
 msgid "Download %s"
 msgstr ""
 
 #. translators: %s: title of the post the file was uploaded to.
-#: blockstudio/attachment/index.php:89
+#: blockstudio/attachment/index.php:93
 #, php-format
 msgid "Back to “%s”"
 msgstr ""
@@ -137,7 +136,7 @@ msgid "Home page"
 msgstr ""
 
 #: blockstudio/empty-state/index.php:43
-#: blockstudio/list-intro/index.php:66
+#: blockstudio/list-intro/index.php:69
 msgid "Latest posts"
 msgstr ""
 
@@ -156,45 +155,45 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: author's name.
-#: blockstudio/list-intro/index.php:46
+#: blockstudio/list-intro/index.php:47
 #, php-format
 msgid "Everything %s has written here, newest first."
 msgstr ""
 
 #. translators: %s: a year.
-#: blockstudio/list-intro/index.php:54
+#: blockstudio/list-intro/index.php:57
 #, php-format
 msgctxt "yearly archive title"
 msgid "Posts from %s"
 msgstr ""
 
 #. translators: %s: a year.
-#: blockstudio/list-intro/index.php:54
+#: blockstudio/list-intro/index.php:57
 msgctxt "yearly archives date format"
 msgid "Y"
 msgstr ""
 
 #. translators: %s: a month and year.
-#: blockstudio/list-intro/index.php:57
+#: blockstudio/list-intro/index.php:60
 #, php-format
 msgctxt "monthly archive title"
 msgid "Posts from %s"
 msgstr ""
 
 #. translators: %s: a month and year.
-#: blockstudio/list-intro/index.php:57
+#: blockstudio/list-intro/index.php:60
 msgctxt "monthly archives date format"
 msgid "F Y"
 msgstr ""
 
 #. translators: %s: a date.
-#: blockstudio/list-intro/index.php:60
+#: blockstudio/list-intro/index.php:63
 #, php-format
 msgctxt "daily archive title"
 msgid "Posts from %s"
 msgstr ""
 
-#: blockstudio/list-intro/index.php:70
+#: blockstudio/list-intro/index.php:73
 #: blockstudio/post-nav/index.php:30
 msgid "Posts"
 msgstr ""
@@ -355,7 +354,7 @@ msgstr ""
 msgid "Blog"
 msgstr ""
 
-#: inc/setup.php:121
+#: inc/setup.php:126
 msgid "Sections built from the theme's blocks and tokens."
 msgstr ""
 

@@ -45,8 +45,12 @@ if ( $starter_file_bytes ) {
 }
 
 if ( is_array( $starter_file_meta ) && ! empty( $starter_file_meta['width'] ) && ! empty( $starter_file_meta['height'] ) ) {
-	/* translators: 1: width in pixels, 2: height in pixels. */
-	$starter_file_details[ __( 'Dimensions', 'blockstudio-theme' ) ] = sprintf( __( '%1$d × %2$d pixels', 'blockstudio-theme' ), (int) $starter_file_meta['width'], (int) $starter_file_meta['height'] );
+	$starter_file_details[ __( 'Dimensions', 'blockstudio-theme' ) ] = sprintf(
+		/* translators: 1: width in pixels, 2: height in pixels. */
+		__( '%1$d × %2$d pixels', 'blockstudio-theme' ),
+		(int) $starter_file_meta['width'],
+		(int) $starter_file_meta['height']
+	);
 }
 ?>
 <div useBlockProps class="starter-attachment flex flex-col gap-m">

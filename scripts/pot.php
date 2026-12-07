@@ -12,7 +12,10 @@
  * title`, `Pattern description`), the same ones core uses for patterns/.
  *
  * The creation date, the year, the WP-CLI version and the theme version are
- * left out, so the file only changes when a string does. Needs `wp` (WP-CLI) on the PATH; no WordPress install.
+ * left out, so the file only changes when a string does. `--check` compares
+ * the strings themselves (context, text, plural), not the file's bytes:
+ * WP-CLI versions order references and comments differently, and a check
+ * that failed on the tool's version rather than a string would be noise. Needs `wp` (WP-CLI) on the PATH; no WordPress install.
  *
  * @package blockstudio-theme
  */
@@ -29,6 +32,37 @@ $check  = in_array( '--check', $argv, true );
  */
 function starter_po_quote( string $text ): string {
 	return '"' . addcslashes( $text, "\\\"\n\t" ) . '"';
+}
+
+/**
+ * The strings in a .pot, as sorted "context | text | plural" lines.
+ *
+ * @param string $pot File contents.
+ * @return list<string>
+ */
+function starter_pot_strings( string $pot ): array {
+	$strings = [];
+
+	foreach ( preg_split( '/\n\s*\n/', $pot ) ?: [] as $entry ) {
+		$fields = [];
+		$key    = null;
+		foreach ( explode( "\n", $entry ) as $line ) {
+			if ( preg_match( '/^(msgctxt|msgid|msgid_plural) "(.*)"$/', $line, $m ) ) {
+				$key            = $m[1];
+				$fields[ $key ] = $m[2];
+			} elseif ( null !== $key && preg_match( '/^"(.*)"$/', $line, $m ) ) {
+				$fields[ $key ] .= $m[1];
+			} else {
+				$key = null;
+			}
+		}
+		if ( '' !== ( $fields['msgid'] ?? '' ) ) {
+			$strings[] = ( $fields['msgctxt'] ?? '' ) . ' | ' . $fields['msgid'] . ' | ' . ( $fields['msgid_plural'] ?? '' );
+		}
+	}
+
+	sort( $strings );
+	return array_values( array_unique( $strings ) );
 }
 
 $extra = "msgid \"\"\nmsgstr \"\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\n";
@@ -93,8 +127,14 @@ if ( ! $check ) {
 }
 
 unlink( $out );
-if ( (string) @file_get_contents( $target ) !== $pot ) {
-	fwrite( STDERR, "languages/$domain.pot is out of date: run `composer pot` and commit it.\n" );
+$committed = starter_pot_strings( (string) @file_get_contents( $target ) );
+$current   = starter_pot_strings( $pot );
+if ( $committed !== $current ) {
+	$lines = array_merge(
+		array_map( fn( $s ) => "  missing: $s", array_diff( $current, $committed ) ),
+		array_map( fn( $s ) => "  no longer used: $s", array_diff( $committed, $current ) )
+	);
+	fwrite( STDERR, "languages/$domain.pot is out of date: run `composer pot` and commit it.\n" . implode( "\n", $lines ) . "\n" );
 	exit( 1 );
 }
 

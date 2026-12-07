@@ -42,8 +42,11 @@ if ( is_search() ) {
 		$starter_intro_text   = (string) get_the_author_meta( 'description', $starter_intro_user->ID );
 		$starter_intro_avatar = $starter_intro_user->ID;
 		$starter_intro_note   = '' === trim( $starter_intro_text )
-			/* translators: %s: author's name. */
-			? sprintf( __( 'Everything %s has written here, newest first.', 'blockstudio-theme' ), $starter_intro_user->display_name )
+			? sprintf(
+				/* translators: %s: author's name. */
+				__( 'Everything %s has written here, newest first.', 'blockstudio-theme' ),
+				$starter_intro_user->display_name
+			)
 			: '';
 	}
 } elseif ( is_category() || is_tag() || is_tax() ) {
