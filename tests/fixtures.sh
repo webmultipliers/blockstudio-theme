@@ -116,10 +116,21 @@ if [ -z "$(find_post attachment fixture-image)" ]; then
 	"${wp_cmd[@]}" post update "$image" --post_name=fixture-image --quiet
 fi
 
+# Core blocks an editor might stack: full-width bands with backgrounds (they
+# must meet with no strip between them) and a striped table and a search
+# field with WordPress's own colours (they must follow the dark scheme).
+landing=$(cat <<'HTML'
+<!-- wp:heading {"level":1} --><h1 class="wp-block-heading">A landing page in its own words</h1><!-- /wp:heading -->
+<!-- wp:group {"align":"full","backgroundColor":"surface","layout":{"type":"constrained"}} --><div class="wp-block-group alignfull has-surface-background-color has-background"><!-- wp:paragraph --><p>A quiet band.</p><!-- /wp:paragraph --></div><!-- /wp:group -->
+<!-- wp:group {"align":"full","backgroundColor":"contrast","textColor":"base","layout":{"type":"constrained"}} --><div class="wp-block-group alignfull has-base-color has-contrast-background-color has-text-color has-background"><!-- wp:paragraph --><p>A dark band right under it.</p><!-- /wp:paragraph --></div><!-- /wp:group -->
+<!-- wp:cover {"overlayColor":"primary","isDark":true,"align":"full","layout":{"type":"constrained"}} --><div class="wp-block-cover alignfull is-dark"><span aria-hidden="true" class="wp-block-cover__background has-primary-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container is-layout-constrained wp-block-cover-is-layout-constrained"><!-- wp:paragraph --><p class="has-on-primary-color has-text-color">A cover after the bands.</p><!-- /wp:paragraph --></div></div><!-- /wp:cover -->
+<!-- wp:table {"className":"is-style-stripes"} --><figure class="wp-block-table is-style-stripes"><table><thead><tr><th>Plan</th><th>Price</th></tr></thead><tbody><tr><td>Starter</td><td>Free</td></tr><tr><td>Team</td><td>Ten</td></tr><tr><td>Agency</td><td>Fifty</td></tr></tbody></table></figure><!-- /wp:table -->
+<!-- wp:search {"label":"Search","buttonText":"Search","buttonPosition":"button-inside"} /-->
+HTML
+)
 if [ -z "$(find_post page fixture-landing)" ]; then
 	"${wp_cmd[@]}" post create --post_type=page --post_author=1 --post_status=publish --post_name=fixture-landing \
-		--post_title="A landing page" --page_template=full-width \
-		--post_content="<!-- wp:heading {\"level\":1} --><h1 class=\"wp-block-heading\">A landing page in its own words</h1><!-- /wp:heading -->" --quiet
+		--post_title="A landing page" --page_template=full-width --post_content="$landing" --quiet
 fi
 
 if [ -z "$(find_post page fixture-page)" ]; then

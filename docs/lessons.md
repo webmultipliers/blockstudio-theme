@@ -204,6 +204,15 @@ dark footer. *Here:* `blockstudio/global/global-styles.css` zeroes the
 margin on `.wp-site-blocks > *`; parts and bands carry their own padding,
 and every page in the browser checks fails if a gap comes back.
 
+**Read what WordPress prints, not just what the theme writes.** The gap
+between parts was one rule among many in core's own stylesheets; a pass over
+all of them found the same gap between full-width core blocks, groups with
+a background and no padding, and light-mode literals (`#f0f0f0` table
+stripes, `#fff` search and navigation backgrounds) that broke the dark
+scheme. *Here:* `global-styles.css` repoints them at the palette, and the
+fixture landing page carries those blocks so the dark-scheme axe run and
+the edge-to-edge check see them.
+
 ## Pages, sync and caches
 
 **Pages sync only on deploy.** Nothing syncs on a request, on cron, on theme
