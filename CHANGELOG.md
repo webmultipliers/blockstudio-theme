@@ -4,6 +4,34 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.6.0
+
+Translations and printing.
+
+- `languages/blockstudio-theme.pot`: the template translators start from,
+  with every string in the theme's PHP, theme.json, block.json and the
+  style.css header, plus the titles and descriptions of the patterns in
+  `bs-patterns/`, which WP-CLI can't find on its own. `composer pot`
+  writes it (it needs WP-CLI); CI fails when it is out of date. It leaves
+  out the date, the year and the version, so it changes only when a string
+  does.
+- Translations in `languages/` now load (`Domain Path` in style.css and
+  `load_theme_textdomain()`), and pattern titles and descriptions are
+  translated in the inserter, with the contexts core uses for a theme's
+  patterns. Blockstudio registers them in English.
+- "Posts from %s" had one string for year, month and day archives, with
+  three different translator comments. Many languages say those
+  differently, so each now has its own context.
+- Print styles: a printed page is its content in the light palette, even
+  when the visitor chose dark, and inverted bands print as plain text.
+  Navigation, the scheme switch, search, previous and next links, and the
+  comment form are left out. Links in post content print their address,
+  every FAQ answer prints whether it is open or not, and headings stay
+  with what follows them.
+- Checked: a French catalogue translated a pattern title and an archive
+  title; two new browser checks (print on a post with comments, and the
+  FAQ printed) pass, and fail with the print styles taken out.
+
 ## 0.5.0
 
 What to do when a change meets content that already exists.

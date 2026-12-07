@@ -25,14 +25,17 @@
 	--band-fg: var(--starter-on-brand);
 }
 
-.starter-section:is([data-tone="contrast"], [data-tone="primary"]) {
-	--wp--preset--color--base: var(--band-bg);
-	--wp--preset--color--contrast: var(--band-fg);
-	--wp--preset--color--primary: var(--band-fg);
-	--wp--preset--color--on-primary: var(--band-bg);
-	--wp--preset--color--muted: color-mix(in srgb, var(--band-fg) 80%, var(--band-bg));
-	--wp--preset--color--line: color-mix(in srgb, var(--band-fg) 22%, var(--band-bg));
-	--wp--preset--color--surface: color-mix(in srgb, var(--band-fg) 8%, var(--band-bg));
-	background-color: var(--band-bg);
-	color: var(--band-fg);
+/* Screens only: on paper a band prints as plain text, not ink-heavy reversed type. */
+@media screen {
+	.starter-section:is([data-tone="contrast"], [data-tone="primary"]) {
+		--wp--preset--color--base: var(--band-bg);
+		--wp--preset--color--contrast: var(--band-fg);
+		--wp--preset--color--primary: var(--band-fg);
+		--wp--preset--color--on-primary: var(--band-bg);
+		--wp--preset--color--muted: color-mix(in srgb, var(--band-fg) 80%, var(--band-bg));
+		--wp--preset--color--line: color-mix(in srgb, var(--band-fg) 22%, var(--band-bg));
+		--wp--preset--color--surface: color-mix(in srgb, var(--band-fg) 8%, var(--band-bg));
+		background-color: var(--band-bg);
+		color: var(--band-fg);
+	}
 }

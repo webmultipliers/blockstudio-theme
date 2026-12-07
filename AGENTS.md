@@ -148,7 +148,9 @@ row written in a page or pattern can leave a field out.
 6. After adding a block, field group, page, template or `blockstudio.json`
    setting, run `composer agents` and commit `docs/blockstudio-contract.md`.
    After changing a token in theme.json, run `composer tokens` and commit
-   `tailwind.css`.
+   `tailwind.css`. After adding or changing a translatable string (PHP,
+   theme.json, block.json, a pattern's title or description), run
+   `composer pot` (needs WP-CLI) and commit `languages/`.
 7. A visual change is called out in the pull request with the pages it
    affects.
 
@@ -202,6 +204,11 @@ What the theme takes from them, and where it shows:
   block tags, schemas, escaping, Tailwind, JavaScript, Interactivity API).
   No baseline: fix findings.
 - `blockstudio-agents --check` on `docs/blockstudio-contract.md`.
+
+CI also checks that `languages/blockstudio-theme.pot` is current
+(`php scripts/pot.php --check`, with WP-CLI). Strings use the
+`blockstudio-theme` text domain; a string that means different things in
+different places gets its own context (`_x()`).
 
 CI (`.github/workflows/ci.yml`) runs those, plus a browser job: a fresh
 WordPress with the bundled Blockstudio, `scripts/post-deploy.sh` as a deploy

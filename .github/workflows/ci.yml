@@ -6,7 +6,8 @@ name: CI
 #            syntax, the theme's own rules (scripts/check.php) and the
 #            unit tests (tests/php, PHPUnit).
 # - analyse: WordPress VIP PHPCS, Blockstudio PHPStan (extreme-theme preset),
-#            the generated Blockstudio contract, dependency advisories.
+#            the generated Blockstudio contract and translation template,
+#            dependency advisories.
 # - browser: a fresh WordPress with the theme and its bundled Blockstudio,
 #            pages synced by scripts/post-deploy.sh exactly as a deploy does,
 #            then every template at desktop and phone width: no PHP errors,
@@ -67,7 +68,7 @@ jobs:
         with:
           php-version: '8.3'
           coverage: none
-          tools: composer:v2
+          tools: composer:v2, wp-cli
       - run: composer install --no-interaction --no-progress --prefer-dist
       - name: Dependency advisories
         run: composer audit --locked
@@ -78,6 +79,9 @@ jobs:
         if: success() || failure()
         # --debug skips the result cache, so block.json, CSS and JS edits are re-checked.
         run: vendor/bin/blockstudio-phpstan -- --no-progress --debug
+      - name: Translation template is current (languages/blockstudio-theme.pot)
+        if: success() || failure()
+        run: php scripts/pot.php --check
       - name: Blockstudio contract is current (docs/blockstudio-contract.md)
         if: success() || failure()
         run: |
