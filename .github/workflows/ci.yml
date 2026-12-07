@@ -127,6 +127,8 @@ jobs:
           wp rewrite structure '/%postname%/' --path="$WP_PATH"
       - name: Post-deploy (scripts/post-deploy.sh)
         run: bash "$WP_PATH/wp-content/themes/$THEME/scripts/post-deploy.sh" --path="$WP_PATH"
+      - name: Test content (tests/fixtures.sh)
+        run: bash tests/fixtures.sh --path="$WP_PATH"
       - name: Serve
         run: |
           PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t "$WP_PATH" > /tmp/php-server.log 2>&1 &

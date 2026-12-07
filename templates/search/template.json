@@ -1,5 +1,5 @@
 {
 	"slug": "search",
 	"title": "Search results",
-	"description": "Search results with the search form above them."
+	"description": "Search results: what was searched, the search form, and the shared post list; an empty search says so and offers the form again."
 }

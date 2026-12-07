@@ -3,15 +3,20 @@
 const { test, expect } = require( '@playwright/test' );
 const { default: AxeBuilder } = require( '@axe-core/playwright' );
 
-// One URL per template. A new template gets a line here.
+// One URL per template, and one per voice of a shared template. A new
+// template gets a line here. tests/fixtures.sh creates the content.
 const pages = [
 	{ path: '/', template: 'front-page' },
 	{ path: '/about/', template: 'page (Markdown source)' },
-	{ path: '/blog/', template: 'home' },
+	{ path: '/blog/', template: 'home', h1: 'Blog' },
 	{ path: '/hello-world/', template: 'single' },
-	{ path: '/category/uncategorized/', template: 'archive' },
-	{ path: '/?s=hello', template: 'search' },
-	{ path: '/no-such-page/', template: '404', status: 404 },
+	{ path: '/category/guides/', template: 'archive: category', h1: 'Guides', text: 'Longer pieces that explain' },
+	{ path: '/tag/examples/', template: 'archive: tag', h1: 'examples' },
+	{ path: '/author/admin/', template: 'archive: author', h1: 'Ada Writer', text: 'author biography' },
+	{ path: '/2025/06/', template: 'archive: month', h1: 'Posts from June 2025' },
+	{ path: '/?s=hello', template: 'search', h1: 'Results for “hello”' },
+	{ path: '/?s=zqxj', template: 'search: no results', text: 'Nothing matched “zqxj”' },
+	{ path: '/no-such-page/', template: '404', status: 404, text: 'Try a search' },
 ];
 
 const phpNoise = /(Fatal error|Parse error|Warning|Notice|Deprecated)<\/b>:|There has been a critical error/;
@@ -21,7 +26,7 @@ async function axe( page ) {
 	return violations.map( ( v ) => `${ v.id } (${ v.impact }): ${ v.nodes.map( ( n ) => n.target.join( ' ' ) ).join( ', ' ) }` );
 }
 
-for ( const { path, template, status = 200 } of pages ) {
+for ( const { path, template, status = 200, h1, text } of pages ) {
 	test( `${ template }: ${ path }`, async ( { page } ) => {
 		const errors = [];
 		page.on( 'pageerror', ( e ) => errors.push( e.message ) );
@@ -37,6 +42,12 @@ for ( const { path, template, status = 200 } of pages ) {
 		await expect( page.locator( 'footer.wp-block-template-part .wp-block-starter-site-footer' ) ).toHaveCount( 1 );
 		await expect( page.locator( 'main#wp--skip-link--target' ) ).toHaveCount( 1 );
 		await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
+		if ( h1 ) {
+			await expect( page.locator( 'h1' ) ).toHaveText( h1 );
+		}
+		if ( text ) {
+			await expect( page.locator( 'main' ) ).toContainText( text );
+		}
 
 		expect( await axe( page ) ).toEqual( [] );
 		expect( errors ).toEqual( [] );
@@ -75,6 +86,23 @@ test.describe( 'without JavaScript', () => {
 		await page.goto( '/#do-i-need-a-build-step' );
 		await expect( page.locator( '#do-i-need-a-build-step' ) ).toHaveAttribute( 'open', '' );
 	} );
+} );
+
+test( 'the blog marks a sticky post, and only there', async ( { page } ) => {
+	await page.goto( '/blog/' );
+	const pinned = page.locator( '.starter-post-list li' ).filter( { hasText: 'A pinned post' } );
+	await expect( pinned.getByText( 'Pinned', { exact: true } ) ).toBeVisible();
+	await page.goto( '/category/guides/' );
+	await expect( page.getByText( 'Pinned', { exact: true } ) ).toHaveCount( 0 );
+} );
+
+test( 'a post names its author and links to its neighbours', async ( { page } ) => {
+	await page.goto( '/hello-world/' );
+	const meta = page.locator( '.starter-post-meta' );
+	await expect( meta.getByRole( 'link', { name: 'Ada Writer' } ) ).toHaveAttribute( 'href', /\/author\/admin\/$/ );
+	const nav = page.getByRole( 'navigation', { name: 'Posts' } );
+	await expect( page.locator( '.starter-comments' ) ).toContainText( 'A WordPress Commenter' );
+	await expect( nav.getByRole( 'link' ).first() ).toBeVisible();
 } );
 
 test( 'a whole card is its link', async ( { page } ) => {

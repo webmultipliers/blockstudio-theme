@@ -1,0 +1,14 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/search-form",
+	"title": "Search form",
+	"category": "starter",
+	"icon": "search",
+	"description": "The site search: a labelled field and a button, the same on the search page, the 404 page and empty lists.",
+	"supports": {
+		"html": false
+	},
+	"blockstudio": {
+		"attributes": []
+	}
+}

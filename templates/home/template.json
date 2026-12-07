@@ -1,5 +1,5 @@
 {
 	"slug": "home",
 	"title": "Blog",
-	"description": "The posts page: the latest posts as a list, with pagination."
+	"description": "The posts page: its introduction and the shared post list (parts/post-list), with pinned posts marked."
 }

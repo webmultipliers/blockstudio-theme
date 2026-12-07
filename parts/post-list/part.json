@@ -1,0 +1,6 @@
+{
+	"slug": "post-list",
+	"title": "Post list",
+	"description": "The one list of posts the blog, archives and search share: title, details, excerpt, pagination, and an empty state. Change it here and every list follows.",
+	"area": "uncategorized"
+}
