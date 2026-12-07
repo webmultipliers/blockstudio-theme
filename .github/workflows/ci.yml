@@ -1,6 +1,6 @@
 name: CI
 
-# Every pull request and every push to development. All jobs are required for development.
+# Every pull request and every push to main. All jobs are required for main.
 #
 # - checks:  PHP syntax on the lowest and highest supported PHP, JavaScript
 #            syntax, and the theme's own rules (scripts/check.php).
@@ -15,7 +15,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [development]
+    branches: [main]
 
 permissions:
   contents: read
