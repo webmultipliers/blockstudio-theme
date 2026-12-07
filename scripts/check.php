@@ -12,6 +12,12 @@
  * @package blockstudio-theme
  */
 
+// A command-line tool. On a host that deploys the repository, this file is
+// reachable over the web too; it must do nothing there.
+if ( 'cli' !== PHP_SAPI ) {
+	exit;
+}
+
 // Not loaded by WordPress; inc/tokens.php only needs the guard satisfied.
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'STARTER_PATH', dirname( __DIR__ ) );
@@ -249,6 +255,15 @@ foreach ( $files( '#^blockstudio/.+\.php$#' ) as $path ) {
 foreach ( $files( '#^(inc/.+|blockstudio/.+/index|blockstudio/.+/init[^/]*|functions)\.php$#' ) as $path ) {
 	if ( ! str_contains( (string) file_get_contents( $path ), "defined( 'ABSPATH' ) || exit;" ) ) {
 		$fail( $path, "missing defined( 'ABSPATH' ) || exit;" );
+	}
+}
+// Tools in scripts/ and tests/ sit in the theme folder, so a host that
+// deploys the repository serves them over the web. Each one runs only from
+// WP-CLI (the ABSPATH guard) or the command line (a PHP_SAPI check).
+foreach ( $files( '#^(scripts|tests)/[^/]+\.php$#' ) as $path ) {
+	$code = (string) file_get_contents( $path );
+	if ( ! str_contains( $code, "defined( 'ABSPATH' ) || exit;" ) && ! preg_match( "/'cli(-server)?' !== PHP_SAPI/", $code ) ) {
+		$fail( $path, "runs when requested over the web. Start it with `if ( 'cli' !== PHP_SAPI ) { exit; }`, or `defined( 'ABSPATH' ) || exit;` for a WP-CLI eval-file script." );
 	}
 }
 foreach ( $sources as $path ) {

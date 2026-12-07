@@ -4,6 +4,33 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.6.1
+
+Fixes from a full review of the code and the docs.
+
+- The PHP tools in `scripts/` and `tests/` now do nothing when they are
+  requested over the web. A host that deploys the repository serves them
+  like any other file, so any visitor could run `scripts/tokens.php` (which
+  rewrites `tailwind.css`) or make `scripts/check.php` walk the theme.
+  `scripts/tokens.php` is also no longer in the release zip; the release
+  job now fails if any development script is. `scripts/check.php` fails on
+  a tool without a command-line or ABSPATH guard.
+- The 404 page's heading and sentence, and the "Tagged:" label under a
+  post, were written in template markup, which is compiled once and never
+  translated. The 404 heading now comes from `starter/list-intro` and the
+  tags from `starter/post-meta` (`context="tags"`), so both are in the
+  `.pot` and follow the site's language. Same words as before; the tags
+  line now matches the post details above it (small, muted).
+- Docs now say what the code does: Tailwind's theme is generated from
+  theme.json by `composer tokens`, not built on each compile; the browser
+  job checks the dark scheme on the front page, not on every template; a
+  project adds a line to `tests/theme.spec.js` per template it adds. Two
+  new lessons explain the fixes above.
+- Checked: `php scripts/check.php` passes and fails on an unguarded tool;
+  `php scripts/pot.php --check` is current; a tool requested through
+  PHP's built-in server prints nothing. New browser checks: the 404 heading,
+  and the tags line on a tagged post and its absence on an untagged one.
+
 ## 0.6.0
 
 Translations and printing.

@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Project-Id-Version: Blockstudio Theme\n"
 "Report-Msgid-Bugs-To: https://github.com/webmultipliers/blockstudio-theme/issues\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Domain: blockstudio-theme\n"
 
 #: bs-patterns/cards/pattern.json
@@ -136,18 +136,26 @@ msgid "Home page"
 msgstr ""
 
 #: blockstudio/empty-state/index.php:43
-#: blockstudio/list-intro/index.php:69
+#: blockstudio/list-intro/index.php:75
 msgid "Latest posts"
 msgstr ""
 
-#. translators: %s: the search terms.
 #: blockstudio/list-intro/index.php:33
+msgid "Page not found"
+msgstr ""
+
+#: blockstudio/list-intro/index.php:34
+msgid "The page you asked for is not here. It may have moved, or the address may be mistyped."
+msgstr ""
+
+#. translators: %s: the search terms.
+#: blockstudio/list-intro/index.php:39
 #, php-format
 msgid "Results for “%s”"
 msgstr ""
 
 #. translators: %s: number of results.
-#: blockstudio/list-intro/index.php:36
+#: blockstudio/list-intro/index.php:42
 #, php-format
 msgid "%s result"
 msgid_plural "%s results"
@@ -155,61 +163,65 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: author's name.
-#: blockstudio/list-intro/index.php:47
+#: blockstudio/list-intro/index.php:53
 #, php-format
 msgid "Everything %s has written here, newest first."
 msgstr ""
 
 #. translators: %s: a year.
-#: blockstudio/list-intro/index.php:57
+#: blockstudio/list-intro/index.php:63
 #, php-format
 msgctxt "yearly archive title"
 msgid "Posts from %s"
 msgstr ""
 
-#. translators: %s: a year.
-#: blockstudio/list-intro/index.php:57
+#: blockstudio/list-intro/index.php:63
 msgctxt "yearly archives date format"
 msgid "Y"
 msgstr ""
 
 #. translators: %s: a month and year.
-#: blockstudio/list-intro/index.php:60
+#: blockstudio/list-intro/index.php:66
 #, php-format
 msgctxt "monthly archive title"
 msgid "Posts from %s"
 msgstr ""
 
-#. translators: %s: a month and year.
-#: blockstudio/list-intro/index.php:60
+#: blockstudio/list-intro/index.php:66
 msgctxt "monthly archives date format"
 msgid "F Y"
 msgstr ""
 
 #. translators: %s: a date.
-#: blockstudio/list-intro/index.php:63
+#: blockstudio/list-intro/index.php:69
 #, php-format
 msgctxt "daily archive title"
 msgid "Posts from %s"
 msgstr ""
 
-#: blockstudio/list-intro/index.php:73
+#: blockstudio/list-intro/index.php:79
 #: blockstudio/post-nav/index.php:30
 msgid "Posts"
 msgstr ""
 
-#: blockstudio/post-meta/index.php:30
+#. translators: %s: comma-separated tag links.
+#: blockstudio/post-meta/index.php:46
+#, php-format
+msgid "Tagged %s"
+msgstr ""
+
+#: blockstudio/post-meta/index.php:53
 msgid "Pinned"
 msgstr ""
 
 #. translators: %s: author's name, linked to their posts.
-#: blockstudio/post-meta/index.php:38
+#: blockstudio/post-meta/index.php:61
 #, php-format
 msgid "by %s"
 msgstr ""
 
 #. translators: %s: comma-separated category links.
-#: blockstudio/post-meta/index.php:49
+#: blockstudio/post-meta/index.php:72
 #, php-format
 msgid "in %s"
 msgstr ""
@@ -490,7 +502,7 @@ msgstr ""
 
 #: blockstudio/list-intro/block.json
 msgctxt "block description"
-msgid "The heading and introduction above a list of posts: the blog, a category or tag, an author, a date, or search results. Says what the list is."
+msgid "The heading and introduction above a list of posts: the blog, a category or tag, an author, a date, or search results; on a missing page, that it is missing. Says what the page is."
 msgstr ""
 
 #: blockstudio/post-meta/block.json
@@ -500,7 +512,7 @@ msgstr ""
 
 #: blockstudio/post-meta/block.json
 msgctxt "block description"
-msgid "A post's date and author, a Pinned label on sticky posts, and on a single post its categories. Reads the current post, in a list or on its own page."
+msgid "A post's date and author, a Pinned label on sticky posts, and on a single post its categories; or, under the post, its tags. Reads the current post, in a list or on its own page."
 msgstr ""
 
 #: blockstudio/post-nav/block.json

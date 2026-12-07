@@ -25,7 +25,7 @@ const pages = [
 	{ path: '/2025/06/', template: 'archive: month', h1: 'Posts from June 2025' },
 	{ path: '/?s=fixture', template: 'search', h1: /^Results for “fixture”/ },
 	{ path: '/?s=zqxj', template: 'search: no results', text: 'Nothing matched “zqxj”' },
-	{ path: '/no-such-page/', template: '404', status: 404, text: 'Try a search' },
+	{ path: '/no-such-page/', template: '404', status: 404, h1: 'Page not found', text: 'Try a search' },
 ];
 
 for ( const entry of pages ) {
@@ -91,6 +91,14 @@ test( 'a post names its author and links to its neighbours', async ( { page } ) 
 	await expect( meta.getByRole( 'link', { name: 'Ada Writer' } ) ).toHaveAttribute( 'href', new RegExp( `${ site.author }$` ) );
 	const nav = page.getByRole( 'navigation', { name: 'Posts' } );
 	await expect( nav.getByRole( 'link' ).first() ).toBeVisible();
+} );
+
+test( 'a post with tags lists them under its content, and one without says nothing', async ( { page } ) => {
+	await page.goto( '/fixture-dated/' );
+	const tags = page.locator( '.starter-post-meta', { hasText: 'Tagged' } );
+	await expect( tags.getByRole( 'link', { name: 'examples' } ) ).toHaveAttribute( 'href', /\/tag\/examples\/?$/ );
+	await page.goto( '/fixture-comments/' );
+	await expect( page.getByText( /^Tagged / ) ).toHaveCount( 0 );
 } );
 
 test( 'comments: a threaded reply sits inside its parent, and the form is there', async ( { page } ) => {

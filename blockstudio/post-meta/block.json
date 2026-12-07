@@ -4,7 +4,7 @@
 	"title": "Post details",
 	"category": "starter",
 	"icon": "calendar-alt",
-	"description": "A post's date and author, a Pinned label on sticky posts, and on a single post its categories. Reads the current post, in a list or on its own page.",
+	"description": "A post's date and author, a Pinned label on sticky posts, and on a single post its categories; or, under the post, its tags. Reads the current post, in a list or on its own page.",
 	"supports": {
 		"html": false,
 		"inserter": false
@@ -15,7 +15,7 @@
 				"id": "context",
 				"type": "select",
 				"label": "Where it is",
-				"description": "List leaves out the categories, which the list's own heading usually already names.",
+				"description": "List leaves out the categories, which the list's own heading usually already names. Tags prints only the post's tags, for under the content.",
 				"default": "single",
 				"options": [
 					{
@@ -25,6 +25,10 @@
 					{
 						"value": "list",
 						"label": "List of posts"
+					},
+					{
+						"value": "tags",
+						"label": "Tags under a post"
 					}
 				]
 			}

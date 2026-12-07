@@ -11,6 +11,12 @@
  * @package blockstudio-theme
  */
 
+// A command-line tool. On a host that deploys the repository, this file is
+// reachable over the web too; it must do nothing there.
+if ( 'cli' !== PHP_SAPI ) {
+	exit;
+}
+
 // Not loaded by WordPress; inc/tokens.php only needs the guard satisfied.
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'STARTER_PATH', dirname( __DIR__ ) );

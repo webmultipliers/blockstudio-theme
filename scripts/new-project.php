@@ -18,6 +18,12 @@
  * @package blockstudio-theme
  */
 
+// A command-line tool. On a host that deploys the repository, this file is
+// reachable over the web too; it must do nothing there.
+if ( 'cli' !== PHP_SAPI ) {
+	exit;
+}
+
 $opts = getopt( '', [ 'name:', 'slug:', 'ns:', 'dry-run' ] );
 $name = trim( (string) ( $opts['name'] ?? '' ) );
 $slug = trim( (string) ( $opts['slug'] ?? '' ) );

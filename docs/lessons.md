@@ -97,6 +97,14 @@ edge-to-edge sections; reading pages want a title in the column. The
 `pageTemplate` in page.json, and stored where WordPress keeps page
 templates (`_wp_page_template`).
 
+**Words in a template are never translated.** A template, part or pattern
+source is compiled once into block markup, so a heading written there, or a
+core block's `prefix="Tagged: "`, stays English on a site in any other
+language, and no `.pot` can reach it. *Here:* text a visitor reads comes
+from blocks through `__()`: `starter/list-intro` says "Page not found" on
+the 404 page, and `starter/post-meta` (`context="tags"`) labels the tags
+under a post.
+
 ## Tokens and CSS
 
 **One token source.** Three themes kept colours in `tailwind.css` and mirrored
@@ -308,6 +316,14 @@ CHANGELOG entry change together; deploy checks wait for the new style.css
 version and the release tag comes from it.
 *Here:* the check fails when they disagree.
 
+**Tools in the theme folder are on the web.** A host that deploys the
+repository serves every file in it, so `scripts/tokens.php` could be run by
+any visitor and rewrite `tailwind.css`, and `scripts/check.php` would walk
+the theme for them. *Here:* each PHP tool in `scripts/` and `tests/` exits
+unless it runs from the command line (or from WP-CLI, for the ABSPATH-guarded
+runbook scripts), the check fails on one that doesn't, and the development
+tools are left out of the release zip.
+
 **The release zip is guarded.** `git archive` with `export-ignore`, then a
 check that runtime files are in and dev files are out. *Here:*
 `.github/workflows/release.yml`, which also bundles Blockstudio in `vendor/`.
@@ -315,7 +331,8 @@ check that runtime files are in and dev files are out. *Here:*
 **Test the deploy, not just the code.** One site's CI installs WordPress from
 scratch, syncs pages and runs axe and Lighthouse on every page. *Here:* the
 browser job installs, runs `scripts/post-deploy.sh` exactly as a deploy does,
-then checks every template at two widths, light and dark.
+then checks every template at two widths, and the dark scheme with axe
+on the front page.
 
 **Don't delete what looks unused.** Content, plugin settings (Perfmatters,
 Meta Box, menu items) and published block names reference theme classes and

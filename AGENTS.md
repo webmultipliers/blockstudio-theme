@@ -91,8 +91,9 @@ Existing blocks: `site-header`, `site-footer` (placed by the parts),
 `brand`, `theme-toggle` (components), `section` (full-bleed band: the
 `band` field group plus `classes`), `hero`, `features`, `cards` (linked
 cards, optional images), `faq` (`<details>`), `cta`, `stylebook`. Template
-blocks that read the request: `list-intro` (the heading of every list),
-`post-meta` (date, author, Pinned, categories), `post-nav` (previous and
+blocks that read the request: `list-intro` (the heading of every list,
+and of the 404 page), `post-meta` (date, author, Pinned, categories;
+`context="tags"` for the tags under a post), `post-nav` (previous and
 next post), `empty-state` (no results, empty list, 404), `search-form`,
 `attachment` (the file on an attachment page).
 Compose these before writing a new one. Read a `link` field through
@@ -105,6 +106,11 @@ row written in a page or pattern can leave a field out.
 
 - Every template starts with the header part and ends with the footer part:
   `<block name="core/template-part" slug="header" tagName="header" />`.
+- Words written in a template, part or pattern source, or in a core block's
+  attribute there (`prefix="..."`), are compiled once and never translated.
+  Text a visitor reads on every site comes from a block, through `__()`:
+  that is why the 404 heading is `starter/list-intro` and the tags line
+  `starter/post-meta`.
 - `core/post-content` is `align="full"` with a constrained layout, so
   sections inside it can bleed.
 - Don't add a template that would equal its fallback.
@@ -192,7 +198,8 @@ What the theme takes from them, and where it shows:
   (blockstudio objects, init files, components and unknown blocks in
   sources, block name prefixes, the native index template, versions, token
   collisions, dark palette completeness, contrast, colour literals, `@use`,
-  enqueues in blocks, ABSPATH guards, PHP in markup sources, `tailwind.css`
+  enqueues in blocks, ABSPATH guards, command-line guards on `scripts/` and
+  `tests/` tools, PHP in markup sources, `tailwind.css`
   drift, slugs WordPress would rewrite, the bootstrap pattern in `inc/`,
   store names, every block and pattern named in `docs/playbook.md`).
 - `composer test`: PHPUnit on the theme's pure PHP (`tests/php`), today

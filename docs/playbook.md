@@ -150,7 +150,8 @@ SITE_URL=http://localhost:8888 npm run lighthouse       # performance budget
 ```
 
 Replace `tests/demo.spec.js` with one `checkPage()` per page the site
-ships; keep `tests/theme.spec.js` as it is. A page over the Lighthouse
+ships; keep `tests/theme.spec.js` as it is (a template you add gets one
+line in its list). A page over the Lighthouse
 budget is usually an image: export it at the size it is shown and let
 WordPress make the smaller ones. Don't raise a limit in
 `tests/lighthouse-budget.json`. Fix what fails, run again,
@@ -193,7 +194,8 @@ assumptions, and carry on.
 
 - `composer check` passes with no findings.
 - The browser tests pass at desktop and phone width (`theme.spec.js`
-  untouched, `demo.spec.js` rewritten for the site's pages).
+  unchanged but for a line per added template, `demo.spec.js` rewritten
+  for the site's pages).
 - Every page from step 4 exists in `pages/` and, where it should, in
   `inc/nav.php`.
 - `theme.json` and `tailwind.css` are committed together; `/stylebook`
