@@ -1,8 +1,9 @@
 /*
  * Site-wide CSS for what neither theme.json nor a block owns: the page
- * frame, focus, motion, the outline button variant, form fields WordPress
- * prints, the comment thread and print. Everything reads
- * WordPress's preset properties, so the dark scheme and inverted bands apply.
+ * frame, core block defaults that fight the design, focus, motion, the
+ * outline button variant, form fields WordPress prints, the comment thread
+ * and print. Everything reads WordPress's preset properties, so the dark
+ * scheme and inverted bands apply.
  * Unlayered on purpose, like WordPress's own global styles.
  */
 
@@ -36,6 +37,59 @@
  */
 .wp-site-blocks > * {
 	margin-block: 0;
+}
+
+/*
+ * Full-width blocks meet edge to edge too. The layout block gap put a strip
+ * of page background between core groups, covers, columns and media & text
+ * set to full width; a band says where it starts and ends with its own
+ * padding. (0,2,0) beats the layout's `:root :where(...) > *`.
+ */
+.alignfull + .alignfull {
+	margin-block-start: 0;
+}
+
+/*
+ * A core group with a background holds its content off the edges. WordPress
+ * pads a paragraph or columns with a background and leaves the group with
+ * none, so text touched the top and bottom of the colour. Zero specificity:
+ * padding an editor sets, and a full-width group's root padding, still win.
+ */
+:where(.wp-block-group.has-background) {
+	padding: var(--wp--preset--spacing--l) var(--wp--preset--spacing--m);
+}
+
+/*
+ * Core block colours WordPress writes as light-mode literals, repointed at
+ * the palette so they follow the dark scheme and inverted bands. Striped
+ * table rows were #f0f0f0 behind light text in the dark scheme. `:root`
+ * outranks the block's own stylesheet, whichever prints last.
+ */
+:root .wp-block-table.is-style-stripes tbody tr:nth-child(odd) {
+	background-color: var(--wp--preset--color--surface);
+}
+
+:root .wp-block-table.is-style-stripes {
+	border-block-end-color: var(--wp--preset--color--line);
+}
+
+:root :where(.wp-block-calendar table:not(.has-background) th) {
+	background: var(--wp--preset--color--surface);
+}
+
+:root :where(.wp-block-search__button-inside .wp-block-search__inside-wrapper) {
+	border-color: var(--wp--preset--color--muted);
+	background-color: var(--wp--preset--color--base);
+}
+
+:root .wp-block-navigation:not(.has-background) .wp-block-navigation__submenu-container,
+:root .wp-block-navigation:not(.has-background) .wp-block-navigation__responsive-container.is-menu-open:not(.disable-default-overlay) {
+	background-color: var(--wp--preset--color--base);
+	color: var(--wp--preset--color--contrast);
+}
+
+:root .wp-lightbox-overlay .scrim {
+	background-color: var(--wp--preset--color--base);
 }
 
 /* One visible focus style for everything, keyboard only. */

@@ -56,6 +56,21 @@ test( 'dark scheme: switch, persist, pass axe', async ( { page, isMobile } ) => 
 	expect( await axe( page ) ).toEqual( [] );
 } );
 
+test( 'core full-width blocks meet edge to edge, and core block colours follow the dark scheme', async ( { page } ) => {
+	await page.addInitScript( () => localStorage.setItem( 'starter-scheme', 'dark' ) );
+	await page.goto( '/fixture-landing/', { waitUntil: 'networkidle' } );
+	await expect( page.locator( 'html' ) ).toHaveAttribute( 'data-theme', 'dark' );
+
+	const seams = await page.locator( '.alignfull + .alignfull' ).evaluateAll( ( bands ) =>
+		bands.filter( ( el ) => Math.round( el.getBoundingClientRect().top - el.previousElementSibling.getBoundingClientRect().bottom ) !== 0 ).map( ( el ) => el.className )
+	);
+	expect( seams, 'gap between full-width blocks' ).toEqual( [] );
+	await expect( page.locator( '.alignfull + .alignfull' ) ).toHaveCount( 2 );
+
+	// Striped rows and the search field kept WordPress's light literals.
+	expect( await axe( page ) ).toEqual( [] );
+} );
+
 test( 'print: content in the light palette, no navigation or forms', async ( { page } ) => {
 	const light = require( '../theme.json' ).settings.color.palette.find( ( c ) => c.slug === 'contrast' ).color;
 	// The visitor chose dark: paper still gets the light palette.
