@@ -4,6 +4,39 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.7.1
+
+Less to carry into every new project. A review of what each check, script
+and document had caught found that the ones that stopped real bugs were
+Blockstudio PHPStan, the browser run (PHP errors, axe) and the theme rules
+that came from production incidents. Those stay. The rest is gone or no
+longer blocks a pull request. No change to how the site looks or works.
+
+- The Lighthouse budget no longer runs in CI. It took a minute of every
+  three-minute run and never failed one. `npm run lighthouse` still holds a
+  site to `tests/lighthouse-budget.json`: run it before a launch and after
+  adding a font, a library or large images.
+- The wp-env local site is gone (`.wp-env.json`, `tests/wp-env-setup.sh`,
+  the `env:*` scripts and the check that tied it to CI). It had not been run
+  as designed, and any WordPress plus `tests/fixtures.sh` already works.
+- No translation template ships, and CI no longer needs WP-CLI to check
+  one (`scripts/pot.php`, `languages/blockstudio-theme.pot`). Every string
+  stays translatable and translations in `languages/` still load; a project
+  that needs another language runs `wp i18n make-pot` (AGENTS.md says how
+  to add the pattern titles).
+- `scripts/rename-field.php` is gone; no project had needed it. The runbook
+  now says how to check whether a renamed field has stored values at all,
+  and how to move them when it does.
+- `scripts/check.php` drops two rules: store names (Blockstudio PHPStan
+  already enforces them) and requiring `docs/playbook.md` to name every
+  block and pattern.
+- The Blockstudio contract (`composer agents`) is still the file agents
+  read, but an out-of-date copy no longer fails `composer check` or CI.
+- README.md is a quick start; AGENTS.md is the detailed guide. A new
+  lesson says a check earns its place by catching something.
+- Checked: `php scripts/check.php` passes; CI on this pull request runs the
+  syntax, rules, unit tests, PHPCS, PHPStan and the browser checks.
+
 ## 0.7.0
 
 Each kind of archive now has its own page. Authors, categories, tags and

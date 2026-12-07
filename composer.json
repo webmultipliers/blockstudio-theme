@@ -33,21 +33,18 @@
 			"@repo-check",
 			"@test",
 			"@lint",
-			"@analyse",
-			"blockstudio-agents --output docs/blockstudio-contract.md --check"
+			"@analyse"
 		],
-		"tokens": "php scripts/tokens.php",
-		"pot": "php scripts/pot.php"
+		"tokens": "php scripts/tokens.php"
 	},
 	"scripts-descriptions": {
 		"build-prod": "Install Blockstudio into vendor/ without dev tools (deploys and the release zip).",
 		"lint": "WordPress VIP coding standards (phpcs.xml.dist).",
 		"analyse": "Blockstudio PHPStan, extreme-theme preset (blockstudio.json).",
 		"repo-check": "Theme rules no other tool knows (scripts/check.php).",
-		"agents": "Regenerate docs/blockstudio-contract.md, the Blockstudio contract for this project.",
+		"agents": "Regenerate docs/blockstudio-contract.md, the Blockstudio contract for this project. Run after adding a block, page or setting.",
 		"test": "Unit tests for the theme's pure PHP (tests/php, phpunit.xml.dist).",
 		"check": "Everything that needs no WordPress. CI runs this.",
-		"tokens": "Write tailwind.css from theme.json. Run after changing a token.",
-		"pot": "Write languages/blockstudio-theme.pot (needs WP-CLI). Run after changing a translatable string."
+		"tokens": "Write tailwind.css from theme.json. Run after changing a token."
 	}
 }

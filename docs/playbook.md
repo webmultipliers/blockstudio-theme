@@ -97,7 +97,7 @@ Change values, not structure.
   `"pageTemplate": "full-width"` for a page made only of sections.
 - Links go in `inc/nav.php` (`primary` for the header, `footer`).
 - Adding or removing a page changes the contract: run `composer agents`
-  and commit `docs/blockstudio-contract.md`, or `composer check` fails.
+  and commit `docs/blockstudio-contract.md`.
 
 ### 5. Compose each page
 
@@ -144,10 +144,11 @@ real image should show. Links point at pages that exist.
 ### 7. Check, fix, repeat, stop
 
 ```sh
-composer check                     # theme rules, unit tests, PHPCS, PHPStan, contract
-npm run env:start                  # local site: pages synced, test content added
-SITE_URL=http://localhost:8888 WP_PASS=password npx playwright test
-SITE_URL=http://localhost:8888 npm run lighthouse       # performance budget
+composer check                     # theme rules, unit tests, PHPCS, PHPStan
+bash scripts/post-deploy.sh --path=/path/to/wordpress   # pages synced
+bash tests/fixtures.sh --path=/path/to/wordpress        # test content
+SITE_URL=http://localhost:8080 WP_PASS=... npx playwright test
+SITE_URL=http://localhost:8080 npm run lighthouse       # performance budget, before launch
 ```
 
 Replace `tests/demo.spec.js` with one `checkPage()` per page the site

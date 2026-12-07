@@ -37,27 +37,20 @@ rewrites stored values when `block.json` changes.
 - **Changing a default** changes every block that never set the field. Say so
   in the changelog.
 - **Renaming a field** (or a select option's value) leaves the old value
-  stored and unread, and the block shows the new field's default. Do it in
+  stored and unread, and the block shows the new field's default. Prefer
+  changing only the label, which is free. If the name must change, do it in
   one pull request:
   1. Rename the field in `block.json`, in the block's `index.php`, and in
      every source that sets it: `grep -rn '"old"\|old=' pages bs-patterns templates parts`.
-  2. Changelog: the field, old and new name, and the command below.
-  3. After the deploy's `scripts/post-deploy.sh`, move stored values in
-     everything else (posts, editor-owned pages, synced patterns, Site
-     Editor customizations). Dry run first; `apply` writes, and each changed
-     post gets a revision where its type keeps them (posts, pages, synced
-     patterns, templates and parts do). The rewrite re-serializes the
-     post's blocks, so unrelated block comments can change form (key
-     order, escaping) without changing what they say:
-
-     ```sh
-     wp eval-file wp-content/themes/<theme>/scripts/rename-field.php starter/cards heading title
-     wp eval-file wp-content/themes/<theme>/scripts/rename-field.php starter/cards heading title apply
-     ```
-
-     `repeater.field` (`items.link items.url`) renames inside every row.
-     Pages their files own outright are skipped: step 1 already changed them.
-  4. Check: the dry run reports nothing left to move.
+     Pages their files own outright follow on the next sync.
+  2. Find stored uses outside the files:
+     `wp db query "SELECT ID, post_type FROM wp_posts WHERE post_content LIKE '%wp:starter/cards %\"old\"%'"`.
+     None (the usual case on a new site): done.
+  3. Some: move them once with a short `wp eval-file` script for that
+     project (`parse_blocks()`, rename the key in
+     `attrs.blockstudio.attributes`, `serialize_blocks()`,
+     `wp_update_post()` so each post gets a revision), dry run first. The
+     changelog names the field, old and new name, and the command.
 - **Removing a field**: grep the sources as in step 1. Stored values become
   inert and render nothing; leave them, or rename them away first if the
   field might come back with another meaning.
@@ -135,7 +128,6 @@ pull, then reset.
 ## Rolling back a release
 
 Deploy the previous commit (or upload the previous release zip) and run
-`scripts/post-deploy.sh`. Pages follow the files back. Values moved by
-`rename-field.php` stay moved; each changed post has a revision from before
-the move where its type keeps revisions, or run the script again with the
-names swapped.
+`scripts/post-deploy.sh`. Pages follow the files back. Field values moved by
+a rename script stay moved; each changed post has a revision from before
+the move where its type keeps revisions.

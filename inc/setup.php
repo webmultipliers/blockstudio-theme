@@ -47,9 +47,11 @@ function supports(): void {
 }
 
 /**
- * Translations shipped in languages/ (made from languages/blockstudio-theme.pot,
- * which `composer pot` writes and CI keeps current). WordPress.org language
- * packs in wp-content/languages/themes/ still win when they exist.
+ * Translations a project ships in languages/. The boilerplate ships none: a
+ * site that needs another language makes the template with
+ * `wp i18n make-pot . languages/blockstudio-theme.pot` and adds the pattern
+ * titles (see translate_patterns()). WordPress.org language packs in
+ * wp-content/languages/themes/ still win when they exist.
  */
 function translations(): void {
 	load_theme_textdomain( 'blockstudio-theme', \STARTER_PATH . '/languages' );
@@ -79,8 +81,9 @@ function block_category( array $categories ): array {
  *
  * Blockstudio registers bs-patterns/ with the English from pattern.json.
  * Core translates a theme's own patterns/ with the contexts `Pattern title`
- * and `Pattern description`; this does the same for ours, and `composer pot`
- * puts those strings in the .pot under the same contexts.
+ * and `Pattern description`; this does the same for ours. `wp i18n make-pot`
+ * does not read pattern.json, so a project that translates adds those
+ * strings to its .pot by hand, under the same contexts.
  */
 function translate_patterns(): void {
 	$registry = \WP_Block_Patterns_Registry::get_instance();
@@ -94,7 +97,7 @@ function translate_patterns(): void {
 		}
 
 		unset( $pattern['name'] );
-		// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- the title comes from pattern.json; composer pot extracts it with this context.
+		// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- the title comes from pattern.json, translated with core's pattern context.
 		$pattern['title'] = translate_with_gettext_context( $pattern['title'], 'Pattern title', 'blockstudio-theme' );
 
 		if ( is_string( $pattern['description'] ?? null ) && '' !== $pattern['description'] ) {

@@ -8,7 +8,6 @@
 /docs               export-ignore
 /scripts/new-project.php export-ignore
 /scripts/check.php  export-ignore
-/scripts/pot.php    export-ignore
 /scripts/tokens.php export-ignore
 /AGENTS.md          export-ignore
 /CLAUDE.md          export-ignore
@@ -21,4 +20,3 @@
 /phpstan.neon.dist  export-ignore
 /phpstan-bootstrap.php export-ignore
 /phpunit.xml.dist   export-ignore
-/.wp-env.json       export-ignore
