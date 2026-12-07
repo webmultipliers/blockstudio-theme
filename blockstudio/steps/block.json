@@ -1,0 +1,54 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/steps",
+	"title": "Steps",
+	"category": "starter",
+	"icon": "editor-ol",
+	"description": "A numbered process, three to five steps, each a title and a sentence. An ordered list, so the numbers are read out too.",
+	"keywords": [
+		"process",
+		"how it works",
+		"numbered"
+	],
+	"supports": {
+		"html": false
+	},
+	"blockstudio": {
+		"attributes": [
+			{
+				"id": "heading",
+				"type": "text",
+				"label": "Heading",
+				"default": ""
+			},
+			{
+				"id": "items",
+				"type": "repeater",
+				"label": "Steps",
+				"min": 2,
+				"max": 5,
+				"textButton": "Add step",
+				"default": [
+					{ "title": "First", "text": "What happens first." },
+					{ "title": "Then", "text": "What happens next." },
+					{ "title": "Finally", "text": "Where it ends." }
+				],
+				"attributes": [
+					{
+						"id": "title",
+						"type": "text",
+						"label": "Title",
+						"default": ""
+					},
+					{
+						"id": "text",
+						"type": "textarea",
+						"label": "Text",
+						"rows": 2,
+						"default": ""
+					}
+				]
+			}
+		]
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"title": "Bold",
+	"summary": "Loud on purpose: a heavy grotesque in capitals, a steep type scale, brand-colour bands, square corners and hard offset shadows.",
+	"suits": "Events, campaigns, gyms, young brands, products that want to be remembered.",
+	"cta_tone": "primary",
+	"defaults": {
+		"palette": { "neutral": "tinted", "scheme": "light-dark", "dark_tint": "brand" },
+		"type": { "display": "bricolage-grotesque", "body": "archivo", "mono": "system", "scale": 1.414, "base": 1.0625, "heading": { "weight": "800", "case": "uppercase", "tracking": "-0.02em", "leading": "0.95" } },
+		"rhythm": { "density": "dense", "content": "46rem", "wide": "80rem" },
+		"shape": { "radius": "square", "shadow": "hard" },
+		"motif": "grid",
+		"header": { "layout": "bar", "action": true },
+		"footer": { "layout": "statement" },
+		"hero": "statement",
+		"home": { "arc": "direct" },
+		"voice": "Short, direct, confident. Verbs first. One idea per sentence."
+	}
+}

@@ -1,0 +1,32 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/placeholder",
+	"title": "Image placeholder",
+	"category": "starter",
+	"icon": "format-image",
+	"description": "What an image slot shows until the owner sends the image: a surface field with the theme's motif, at the slot's shape. Hidden from screen readers, and marked with data-placeholder so tests and the owner can find every slot still owed. A component: hero, media and gallery render it with bs_render_block().",
+	"blockstudio": {
+		"component": true,
+		"attributes": [
+			{
+				"id": "label",
+				"type": "text",
+				"label": "What the image should show",
+				"default": ""
+			},
+			{
+				"id": "ratio",
+				"type": "select",
+				"label": "Shape",
+				"default": "landscape",
+				"options": [
+					{ "value": "landscape", "label": "Landscape (3:2)" },
+					{ "value": "wide", "label": "Wide (16:9)" },
+					{ "value": "square", "label": "Square" },
+					{ "value": "portrait", "label": "Portrait (4:5)" },
+					{ "value": "fill", "label": "Fill its container" }
+				]
+			}
+		]
+	}
+}

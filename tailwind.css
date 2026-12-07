@@ -20,6 +20,7 @@
 	--color-on-primary: var(--wp--preset--color--on-primary);
 	--color-accent: var(--wp--preset--color--accent);
 	--font-sans: var(--wp--preset--font-family--sans);
+	--font-display: var(--wp--preset--font-family--display);
 	--font-mono: var(--wp--preset--font-family--mono);
 	--text-small: var(--wp--preset--font-size--small);
 	--text-medium: var(--wp--preset--font-size--medium);

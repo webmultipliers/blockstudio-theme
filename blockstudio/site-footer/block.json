@@ -4,13 +4,48 @@
 	"title": "Site footer",
 	"category": "starter",
 	"icon": "table-row-after",
-	"description": "Brand, footer links and small print. Placed once, by the footer template part.",
+	"description": "Brand, links and small print, in one of three layouts. Placed once, by the footer template part; design.json chooses the layout.",
 	"supports": {
 		"html": false,
 		"inserter": false,
 		"multiple": false
 	},
 	"blockstudio": {
-		"attributes": []
+		"attributes": [
+			{
+				"id": "layout",
+				"type": "select",
+				"label": "Layout",
+				"description": "Set by `composer design` from design.json (footer.layout).",
+				"default": "compact",
+				"options": [
+					{ "value": "compact", "label": "Compact: brand and links in one row" },
+					{ "value": "columns", "label": "Columns: brand, then the header links and the footer links as groups" },
+					{ "value": "statement", "label": "Statement: a closing line and the action above the links" }
+				]
+			},
+			{
+				"id": "statement",
+				"type": "text",
+				"label": "Closing line",
+				"description": "Statement layout only. Without one, the site tagline is used.",
+				"default": ""
+			},
+			{
+				"id": "action",
+				"type": "link",
+				"label": "Action button",
+				"description": "Statement layout only.",
+				"default": {}
+			},
+			{
+				"id": "label",
+				"type": "text",
+				"label": "Navigation name",
+				"description": "Only for previews, such as the stylebook, where several footers share a page.",
+				"hidden": true,
+				"default": ""
+			}
+		]
 	}
 }

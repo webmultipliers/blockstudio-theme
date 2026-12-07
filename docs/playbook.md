@@ -6,50 +6,54 @@ boilerplate into that site. Read `AGENTS.md` first and `docs/lessons.md`
 when a rule surprises you. When this file and the code disagree, the code
 and `scripts/check.php` win: fix this file in the same pull request.
 
-Stay inside the rails, prefer boring, correct and checked over clever, and
-ship the smallest site that fully answers the prompt and passes every check.
-Then stop.
+The boilerplate gives you rails: tokens, templates, checks, accessibility,
+deploys. It does not give you a look. A site that comes out as the
+boilerplate in new colours has failed, however green its checks are. The
+design step below lands a look of the site's own before any page is
+written, and the check measures how far the result moved.
 
 ## The rails
 
 Never break these. Each is enforced or explained elsewhere; they are
 repeated here because a site built without them fails late and expensively.
 
-1. **`theme.json` is the only place a value lives.** Colours, fonts, sizes,
-   spacing, radii, shadows. No colour literal anywhere else (the check
-   fails); no new CSS file for something a token or a block already does.
-2. **Everything is a file.** Pages in `pages/`, templates in `templates/`,
+1. **`design.json` owns the look.** Palette, type, rhythm, shape, motif,
+   header, footer and the home page's sections come from the seed.
+   `composer design -- --apply` writes them; editing theme.json by hand on
+   a path the seed owns fails the check. Change the seed and apply again.
+2. **`theme.json` is the only place a value lives.** No colour literal
+   anywhere else (the check fails); no new CSS file for something a token
+   or a block already does.
+3. **Everything is a file.** Pages in `pages/`, templates in `templates/`,
    parts in `parts/`, patterns in `bs-patterns/`, blocks in `blockstudio/`,
    links in `inc/nav.php`. Nothing is built by clicking in wp-admin.
-3. **Pages reach WordPress only through the deploy's sync**
+4. **Pages reach WordPress only through the deploy's sync**
    (`scripts/post-deploy.sh`). Never write page content into the database.
-4. **No build step.** No Node, no bundler, no CSS compile. Tailwind classes
-   go literally in markup and Blockstudio compiles them on the server.
-5. **Dark mode is a second palette** (`settings.custom.dark`), never
-   `dark:` variants. Either complete it or delete it for a light-only site.
-6. **JavaScript only enhances.** Every page works without it.
-7. **Copy states facts.** No invented testimonials, client logos, awards,
-   counts, prices, opening hours, addresses or quotes. An empty-looking
-   section is not a reason to make one up: leave the section out, or write
-   copy that is true without a source and mark the gap for the owner.
-8. **Done means green**: `composer check` and the browser tests pass. A
+5. **No build step.** No bundler, no CSS compile. Tailwind classes go
+   literally in markup and Blockstudio compiles them on the server.
+6. **Dark mode is a second palette**, derived by the seed (or none, for a
+   light-only scheme), never `dark:` variants.
+7. **JavaScript only enhances.** Every page works without it.
+8. **Copy states facts.** No invented testimonials, client logos, awards,
+   counts, prices, opening hours, addresses or quotes, and no stock photos.
+   An empty-looking section is not a reason to make one up: leave it out,
+   or write copy that is true without a source and mark the gap.
+9. **Done means green**: `composer check` and the browser tests pass. A
    site that looks right and has not been checked is not done.
 
 ## The workflow
 
-Work through it in order, once. Each step ends in files.
+Work through it in order. Each step ends in files.
 
-### 1. Read the prompt
+### 1. Read the brief
 
 Write down, in one place you will put in the pull request:
 
 - the business, its name exactly as given, and what a visitor should do
   (book, call, enquire, read, buy elsewhere);
 - the pages the site needs (usually 3 to 6);
-- what the prompt says about look and voice;
+- what the brief says, or implies, about look and voice;
 - every assumption you made, so the owner can correct it.
-
-If a vertical below fits, start from its shape.
 
 ### 2. Start the project (fresh copy only)
 
@@ -58,168 +62,247 @@ php scripts/new-project.php --name="Hearth & Vine" --slug=hearth-vine-theme --ns
   --author="Hearth & Vine" --author-uri=https://hearthvine.example --repo=owner/hearth-vine-theme
 ```
 
-It renames the namespace everywhere, prints the theme header it wrote and
-what is left by hand (the Description in `style.css` among it). Leave out
-`--author` or `--repo` and the starter's values stay; the summary says so.
-If the copy came from `git clone` rather than a template, it still carries
-the starter's history: `rm -rf .git && git init` before the first commit. The
-block names in this file (`hero`, `cards`, ...) stay the same; only their
-prefix changes.
+It renames the namespace everywhere, resets `design.json` (the check fails
+until step 4), prints the theme header it wrote and what is left by hand.
+Leave out `--author` or `--repo` and the boilerplate's values stay; the
+summary says so. If the copy came from `git clone` rather than a template,
+it still carries the boilerplate's history: `rm -rf .git && git init`
+before the first commit. Block names in this file (`hero`, `cards`, ...)
+stay the same; only their prefix changes.
 
-### 3. Set the design system in `theme.json`
+### 3. Propose two directions, and wait
 
-Change values, not structure, and change them in place: edit the lines
-that hold the values. Loading theme.json in a script and writing it back
-reformats the whole file and buries a 15-line change in a 350-line diff.
+```sh
+composer design -- --directions
+```
 
-- **Palette**: keep the eight names (`base`, `surface`, `contrast`,
-  `muted`, `line`, `primary`, `on-primary`, `accent`) and their roles:
-  `base` the page, `surface` a quiet band, `contrast` text, `muted`
-  secondary text, `line` rules, `primary` links and buttons with
-  `on-primary` on top, `accent` a highlight. Derive a brand from one or two
-  colours; don't add names. Set the same eight in `custom.dark`, or delete
-  `custom.dark` and say the site is light only.
-- **Contrast**: `custom.contrast` lists the pairs that must pass (4.5:1 for
-  text). `php scripts/check.php` measures every pair in both schemes; fix
-  a failing pair by moving the colour, never by deleting the pair.
-- **Fonts**: one family is self-hosted (Archivo, in `assets/fonts/`, with
-  `fontFace` entries); monospace is the system stack. A new family means
-  its woff2 files in `assets/fonts/` (latin subset, variable if there is
-  one) and new `fontFace` entries; preloading follows from theme.json. No
-  Google Fonts, no CDN. Keep the slugs `sans` and `mono`.
-- **Sizes, spacing, radii, shadows**: adjust values if the brand needs it,
-  keep the slugs. A new slug must not collide with another kind's (the
-  check fails on `text-large` meaning two things).
-- Then `composer tokens` to regenerate `tailwind.css`, and commit both.
+prints the five directions (editorial, crafted, bold, quiet, technical),
+the three home arcs (story, showcase, direct) and the font library. Pick
+the **two** that fit the brief best and propose them to the owner, each
+with:
 
-### 4. Decide the pages and the navigation
+- one sentence on why it fits this business;
+- the brand colour you would use, and where it came from (the brief, the
+  logo, the trade);
+- the arc for the home page, and the two sections only this site would
+  have (step 5).
 
-- `pages/home` is the front page and `pages/blog` the posts page; keep
-  those names (`inc/pages.php` points Reading settings at them). Delete
-  `blog` only if the site has no posts, and say so.
-- Keep `pages/stylebook` (private; it is how the owner checks the tokens).
-- One folder per other page: `page.json` (`name`, `title`, `slug`,
-  `description`, `templateLock: "all"`, or `false` if editors will rewrite
-  it) and `index.php`, or `index.md` for a page that is mostly prose.
-  `"pageTemplate": "full-width"` for a page made only of sections.
-- Links go in `inc/nav.php` (`primary` for the header, `footer`).
-- Adding or removing a page changes the contract: run `composer agents`
-  and commit `docs/blockstudio-contract.md`.
+Then **wait for the owner's pick.** Never choose for them, and never
+proceed on a direction they have not chosen, even when one looks obvious.
+If they reject both, ask what they disliked and propose two more
+(different directions, or the same with other colours, type or arc).
 
-### 5. Compose each page
+### 4. Land the design
 
-Reach for things in this order, and stop at the first that fits:
+Write an answers file with what the owner chose, then apply it:
 
-1. **A pattern** in `bs-patterns/`, copied into the page and rewritten:
-   `hero` (page opening), `cards` (card grid), `faq`, `cta`, `text`
-   (heading and prose).
-2. **The theme's blocks**, inside `<bs:starter-section>` bands:
+```json
+{
+	"site": { "name": "Hearth & Vine", "business": "A farm-to-table restaurant in Portland.", "action": { "label": "Book a table", "url": "/visit/" } },
+	"direction": { "name": "crafted", "why": "A warm serif and images beside the words suit a place sold on care and sourcing." },
+	"voice": "Warm and specific, about food and place, never adjectives.",
+	"palette": { "primary": "#7a3b1d", "accent": "#5f7a3a" },
+	"header": { "action": true },
+	"home": {
+		"arc": "showcase",
+		"entries": [
+			{ "id": "open", "block": "hero", "layout": "cover", "job": "Show the dining room, with booking up front." },
+			{ "id": "work", "block": "gallery", "job": "Plates from this week." },
+			{ "id": "signature", "block": "season-menu", "job": "This season's menu, by course." },
+			{ "id": "paths", "block": "cards", "job": "Send visitors to Menu, Visit and About." },
+			{ "id": "proof", "block": "farm-list", "job": "The farms behind the menu." },
+			{ "id": "ask", "block": "cta", "job": "Book a table." }
+		]
+	},
+	"pages": [
+		{ "slug": "menu", "title": "Menu", "purpose": "The season's menu." },
+		{ "slug": "visit", "title": "Visit", "purpose": "Address, hours, booking." }
+	]
+}
+```
+
+```sh
+composer design -- --answers=answers.json --apply
+```
+
+Anything the answers leave out comes from the direction's defaults; put a
+key in the answers to override one (`type.display`, `rhythm.density`,
+`shape.radius`, `motif`, `footer.layout`, ...). A person can run
+`composer design` with no arguments and answer the questions instead.
+
+`--apply`:
+
+- writes the owned theme.json paths (palette and dark palette with the
+  contrast floors met, and a note for every colour it had to move; fonts;
+  sizes; spacing; widths; radii; shadows; heading style; motif) and
+  regenerates `tailwind.css`;
+- copies the chosen fonts and their licences into `assets/fonts/`
+  (`composer design -- --prune` then deletes the ones no longer used);
+- sets the header and footer layouts in `parts/`;
+- scaffolds `pages/home/index.php` from `home.entries` while the home page
+  is still the boilerplate's, and creates missing pages, with
+  `[write: ...]` markers where copy goes. It never rewrites a page after
+  that; to change the story later, edit the page and the seed together.
+
+Read what it prints: the colour notes, and the list of what is left.
+Commit `design.json`, `theme.json`, `tailwind.css` and the fonts together.
+
+### 5. Build what only this site has
+
+Every `home.entries` item whose `block` is not one of the kit's (`hero`,
+`section`, `features`, `cards`, `faq`, `cta`, `media`, `steps`, `quote`,
+`gallery`) is a block you write: `blockstudio/<name>/`, one job, every
+field declared with a `default`, classes written literally in `class`
+attributes, the structure of the nearest existing block. A restaurant's
+menu by course, a studio's project index, a practice's case list, a shop's
+range. **A site needs at least two of these on its home page** (the check
+fails with fewer): the kit alone builds the boilerplate again.
+
+Then compose the rest of each page, reaching for things in this order:
+
+1. **The kit blocks**, inside `<bs:starter-section>` bands:
 
    | Block | For | Fields |
    | --- | --- | --- |
-   | `section` | a full-width band around other blocks | `tone` (base, surface, contrast, primary), `width` (content, wide), `space` (m to xxl) |
-   | `hero` | the page's opening, once, first | `heading`, `text`, `level`, `primary`, `secondary` links |
+   | `section` | a full-width band around other blocks | `tone` (base, surface, contrast, primary), `width`, `space`, `layout` (stack, split with `rail` and `railText`), `motif` |
+   | `hero` | the page's opening, once, first | `eyebrow`, `heading`, `text`, `level`, links, `layout` (stack, split, cover, statement), `image`, `imageLabel`, `side` |
    | `features` | up to six short facts in a grid | `heading`, `items` (title, text) |
    | `cards` | linked teasers, optional images | `heading`, `items` (image, title, text, link), `columns` |
+   | `media` | image and words, rows alternating | `heading`, `items` (image, imageLabel, heading, text, link), `start` |
+   | `steps` | a numbered process | `heading`, `items` (title, text) |
+   | `gallery` | two to six images | `heading`, `items` (image, caption) |
+   | `quote` | one real quote, attributed | `quote`, `name`, `role` |
    | `faq` | questions that open, no JavaScript | `heading`, `items` (question, answer) |
    | `cta` | one ask, centred | `heading`, `text`, `primary`, `secondary` |
 
-3. **Core blocks** as plain HTML (`<h2>`, `<p>`, `<ul>`, `<blockquote>`,
-   `<table>`, `<img>`) or `<block name="core/columns">` etc.; they are
-   styled by theme.json and shown on `/stylebook`.
-4. **A light change to a pattern or a block's options.**
-5. **A new block**, only when none of the above can say it. One job; every
-   field declared with a `default`; shared options in a field group; classes
-   written literally in `class` attributes; copy the structure of the
-   nearest existing block. Then `composer agents`.
+   `/stylebook` (logged in) shows every layout of every one, in this
+   site's tokens.
+2. **Patterns** in `bs-patterns/` (`hero`, `cards`, `faq`, `cta`, `text`),
+   copied into the page and rewritten.
+3. **Core blocks** as plain HTML (`<h2>`, `<p>`, `<ul>`, `<table>`) or
+   `<block name="core/columns">`; styled by theme.json.
 
-Blocks the templates already use, so a page never needs them: `site-header`,
-`site-footer`, `brand`, `theme-toggle`, `list-intro`, `author-intro`,
-`category-intro`, `tag-intro`, `date-intro`, `post-meta`, `post-nav`,
-`empty-state`, `search-form`, `attachment`, `stylebook`.
+Blocks the templates already place, so a page never needs them:
+`site-header`, `site-footer`, `brand`, `theme-toggle`, `list-intro`,
+`author-intro`, `category-intro`, `tag-intro`, `date-intro`, `post-meta`,
+`post-nav`, `empty-state`, `search-form`, `attachment`, `stylebook`,
+`placeholder`.
 
-Fewer, stronger sections beat many thin ones. A home page is usually a
-`hero`, two or three sections, and a `cta`.
+After adding blocks or pages: `composer agents`, and commit
+`docs/blockstudio-contract.md`.
 
-### 6. Write the copy
+### 6. Pages and navigation
 
-Short paragraphs, concrete words, the business name spelled the same way
-everywhere, one voice across the site. Images: real ones come from the
-owner; until then use none, or a placeholder whose alt text says what the
-real image should show. Links point at pages that exist.
+- `pages/home` is the front page and `pages/blog` the posts page; keep
+  those names. Delete `blog` only if the site has no posts, and say so.
+- Keep `pages/stylebook` (private; it is how the owner checks the design).
+- Inner pages carry the direction too: open with a `hero` in the seed's
+  hero layout or a simpler one, use the same bands and motif, and give
+  each page at least one section that is not prose. The owner judges
+  inner pages as well as the home page.
+- Links go in `inc/nav.php` (`primary` for the header, `footer`).
 
-### 7. Check, fix, repeat, stop
+### 7. Write the copy
+
+In the seed's `voice`, everywhere: short paragraphs, concrete words, the
+business name spelled the same way. Replace every `[write: ...]` (the
+check fails while one is left). Each home section does the `job` the seed
+gives it.
+
+**Images.** No stock photos, ever. Until the owner sends real ones, image
+slots show the theme's placeholder (the palette and the motif, never an
+empty grey box); give each an `imageLabel` or caption saying what the real
+image should show, and list them in `imagery.owed` in the seed so the
+pull request can name them.
+
+### 8. Check, fix, repeat
 
 ```sh
-composer check                     # theme rules, unit tests, PHPCS, PHPStan
+composer check                     # theme rules (incl. the seed), unit tests, PHPCS, PHPStan
 bash scripts/post-deploy.sh --path=/path/to/wordpress   # pages synced
 SITE_URL=http://localhost:8080 WP_PASS=... npx playwright test tests/demo.spec.js
-SITE_URL=http://localhost:8080 npm run lighthouse       # performance budget, before launch
+SITE_URL=http://localhost:8080 npm run lighthouse       # before launch, and after adding images
 ```
 
-`tests/theme.spec.js` needs the test content from `tests/fixtures.sh`
-(posts, comments, an author biography, a sticky post), which you don't want
-on a site you will show anyone, and there is no undo for it. So a demo site
-runs `demo.spec.js` only, as above; the full suite runs in CI on every pull
-request, or locally on a throwaway install:
+`tests/theme.spec.js` needs the test content from `tests/fixtures.sh`,
+which you don't want on a site you will show anyone, and there is no undo
+for it. A demo site runs `demo.spec.js` only; the full suite runs in CI or
+on a throwaway install. Replace `tests/demo.spec.js` with one `checkPage()`
+per page the site ships; keep `tests/theme.spec.js` (a template you add
+gets one line in its list).
 
-```sh
-bash tests/fixtures.sh --path=/path/to/throwaway/wordpress
-SITE_URL=http://localhost:8081 WP_PASS=... npx playwright test
-```
+When the check fails on the design, the message names the cause and the
+file. The fix is always in the seed or the page, never in the check:
 
-Replace `tests/demo.spec.js` with one `checkPage()` per page the site
-ships; keep `tests/theme.spec.js` as it is (a template you add gets one
-line in its list). A page over the Lighthouse
-budget is usually an image: export it at the size it is shown and let
-WordPress make the smaller ones. Don't raise a limit in
-`tests/lighthouse-budget.json`. Fix what fails, run again,
-and when everything is green and every page in step 4 exists, stop. Bump
-the version and write the changelog entry if this is a release.
+| The check says | Cause | Fix |
+| --- | --- | --- |
+| `settings.x is not what design.json produces` | theme.json was edited by hand on a path the seed owns | Move the change into `design.json`, `composer design -- --apply` |
+| `layout is "a" but design.json chose "b"` | a part was edited away from the seed | Change `header`/`footer` in the seed, apply |
+| `sections are [...] but design.json home.entries are [...]` | the home page and its recorded story disagree | Make the page tell the seed's story, or change the entries |
+| `section N has layout "a" but design.json says "b"` | a hero or section layout changed | Same: page or seed |
+| `N section(s) built for this site` | fewer than two blocks of the site's own on the home page | Write them (step 5) |
+| `still the boilerplate on palette and type` (or home) | the site is too close to the boilerplate | See below |
+| `[write: ...] placeholders` | scaffolded copy left | Write it, or remove the section |
+
+### How different is different
+
+The check compares the site with `docs/baseline/boilerplate.json`, the
+boilerplate's frozen fingerprint, on three axes, and fails when more than
+one is unchanged:
+
+- **palette**: the primary moved, and at least two other roles moved by
+  more than a barely visible step;
+- **type**: a different display or body family, or a different size
+  scale;
+- **home**: at least two sections differ, position by position.
+
+Every direction differs on palette and type by construction, so a site
+fails this only when the seed is forced back toward the boilerplate. It is
+a floor, not the goal: two sites built from the same direction must still
+read as two businesses, through their own blocks, copy, colours and
+images.
+
+### 9. Done
+
+- `composer check` passes with no findings (no errors and no warnings).
+- The browser tests pass at desktop and phone width.
+- Every page from the brief exists in `pages/` and, where it should, in
+  `inc/nav.php`; no `[write: ...]` is left.
+- The home page tells the story in `design.json`, with at least two
+  sections of the site's own, and the inner pages carry the same direction.
+- The pull request has: the direction the owner picked and why; the
+  colour notes `--apply` printed; screenshots of the home page and one
+  inner page at desktop and phone width, light and dark (in the pull
+  request, not committed); the assumptions; and the gaps left for the
+  owner (real images from `imagery.owed`, hours, prices, contact details).
 
 ## Two common shapes
 
-**Restaurant, café, hospitality.** Pages: Home, Menu, About (story,
-sourcing, people), Visit (address, hours, booking). Home: `hero` with the
-booking link as the primary action, `features` for what makes the place
-itself, `cards` to Menu and Visit, `cta` to book. Menu as `index.md` or
-headings and lists. Voice: warm and specific, about food and place, not
-adjectives. Hours, prices and the address come from the owner: leave them
-marked if the prompt doesn't give them.
+**Restaurant, café, hospitality.** Directions: crafted or editorial.
+Pages: Home, Menu, About (story, sourcing, people), Visit (address, hours,
+booking). Home: showcase or story arc, with the menu and the sourcing as
+the site's own sections. Hours, prices and the address come from the
+owner: leave them marked if the brief doesn't give them.
 
-**Professional services (law, accounting, consulting).** Pages: Home,
-Services (or one page per service when there are few), About (people,
-approach), Contact. Home: `hero` that says who they help with what, `cards`
-for services, `faq` for the questions clients ask first, `cta` to get in
-touch. Voice: clear and calm, plain words, no promises of outcomes. Contact
-forms belong to a forms plugin: link to the contact page and say so.
+**Professional services (law, accounting, consulting).** Directions: quiet
+or editorial (technical for engineering firms). Pages: Home, Services (or
+one page per service when there are few), About (people, approach),
+Contact. Home: direct arc, with how an engagement runs and who is behind it
+as the site's own sections. No promises of outcomes. Contact forms belong
+to a forms plugin: link to the contact page and say so.
 
-Anything else: map it onto the closest shape and the existing patterns.
+Anything else: map it onto the closest direction and arc, and propose two.
 
 ## When to ask
 
-Ask the owner only where a wrong guess is expensive to undo:
+The direction is always the owner's pick (step 3). Beyond that, ask only
+where a wrong guess is expensive to undo:
 
 - the kind of business or the site's main goal is unclear;
 - brand colours or light-only versus dark matter to them and aren't given;
 - a page they clearly need can't be inferred;
-- the prompt asks for something the theme leaves to plugins (forms, shop,
+- the brief asks for something the theme leaves to plugins (forms, shop,
   booking engine, SEO, analytics, consent).
 
-Otherwise choose the smallest reasonable option, name it in your list of
-assumptions, and carry on.
-
-## Done
-
-- `composer check` passes with no findings (no errors and no warnings).
-- The browser tests pass at desktop and phone width (`theme.spec.js`
-  unchanged but for a line per added template, and green in CI;
-  `demo.spec.js` rewritten for the site's pages).
-- Every page from step 4 exists in `pages/` and, where it should, in
-  `inc/nav.php`.
-- `theme.json` and `tailwind.css` are committed together; `/stylebook`
-  reads well in light and dark.
-- No colour or spacing outside tokens; no new block that an existing one
-  could have done.
-- The pull request lists the assumptions and the gaps left for the owner
-  (real images, hours, prices, contact details).
+Otherwise choose a reasonable option, name it in your list of assumptions,
+and carry on.

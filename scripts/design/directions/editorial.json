@@ -1,0 +1,18 @@
+{
+	"title": "Editorial",
+	"summary": "A publication's confidence: a serif headline voice, generous white space, ruled lines instead of boxes, no shadows.",
+	"suits": "Writers, publishers, galleries, firms whose thinking is the product.",
+	"cta_tone": "contrast",
+	"defaults": {
+		"palette": { "neutral": "neutral", "scheme": "light-dark", "dark_tint": "neutral" },
+		"type": { "display": "newsreader", "body": "inter", "mono": "system", "scale": 1.333, "base": 1.125, "heading": { "weight": "500", "case": "none", "tracking": "-0.015em", "leading": "1.1" } },
+		"rhythm": { "density": "airy", "content": "40rem", "wide": "76rem" },
+		"shape": { "radius": "square", "shadow": "none" },
+		"motif": "lines",
+		"header": { "layout": "centred", "action": false },
+		"footer": { "layout": "columns" },
+		"hero": "statement",
+		"home": { "arc": "story" },
+		"voice": "Measured and specific. Full sentences, concrete nouns, no exclamation marks."
+	}
+}

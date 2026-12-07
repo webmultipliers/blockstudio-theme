@@ -381,6 +381,29 @@ needed and a Lighthouse run on every pull request caught nothing and were
 taken out (0.7.1). *Here:* a new check needs a story in this file first;
 Lighthouse runs by hand before a launch.
 
+**A starting point is not a look.** Sites an agent built from this theme
+came out as the theme itself with a new primary colour: the same Archivo
+type, the same hero, cards, FAQ and CTA in the same order, the same header
+and footer. The playbook asked for the smallest site that passed the checks,
+the only design instruction was "set the palette", and the kit had one
+layout per block, so sameness was the cheapest correct answer every time.
+*Here:* a design step comes before any page (`composer design`): the owner
+picks one of two directions an agent proposes, the seed (`design.json`)
+records palette, type, rhythm, shape, motif, layouts and the home page's
+story with a job per section, and the blocks have layouts to choose from.
+The check fails a site whose theme.json, parts or home page wander from the
+seed, a home page with fewer than two blocks of the site's own, and a site
+that still matches the boilerplate's frozen fingerprint on two of palette,
+type and home (0.8.0).
+
+**Empty image slots are part of the design.** Without real photographs, the
+same sites used grey boxes or none, and the first instinct of an agent is a
+stock photo, which is worse: it looks like every other site and promises a
+place that isn't the business's. *Here:* no stock photos; an empty slot is
+`starter/placeholder`, the palette and the seed's motif, with a label
+saying what the real image should show, and the owed images are listed in
+the seed for the owner.
+
 **A warning nobody fails on is a warning everybody keeps.** The first site
 built from this theme started with 12 lint warnings it had inherited, while
 the playbook said a finished site has no findings; nothing told it which

@@ -39,6 +39,12 @@ final class BlocksTest extends TestCase {
 		$this->assertSame( [], Blocks\rows( [ 'items' => 'nope' ], 'items', 'title' ) );
 	}
 
+	public function test_rows_without_a_required_field_keeps_every_array_row(): void {
+		$fields = [ 'items' => [ [ 'image' => 12 ], 'not a row', [] ] ];
+
+		$this->assertSame( [ [ 'image' => 12 ], [] ], Blocks\rows( $fields, 'items' ) );
+	}
+
 	public function test_band_falls_back_to_each_fields_default(): void {
 		$this->assertSame( [ 'tone' => 'base', 'width' => 'wide', 'space' => 'xl' ], Blocks\band( [] ) );
 		$this->assertSame(

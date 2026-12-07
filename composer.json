@@ -35,7 +35,11 @@
 			"@lint",
 			"@analyse"
 		],
-		"tokens": "php scripts/tokens.php"
+		"tokens": "php scripts/tokens.php",
+		"design": [
+			"Composer\\Config::disableProcessTimeout",
+			"@php scripts/design.php"
+		]
 	},
 	"scripts-descriptions": {
 		"build-prod": "Install Blockstudio into vendor/ without dev tools (deploys and the release zip).",
@@ -45,6 +49,7 @@
 		"agents": "Regenerate docs/blockstudio-contract.md, the Blockstudio contract for this project. Run after adding a block, page or setting.",
 		"test": "Unit tests for the theme's pure PHP (tests/php, phpunit.xml.dist).",
 		"check": "Everything that needs no WordPress. CI runs this.",
-		"tokens": "Write tailwind.css from theme.json. Run after changing a token."
+		"tokens": "Write tailwind.css from theme.json. Run after changing a token.",
+		"design": "Land the site's look and feel in design.json and apply it to theme.json, the header, footer and home page (scripts/design.php --help)."
 	}
 }

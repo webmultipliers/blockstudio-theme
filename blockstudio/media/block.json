@@ -1,0 +1,102 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/media",
+	"title": "Media and text",
+	"category": "starter",
+	"icon": "align-pull-left",
+	"description": "Image and words side by side, one row per item, alternating sides. Rows without an image show the theme's placeholder.",
+	"keywords": [
+		"image",
+		"alternating",
+		"zigzag"
+	],
+	"supports": {
+		"html": false
+	},
+	"blockstudio": {
+		"attributes": [
+			{
+				"type": "tabs",
+				"tabs": [
+					{
+						"title": "Content",
+						"attributes": [
+							{
+								"id": "heading",
+								"type": "text",
+								"label": "Heading",
+								"default": ""
+							},
+							{
+								"id": "items",
+								"type": "repeater",
+								"label": "Rows",
+								"min": 1,
+								"max": 6,
+								"textButton": "Add row",
+								"default": [
+									{ "heading": "First thing", "text": "Two sentences about it.", "image": 0, "imageLabel": "", "link": {} },
+									{ "heading": "Second thing", "text": "Two sentences about it.", "image": 0, "imageLabel": "", "link": {} }
+								],
+								"attributes": [
+									{
+										"id": "image",
+										"type": "files",
+										"label": "Image",
+										"allowedTypes": [
+											"image"
+										],
+										"multiple": false,
+										"max": 1,
+										"returnFormat": "id",
+										"default": 0
+									},
+									{
+										"id": "imageLabel",
+										"type": "text",
+										"label": "What the image should show",
+										"default": ""
+									},
+									{
+										"id": "heading",
+										"type": "text",
+										"label": "Heading",
+										"default": ""
+									},
+									{
+										"id": "text",
+										"type": "textarea",
+										"label": "Text",
+										"rows": 3,
+										"default": ""
+									},
+									{
+										"id": "link",
+										"type": "link",
+										"label": "Link",
+										"default": {}
+									}
+								]
+							}
+						]
+					},
+					{
+						"title": "Layout",
+						"attributes": [
+							{
+								"id": "start",
+								"type": "select",
+								"label": "First image",
+								"default": "start",
+								"options": [
+									{ "value": "start", "label": "Before the words" },
+									{ "value": "end", "label": "After the words" }
+								]
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

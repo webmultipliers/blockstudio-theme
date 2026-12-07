@@ -17,6 +17,7 @@ with WP-CLI; add `--path=...` elsewhere. Tested on Blockstudio 7.7.15.
 | A page's title, slug, type, parent | Its `page.json` | puts them back, with a warning naming the field |
 | A page's status (draft, private, published) | WordPress, after the first sync | never changes it, even with `--authoritative` |
 | Patterns in `bs-patterns/` | The files (registered in memory, never stored) | nothing to do |
+| The look (owned tokens, header and footer layouts, home story) | `design.json`, applied by `composer design -- --apply` and committed | nothing: it is already in the files the deploy ships |
 | Posts, media, users, menus, settings | The database | never touches them |
 
 One rule surprises people: **a sync writes a page only when its files
@@ -124,6 +125,36 @@ define( 'WP_ENVIRONMENT_TYPE', 'staging' );
 A copy of production pulled down to staging carries production's
 `wp-config.php` values only if the host copies the file: check after each
 pull, then reset.
+
+## Adopting `design.json` on an existing site
+
+A site started before 0.8.0 has no `design.json`, and `composer check`
+fails until it has one. Nothing on the site needs to change:
+
+1. `composer design -- --adopt` writes a seed that matches the theme as it
+   is (palette roles taken as explicit colours, fonts, sizes, spacing,
+   radii, shadows, part layouts, the home page's sections). It changes no
+   other file.
+2. Fill in what it cannot read: `site`, `direction.name` (the closest of
+   the five, `composer design -- --directions`), `voice`, and a `job` for
+   each home section.
+3. `composer check`. If theme.json drifts on a path the seed owns, the
+   seed is wrong, not the theme: correct the seed until the check passes
+   with no change to theme.json. Commit `design.json` alone.
+
+The distance rule applies to an adopted site too, so a site that really is
+the boilerplate in new colours fails it; that is the point. Change the
+seed (type, home composition) and apply, in its own pull request with
+screenshots.
+
+## Changing the design later
+
+Edit `design.json`, then `composer design -- --apply` and
+`composer design -- --prune`. Apply rewrites the owned theme.json paths,
+fonts and part layouts; it does not touch pages once they are the site's
+own, so a new home story means editing `pages/home/index.php` in the same
+pull request (the check fails until page and seed agree). A visual change:
+call out the pages it affects, with before and after screenshots.
 
 ## Rolling back a release
 
