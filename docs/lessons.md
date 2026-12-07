@@ -327,8 +327,8 @@ every Blockstudio `index.php` there.
 
 **Store names follow block names.** Blockstudio's analysis expects a block's
 Interactivity store to carry the block's name, and it makes the store easy to
-find. *Here:* `starter/site-header`, `starter/theme-toggle`; the check
-enforces it.
+find. *Here:* `starter/site-header`, `starter/theme-toggle`; Blockstudio
+PHPStan enforces it.
 
 ## Process
 
@@ -355,10 +355,15 @@ browser job installs, runs `scripts/post-deploy.sh` exactly as a deploy does,
 then checks every template at two widths, and the dark scheme with axe
 on the front page.
 
-**Local and CI run the same WordPress.** A check that passes on a
-developer's site and fails in CI (or the reverse) costs an afternoon of
-guessing which side is wrong. *Here:* `.wp-env.json` pins the WordPress
-and PHP of CI's browser job, and the check fails when they drift.
+**A check earns its place by catching something.** Every check, script and
+document is copied into each new project, and each one can fail for reasons
+unrelated to the site. In this theme's first week, the checks that caught
+real problems were Blockstudio PHPStan, the browser run (PHP errors, axe)
+and the rules born of production incidents. A local-environment setup
+nobody ran, a translation drift check, a field-rename script no project had
+needed and a Lighthouse run on every pull request caught nothing and were
+taken out (0.7.1). *Here:* a new check needs a story in this file first;
+Lighthouse runs by hand before a launch.
 
 **Don't delete what looks unused.** Content, plugin settings (Perfmatters,
 Meta Box, menu items) and published block names reference theme classes and

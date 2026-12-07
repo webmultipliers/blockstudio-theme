@@ -6,7 +6,6 @@ name: CI
 #            syntax, the theme's own rules (scripts/check.php) and the
 #            unit tests (tests/php, PHPUnit).
 # - analyse: WordPress VIP PHPCS, Blockstudio PHPStan (extreme-theme preset),
-#            the generated Blockstudio contract and translation template,
 #            dependency advisories.
 # - browser: a fresh WordPress with the theme and its bundled Blockstudio,
 #            pages synced by scripts/post-deploy.sh exactly as a deploy does,
@@ -14,8 +13,11 @@ name: CI
 #            Tailwind compiled, header/main/footer present, axe WCAG 2.2 AA
 #            clean, dark scheme, phone menu and keyboard working
 #            (tests/theme.spec.js on fixtures, tests/demo.spec.js on pages/).
-#            Then Lighthouse on a phone profile against tests/lighthouse-budget.json:
-#            scores, Core Web Vitals and bytes per resource type.
+#
+# Not here on purpose: the Lighthouse budget (`npm run lighthouse`, run by
+# hand before a launch or after adding a font, library or large image) and
+# the Blockstudio contract (`composer agents`, regenerated after adding a
+# block, page or setting). Neither says whether the site works.
 
 on:
   pull_request:
@@ -60,7 +62,7 @@ jobs:
         run: composer test
 
   analyse:
-    name: PHPCS, PHPStan, contract
+    name: PHPCS, PHPStan
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,7 +70,7 @@ jobs:
         with:
           php-version: '8.3'
           coverage: none
-          tools: composer:v2, wp-cli
+          tools: composer:v2
       - run: composer install --no-interaction --no-progress --prefer-dist
       - name: Dependency advisories
         run: composer audit --locked
@@ -79,17 +81,6 @@ jobs:
         if: success() || failure()
         # --debug skips the result cache, so block.json, CSS and JS edits are re-checked.
         run: vendor/bin/blockstudio-phpstan -- --no-progress --debug
-      - name: Translation template is current (languages/blockstudio-theme.pot)
-        if: success() || failure()
-        run: php scripts/pot.php --check
-      - name: Blockstudio contract is current (docs/blockstudio-contract.md)
-        if: success() || failure()
-        run: |
-          if ! vendor/bin/blockstudio-agents --output docs/blockstudio-contract.md --check; then
-            echo "::error::Run 'composer agents' and commit docs/blockstudio-contract.md. Current output:"
-            vendor/bin/blockstudio-agents --output docs/blockstudio-contract.md --stdout
-            exit 1
-          fi
 
   browser:
     name: Fresh install, smoke and accessibility
@@ -110,8 +101,7 @@ jobs:
       THEME: blockstudio-theme
       # The WordPress the browser checks run on. Pinned so a new WordPress
       # release can't change the result without a commit; raise it together
-      # with "Tested up to" in style.css and `core` in .wp-env.json
-      # (scripts/check.php fails when they differ).
+      # with "Tested up to" in style.css.
       WP_VERSION: '7.1.5'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -144,7 +134,7 @@ jobs:
         run: bash "$WP_PATH/wp-content/themes/$THEME/scripts/post-deploy.sh" --path="$WP_PATH"
       - name: Test content (tests/fixtures.sh)
         run: bash tests/fixtures.sh --path="$WP_PATH"
-      - name: Staging reset and field rename (docs/runbook.md)
+      - name: Staging reset (docs/runbook.md)
         run: |
           scripts="$WP_PATH/wp-content/themes/$THEME/scripts"
           # Refuses on production, which is what an unset environment reports.
@@ -157,18 +147,12 @@ jobs:
           wp post update "$home" --post_content="<!-- wp:paragraph --><p>drifted</p><!-- /wp:paragraph -->" --path="$WP_PATH"
           WP_ENVIRONMENT_TYPE=staging bash "$scripts/post-deploy.sh" --reset --path="$WP_PATH" | tee /tmp/reset.log
           grep -q "Pages put back to their files: home" /tmp/reset.log
-          # Dry run of a rename on fresh content: nothing outside pages/ uses it.
-          wp eval-file "$scripts/rename-field.php" starter/cards heading title --path="$WP_PATH"
       - name: Serve
         run: |
           PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t "$WP_PATH" tests/router.php > /tmp/php-server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS -o /dev/null "$SITE_URL/" && break; sleep 1; done
       - name: Browser checks
         run: npx playwright test --trace off
-      - name: Lighthouse budget (tests/lighthouse-budget.json)
-        # Run even when a browser check fails, so one CI run reports both.
-        if: success() || failure()
-        run: node tests/lighthouse.mjs
       - name: PHP log is empty
         if: ${{ !cancelled() }}
         run: |

@@ -322,53 +322,7 @@ foreach ( $files( '#^inc/.+\.php$#' ) as $path ) {
 	}
 }
 
-// 15. Interactivity stores take the block's own name, so a store and the
-// block that owns it can always be found from each other.
-foreach ( $files( '#^blockstudio/[^/]+/script\.js$#' ) as $path ) {
-	$block = $ns . '/' . basename( dirname( $path ) );
-	if ( preg_match_all( '/\bstore\(\s*[\'"]([^\'"]+)[\'"]/', (string) file_get_contents( $path ), $stores ) ) {
-		foreach ( $stores[1] as $store ) {
-			if ( $store !== $block ) {
-				$fail( $path, "store \"$store\" should be named \"$block\", after its block." );
-			}
-		}
-	}
-}
-
-// 16. docs/playbook.md names every block and pattern, so an agent following it
-// reaches for what exists. A new block or pattern without a line there fails.
-$playbook = "$root/docs/playbook.md";
-if ( is_file( $playbook ) ) {
-	$playbook_text = (string) file_get_contents( $playbook );
-	$inventory     = array_merge( glob( "$root/blockstudio/*/block.json" ) ?: [], glob( "$root/bs-patterns/*/pattern.json" ) ?: [] );
-	foreach ( $inventory as $path ) {
-		$item = basename( dirname( $path ) );
-		if ( ! str_contains( $playbook_text, '`' . $item . '`' ) ) {
-			$fail( $path, "docs/playbook.md does not mention `$item`. Add it where an agent would reach for it." );
-		}
-	}
-}
-
-// 17. The local site (.wp-env.json) runs the WordPress and PHP that CI's browser
-// job tests, so a check that passes locally means the same thing in CI.
-$wp_env = "$root/.wp-env.json";
-$ci     = (string) @file_get_contents( "$root/.github/workflows/ci.yml" );
-if ( is_file( $wp_env ) && '' !== $ci ) {
-	$env_config = json_decode( (string) file_get_contents( $wp_env ), true );
-	$env_core   = is_array( $env_config ) && is_string( $env_config['core'] ?? null ) ? $env_config['core'] : '';
-	$env_php    = is_array( $env_config ) && is_string( $env_config['phpVersion'] ?? null ) ? $env_config['phpVersion'] : '';
-	$browser    = (string) strstr( $ci, "\n  browser:" );
-	$ci_wp      = preg_match( "/WP_VERSION: '([^']+)'/", $browser, $m ) ? $m[1] : '';
-	$ci_php     = preg_match( "/php-version: '([^']+)'/", $browser, $m ) ? $m[1] : '';
-	if ( '' === $ci_wp || ! str_ends_with( $env_core, "/wordpress-$ci_wp.zip" ) ) {
-		$fail( $wp_env, "core is \"$env_core\"; CI's browser job tests WordPress $ci_wp (WP_VERSION). Use https://wordpress.org/wordpress-$ci_wp.zip." );
-	}
-	if ( '' === $ci_php || $env_php !== $ci_php ) {
-		$fail( $wp_env, "phpVersion is \"$env_php\"; CI's browser job runs PHP $ci_php." );
-	}
-}
-
-// 18. Every template is visited by tests/theme.spec.js (a `template: 'slug'`
+// 15. Every template is visited by tests/theme.spec.js (a `template: 'slug'`
 // entry), so a template no check has rendered cannot merge.
 $theme_spec = "$root/tests/theme.spec.js";
 if ( is_file( $theme_spec ) ) {
