@@ -218,11 +218,22 @@ two files:
 - `tests/demo.spec.js`: the sample pages in `pages/` and their links. A new
   project replaces it with one `checkPage()` per page it ships.
 
+Then the Lighthouse budget (`tests/lighthouse.mjs`, limits in
+`tests/lighthouse-budget.json`): the home page, the posts page and a post
+with comments on a phone profile, median of three runs. Scores
+(performance and SEO 90, accessibility and best practices 100), LCP, TBT
+and CLS, and bytes and requests per resource type. The byte limits are the
+budget: they catch a heavy font, a stray library or a large image. SEO
+stops at 90 because the meta description is the SEO plugin's job. A new
+project keeps the budget and tightens it if its pages are lighter.
+
 Never loosen a check to get green.
 
 Locally: `composer install && composer check`; for the browser checks, any
 WordPress serving the theme, `bash tests/fixtures.sh --path=...`, then
-`SITE_URL=http://... npx playwright test`.
+`SITE_URL=http://... npx playwright test` and `npm run lighthouse`
+(`CHROME_PATH=...` if Playwright's own Chromium is not installed). With
+PHP's built-in server, pass `tests/router.php` as CI does.
 
 ## Deploy
 

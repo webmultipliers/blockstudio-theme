@@ -147,10 +147,14 @@ composer check                     # theme rules, unit tests, PHPCS, PHPStan, co
 bash scripts/post-deploy.sh --path=/path/to/wordpress   # sync pages
 bash tests/fixtures.sh --path=/path/to/wordpress        # test content
 SITE_URL=http://... npx playwright test
+SITE_URL=http://... npm run lighthouse                  # performance budget
 ```
 
 Replace `tests/demo.spec.js` with one `checkPage()` per page the site
-ships; keep `tests/theme.spec.js` as it is. Fix what fails, run again,
+ships; keep `tests/theme.spec.js` as it is. A page over the Lighthouse
+budget is usually an image: export it at the size it is shown and let
+WordPress make the smaller ones. Don't raise a limit in
+`tests/lighthouse-budget.json`. Fix what fails, run again,
 and when everything is green and every page in step 4 exists, stop. Bump
 the version and write the changelog entry if this is a release.
 

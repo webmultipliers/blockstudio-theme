@@ -1,0 +1,24 @@
+{
+	"runs": 3,
+	"pages": [ "/", "{postsPage}", "/fixture-comments/" ],
+	"scores": {
+		"performance": 90,
+		"accessibility": 100,
+		"best-practices": 100,
+		"seo": 90
+	},
+	"metrics": {
+		"largest-contentful-paint": 2000,
+		"total-blocking-time": 200,
+		"cumulative-layout-shift": 0.02
+	},
+	"resources": {
+		"total": { "kb": 260, "requests": 14 },
+		"document": { "kb": 80 },
+		"script": { "kb": 80, "requests": 6 },
+		"stylesheet": { "kb": 20, "requests": 1 },
+		"font": { "kb": 100, "requests": 2 },
+		"image": { "kb": 50 },
+		"third-party": { "requests": 4 }
+	}
+}

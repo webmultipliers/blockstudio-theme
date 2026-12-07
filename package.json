@@ -1,13 +1,16 @@
 {
 	"name": "blockstudio-theme-tests",
 	"private": true,
-	"description": "Browser checks for the theme: smoke, accessibility (axe) and behaviour, against a running WordPress (SITE_URL). See README.md, Checks.",
+	"description": "Browser checks for the theme: smoke, accessibility (axe), behaviour and the Lighthouse budget, against a running WordPress (SITE_URL). See README.md, Checks.",
 	"license": "GPL-2.0-or-later",
 	"scripts": {
-		"test": "playwright test"
+		"test": "playwright test",
+		"lighthouse": "node tests/lighthouse.mjs"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.1",
-		"@playwright/test": "1.65.2"
+		"@playwright/test": "1.65.2",
+		"chrome-launcher": "1.2.3",
+		"lighthouse": "13.7.0"
 	}
 }
