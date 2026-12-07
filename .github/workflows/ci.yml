@@ -129,6 +129,21 @@ jobs:
         run: bash "$WP_PATH/wp-content/themes/$THEME/scripts/post-deploy.sh" --path="$WP_PATH"
       - name: Test content (tests/fixtures.sh)
         run: bash tests/fixtures.sh --path="$WP_PATH"
+      - name: Staging reset and field rename (docs/runbook.md)
+        run: |
+          scripts="$WP_PATH/wp-content/themes/$THEME/scripts"
+          # Refuses on production, which is what an unset environment reports.
+          if bash "$scripts/post-deploy.sh" --reset --path="$WP_PATH"; then
+            echo "The reset ran on a production site." >&2
+            exit 1
+          fi
+          # Drift one file page, then reset: it must come back from its file.
+          home=$(wp post list --post_type=page --name=home --field=ID --path="$WP_PATH")
+          wp post update "$home" --post_content="<!-- wp:paragraph --><p>drifted</p><!-- /wp:paragraph -->" --path="$WP_PATH"
+          WP_ENVIRONMENT_TYPE=staging bash "$scripts/post-deploy.sh" --reset --path="$WP_PATH" | tee /tmp/reset.log
+          grep -q "Pages put back to their files: home" /tmp/reset.log
+          # Dry run of a rename on fresh content: nothing outside pages/ uses it.
+          wp eval-file "$scripts/rename-field.php" starter/cards heading title --path="$WP_PATH"
       - name: Serve
         run: |
           PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t "$WP_PATH" > /tmp/php-server.log 2>&1 &

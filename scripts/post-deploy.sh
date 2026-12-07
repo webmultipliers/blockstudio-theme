@@ -18,14 +18,42 @@
 # 3. Purge the host or CDN cache last, so the edge refills from a fresh origin.
 #    That step is the host's, not this script's.
 #
+# --reset (staging and local only) makes the site's theme-owned content
+# identical to the files: it removes this theme's Site Editor customizations
+# and global styles, forgets every page's fingerprint so each page is
+# rewritten even when its files did not change, and syncs authoritatively
+# (editor edits inside keyed blocks are replaced too). It lists the pages it
+# put back and refuses on a site whose environment type is production.
+# Posts, media, users, menus and settings are untouched. See docs/runbook.md.
+#
+#     bash .../scripts/post-deploy.sh --reset --path=/path/to/wordpress
+#
 # Uses only wp and php, no jq: not every host has it.
 set -euo pipefail
 
-wp_cmd=(wp "$@")
+reset=0
+wp_args=()
+for arg in "$@"; do
+	if [ "$arg" = "--reset" ]; then
+		reset=1
+	else
+		wp_args+=("$arg")
+	fi
+done
+
+wp_cmd=(wp ${wp_args[@]+"${wp_args[@]}"})
+sync_args=(bs pages sync --format=json)
 report=$(mktemp)
 trap 'rm -f "$report"' EXIT
 
-if ! "${wp_cmd[@]}" bs pages sync --format=json > "$report"; then
+if [ "$reset" = 1 ]; then
+	reset_script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/reset-staging.php"
+	"${wp_cmd[@]}" eval-file "$reset_script" snapshot
+	"${wp_cmd[@]}" eval-file "$reset_script"
+	sync_args+=(--authoritative --full)
+fi
+
+if ! "${wp_cmd[@]}" "${sync_args[@]}" > "$report"; then
 	cat "$report"
 	echo "Page sync failed. Live pages were left as they were." >&2
 	exit 1
@@ -37,6 +65,10 @@ read -r changed summary < <(php -r '
 	printf("%d discovered=%d created=%d updated=%d unchanged=%d removed=%d\n", $n, $r["discovered"] ?? 0, $r["created"] ?? 0, $r["updated"] ?? 0, $r["unchanged"] ?? 0, $r["removed"] ?? 0);
 ' "$report")
 echo "Pages: $summary"
+
+if [ "$reset" = 1 ]; then
+	"${wp_cmd[@]}" eval-file "$reset_script" report
+fi
 
 prerender=$("${wp_cmd[@]}" eval 'echo class_exists("\\Blockstudio\\Settings") && \Blockstudio\Settings::get("performance/staticPrerender/enabled") ? "on" : "off";' 2>/dev/null || echo off)
 

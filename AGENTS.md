@@ -215,3 +215,10 @@ the post-deploy command). It syncs pages, then purges and warms prerendered
 HTML when that is on. Purge the host or CDN cache last. Each new version on
 `main` also becomes a GitHub release with an installable zip
 (`.github/workflows/release.yml`).
+
+A change that reaches existing content (a renamed field, a renamed or removed
+page, a page that drifted from its file, staging that should match `main`)
+follows `docs/runbook.md`: `scripts/rename-field.php` moves stored field
+values, and `scripts/post-deploy.sh --reset` makes a non-production site
+match the files. A pull request that renames a field says so in the
+changelog with the command to run.
