@@ -134,6 +134,7 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | `tests/theme.spec.js` | Browser checks of the theme that hold on any site (Playwright + axe, keyboard). Keep it in a new project. |
 | `tests/demo.spec.js` | Browser checks of the sample pages. Replace it in a new project. |
 | `tests/helpers.js` | `checkPage()`, axe and login, shared by both. |
+| `tests/php/`, `phpunit.xml.dist` | Unit tests for pure PHP (`composer test`): `inc/tokens.php` today. Keep them in a new project. |
 | `tests/fixtures.sh` | Test content the theme checks need (posts with comments, closed comments and a password, sticky and dated posts, a category, tag, author, image and full-width page) and `tests/fixtures.json`, the URLs they cannot guess. Idempotent. |
 | `docs/lessons.md` | What the five themes taught, and what this theme does about each. |
 | `docs/playbook.md` | How an agent turns a site brief into a site: the rails, the order of work, the blocks and patterns to reach for. |
@@ -173,7 +174,7 @@ instead of from bare core blocks.
 ## Checks
 
 ```bash
-composer check          # scripts/check.php, PHPCS, PHPStan, contract
+composer check          # scripts/check.php, unit tests, PHPCS, PHPStan, contract
 ```
 
 The browser checks need a running site:

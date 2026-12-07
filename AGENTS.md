@@ -193,6 +193,10 @@ What the theme takes from them, and where it shows:
   enqueues in blocks, ABSPATH guards, PHP in markup sources, `tailwind.css`
   drift, slugs WordPress would rewrite, the bootstrap pattern in `inc/`,
   store names, every block and pattern named in `docs/playbook.md`).
+- `composer test`: PHPUnit on the theme's pure PHP (`tests/php`), today
+  `inc/tokens.php`: presets, kebab-case slugs, the Tailwind theme, WCAG
+  contrast. No WordPress is loaded; a file that needs WordPress functions
+  adds Brain Monkey with its first test.
 - `composer lint`: WordPress VIP coding standards.
 - `composer analyse`: Blockstudio PHPStan, `extreme-theme` preset (fields,
   block tags, schemas, escaping, Tailwind, JavaScript, Interactivity API).

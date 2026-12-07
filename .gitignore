@@ -8,3 +8,4 @@ _dist/
 .DS_Store
 .env
 /tests/fixtures.json
+/.phpunit.cache/

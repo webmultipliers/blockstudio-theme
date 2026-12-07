@@ -3,7 +3,8 @@ name: CI
 # Every pull request and every push to main. All jobs are required for main.
 #
 # - checks:  PHP syntax on the lowest and highest supported PHP, JavaScript
-#            syntax, and the theme's own rules (scripts/check.php).
+#            syntax, the theme's own rules (scripts/check.php) and the
+#            unit tests (tests/php, PHPUnit).
 # - analyse: WordPress VIP PHPCS, Blockstudio PHPStan (extreme-theme preset),
 #            the generated Blockstudio contract, dependency advisories.
 # - browser: a fresh WordPress with the theme and its bundled Blockstudio,
@@ -38,6 +39,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           coverage: none
+          tools: composer:v2
       - name: PHP syntax
         # Template, part and page sources are block markup that Blockstudio parses, not PHP it runs.
         run: |
@@ -48,6 +50,11 @@ jobs:
         run: find blockstudio -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Theme rules (scripts/check.php)
         run: php scripts/check.php
+      - run: composer install --no-interaction --no-progress --prefer-dist
+        if: success() || failure()
+      - name: Unit tests (PHPUnit)
+        if: success() || failure()
+        run: composer test
 
   analyse:
     name: PHPCS, PHPStan, contract

@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+	Unit tests for the theme's pure PHP (`composer test`). They load no
+	WordPress: a file that needs WordPress functions is tested in the browser
+	job instead, or gets Brain Monkey when its first unit test is written.
+-->
+<phpunit
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+	bootstrap="tests/php/bootstrap.php"
+	colors="true"
+	failOnWarning="true"
+	failOnRisky="true"
+	beStrictAboutOutputDuringTests="true"
+	cacheDirectory=".phpunit.cache"
+>
+	<testsuites>
+		<testsuite name="theme">
+			<directory>tests/php</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>
