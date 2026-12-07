@@ -64,9 +64,12 @@ jobs:
       - name: WordPress VIP coding standards
         run: composer lint
       - name: Blockstudio PHPStan (extreme-theme)
+        # Run even when lint fails, so one CI run reports every finding.
+        if: success() || failure()
         # --debug skips the result cache, so block.json, CSS and JS edits are re-checked.
         run: vendor/bin/blockstudio-phpstan -- --no-progress --debug
       - name: Blockstudio contract is current (docs/blockstudio-contract.md)
+        if: success() || failure()
         run: |
           if ! vendor/bin/blockstudio-agents --output docs/blockstudio-contract.md --check; then
             echo "::error::Run 'composer agents' and commit docs/blockstudio-contract.md. Current output:"
