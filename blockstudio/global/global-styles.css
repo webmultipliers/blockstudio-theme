@@ -1,6 +1,7 @@
 /*
  * Site-wide CSS for what neither theme.json nor a block owns: the page
- * frame, focus, motion, and the outline button variant. Everything reads
+ * frame, focus, motion, the outline button variant, form fields WordPress
+ * prints and the comment thread. Everything reads
  * WordPress's preset properties, so the dark scheme and inverted bands apply.
  * Unlayered on purpose, like WordPress's own global styles.
  */
@@ -57,6 +58,73 @@
 .wp-block-button.is-style-outline > .wp-block-button__link:hover {
 	background: var(--wp--preset--color--contrast);
 	color: var(--wp--preset--color--base);
+}
+
+/*
+ * Form fields WordPress prints and the theme does not write: the comment
+ * form, the core Search block and the password form. The theme's own
+ * starter/search-form styles its field with utilities.
+ */
+:where(.wp-block-post-comments-form, .wp-block-search, .post-password-form)
+	:where(input[type="text"], input[type="email"], input[type="url"], input[type="search"], input[type="password"], textarea) {
+	box-sizing: border-box;
+	min-block-size: 2.75rem;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--wp--preset--color--muted); /* 3:1 against the page, WCAG 1.4.11. */
+	border-radius: var(--wp--custom--radius--md);
+	background: var(--wp--preset--color--base);
+	color: var(--wp--preset--color--contrast);
+	font: inherit;
+}
+
+.wp-block-post-comments-form :where(input[type="text"], input[type="email"], input[type="url"], textarea) {
+	inline-size: 100%;
+}
+
+/*
+ * Comments. core/comment-template prints a list, with replies in a nested
+ * list; theme.json sizes the parts, this sets the rhythm: a rule between
+ * comments, and replies indented behind a rule of their own.
+ */
+.starter-comments .wp-block-comment-template,
+.starter-comments .wp-block-comment-template ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.starter-comments .wp-block-comment-template > li {
+	padding-block: var(--wp--preset--spacing--m);
+	border-block-start: 1px solid var(--wp--preset--color--line);
+}
+
+.starter-comments .wp-block-comment-template ol {
+	margin-block-start: var(--wp--preset--spacing--s);
+	padding-inline-start: var(--wp--preset--spacing--m);
+	border-inline-start: 2px solid var(--wp--preset--color--line);
+}
+
+.starter-comments .wp-block-comment-template ol > li + li {
+	margin-block-start: var(--wp--preset--spacing--s);
+}
+
+/* The groups in a comment lay out with flex gaps, not flow margins. */
+.starter-comments .starter-comment > *,
+.starter-comments .starter-comment .wp-block-group > * {
+	margin-block: 0;
+}
+
+.starter-comments .wp-block-avatar img {
+	display: block;
+	border-radius: var(--wp--custom--radius--full);
+}
+
+.starter-comments .wp-block-comment-content > :first-child {
+	margin-block-start: 0;
+}
+
+.starter-comments .wp-block-comment-content > :last-child {
+	margin-block-end: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {

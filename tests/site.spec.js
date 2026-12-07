@@ -10,6 +10,8 @@ const pages = [
 	{ path: '/about/', template: 'page (Markdown source)' },
 	{ path: '/blog/', template: 'home', h1: 'Blog' },
 	{ path: '/hello-world/', template: 'single' },
+	{ path: '/fixture-dated/fixture-image/', template: 'attachment', h1: 'Fixture image', text: 'Back to “A post from June 2025”' },
+	{ path: '/fixture-landing/', template: 'full-width', h1: 'A landing page in its own words' },
 	{ path: '/category/guides/', template: 'archive: category', h1: 'Guides', text: 'Longer pieces that explain' },
 	{ path: '/tag/examples/', template: 'archive: tag', h1: 'examples' },
 	{ path: '/author/admin/', template: 'archive: author', h1: 'Ada Writer', text: 'author biography' },
@@ -103,6 +105,32 @@ test( 'a post names its author and links to its neighbours', async ( { page } ) 
 	const nav = page.getByRole( 'navigation', { name: 'Posts' } );
 	await expect( page.locator( '.starter-comments' ) ).toContainText( 'A WordPress Commenter' );
 	await expect( nav.getByRole( 'link' ).first() ).toBeVisible();
+} );
+
+test( 'a threaded reply sits inside its parent comment', async ( { page } ) => {
+	await page.goto( '/hello-world/' );
+	const reply = page.locator( '.starter-comments .wp-block-comment-template li ol li' );
+	await expect( reply ).toContainText( 'A reply, so threaded comments show their indent.' );
+	await expect( reply.locator( '.wp-block-avatar img' ) ).toHaveCount( 1 );
+} );
+
+test( 'the stylebook shows tokens and core blocks to an editor', async ( { page } ) => {
+	await page.goto( '/wp-login.php' );
+	await page.fill( '#user_login', process.env.WP_USER || 'admin' );
+	await page.fill( '#user_pass', process.env.WP_PASS || 'admin' );
+	await page.click( '#wp-submit' );
+	await page.waitForURL( /wp-admin/ );
+
+	const response = await page.goto( '/stylebook/', { waitUntil: 'networkidle' } );
+	expect( response.status() ).toBe( 200 );
+	expect( await page.content(), 'PHP error in the page' ).not.toMatch( phpNoise );
+	await expect( page.locator( 'h1' ) ).toContainText( 'Stylebook' ); // "Private: Stylebook"
+	await expect( page.locator( '.starter-stylebook' ) ).toContainText( 'Passes' );
+	for ( const block of [ 'quote', 'pullquote', 'table', 'code', 'buttons', 'details', 'columns', 'search' ] ) {
+		await expect( page.locator( `.starter-stylebook-core .wp-block-${ block }` ).first() ).toBeVisible();
+	}
+	const { violations } = await new AxeBuilder( { page } ).exclude( '#wpadminbar' ).withTags( [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ] ).analyze();
+	expect( violations.map( ( v ) => `${ v.id }: ${ v.nodes.map( ( n ) => n.target.join( ' ' ) ).join( ', ' ) }` ) ).toEqual( [] );
 } );
 
 test( 'a whole card is its link', async ( { page } ) => {

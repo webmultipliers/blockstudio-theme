@@ -10,10 +10,17 @@
   <block name="core/comments" className="starter-comments">
     <block name="core/comments-title" level="2" />
     <block name="core/comment-template">
-      <block name="core/comment-author-name" />
-      <block name="core/comment-date" />
-      <block name="core/comment-content" />
-      <block name="core/comment-reply-link" />
+      <block name="core/group" className="starter-comment flex items-start gap-s">
+        <block name="core/avatar" size="40" className="shrink-0" />
+        <block name="core/group" className="flex min-w-0 flex-1 flex-col gap-1">
+          <block name="core/group" className="flex flex-wrap items-baseline gap-x-s">
+            <block name="core/comment-author-name" />
+            <block name="core/comment-date" />
+          </block>
+          <block name="core/comment-content" />
+          <block name="core/comment-reply-link" />
+        </block>
+      </block>
     </block>
     <block name="core/comments-pagination">
       <block name="core/comments-pagination-previous" />

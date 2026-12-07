@@ -88,7 +88,14 @@ different heading, so they don't exist.
 results and a 404 each say so in words and offer a way on
 (`starter/empty-state`); a single post names its author, links its
 neighbours and its comments render. A sticky post says "Pinned" on the blog
-instead of only sorting first.
+instead of only sorting first. Attachment pages, where a site turns them
+on, show the file, its details and the post it belongs to.
+
+**Page shape is a template.** Landing pages want no title and
+edge-to-edge sections; reading pages want a title in the column. The
+`full-width` page template covers the first, picked in the editor or by
+`pageTemplate` in page.json, and stored where WordPress keeps page
+templates (`_wp_page_template`).
 
 ## Tokens and CSS
 
