@@ -37,7 +37,8 @@ for ( const entry of pages ) {
 test( 'dark scheme: switch, persist, pass axe', async ( { page, isMobile } ) => {
 	await page.goto( '/', { waitUntil: 'networkidle' } );
 	if ( isMobile ) {
-		await page.getByText( 'Menu', { exact: true } ).click();
+		// The menu's summary, not its text: a site may have a page called Menu.
+		await page.locator( 'details.starter-menu > summary' ).click();
 	}
 	const toggle = page.locator( '.starter-theme-toggle:visible' );
 	await toggle.getByRole( 'button', { name: 'Dark' } ).click();
@@ -117,7 +118,7 @@ test( 'phone menu opens, and Escape closes it', async ( { page, isMobile } ) => 
 	test.skip( ! isMobile, 'The menu folds only below the lg breakpoint.' );
 	await page.goto( '/', { waitUntil: 'networkidle' } );
 	const menu = page.locator( 'details.starter-menu' );
-	await page.getByText( 'Menu', { exact: true } ).click();
+	await menu.locator( 'summary' ).click();
 	await expect( menu ).toHaveAttribute( 'open', '' );
 	await expect( menu.locator( 'a, button' ).first() ).toBeVisible();
 	await page.keyboard.press( 'Escape' );

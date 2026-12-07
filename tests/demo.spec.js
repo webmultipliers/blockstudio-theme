@@ -43,7 +43,7 @@ test( 'a whole card is its link', async ( { page } ) => {
 test( 'the navigation links the sample pages', async ( { page, isMobile } ) => {
 	await page.goto( '/' );
 	if ( isMobile ) {
-		await page.getByText( 'Menu', { exact: true } ).click();
+		await page.locator( 'details.starter-menu > summary' ).click();
 	}
 	const nav = page.locator( 'header' );
 	await expect( nav.getByRole( 'link', { name: 'About' } ).locator( 'visible=true' ).first() ).toBeVisible();
