@@ -31,7 +31,8 @@ Don't revisit these without the owner asking.
 | --- | --- |
 | Blockstudio | 7.7.15 or later (`STARTER_BLOCKSTUDIO_MIN`). Composer bundles it in `vendor/` (release zip, CI); the plugin works too, and the bundled copy steps aside when it is active. Write to the current docs: https://blockstudio.dev/llms-full.txt |
 | Theme mode | A real block theme: one native `templates/index.html` (core blocks only), every other template and part a Blockstudio folder (`template.json`/`part.json` + `index.php`). |
-| Design | `design.json` is the site's look, landed once by `composer design` (`scripts/design.php`): direction, palette, type, rhythm, shape, motif, voice, header and footer layouts, and the home page's sections with a job each. It owns the theme.json paths in `scripts/design/lib.php` (`OWNED`), the part layouts and the home page's order; the check fails when they disagree. Directions, home arcs and the font library live in `scripts/design/`. An agent proposes two directions and the owner picks; never an unattended pick. |
+| Design | `design.json` is the site's look, landed once by `composer design` (`scripts/design.php`): a concept (one idea and three to six moves a visitor can see), direction, palette, type, rhythm, shape, motif, voice, the header and footer blocks, and the home page's sections with a job each. It owns the theme.json paths in `scripts/design/lib.php` (`OWNED`), what the parts place and the home page's order; the check fails when they disagree. Directions (type and colour), home arcs (jobs) and the font library live in `scripts/design/`. An agent proposes two designs, each with a sketch (`composer design -- --sketch`), and the owner picks; never an unattended pick. |
+| The boilerplate's blocks | Worked examples of the methods, not parts to assemble sites from. `scripts/new-project.php` moves the content blocks, the header and footer and the patterns to `reference/`, which WordPress and Blockstudio do not load and the release zip leaves out. A site (`status: "set"`) writes its own header, home opening and sections from its concept; one used unchanged is named in design.json `reuse` with a reason (at most a third of the home sections) and `--apply` moves it back. Existing projects keep their blocks (`status: "adopted"`). |
 | Tokens | `theme.json` is the only place a value lives: palette, dark palette (`custom.dark`), fonts, sizes, spacing, radii, shadows, breakpoints, contrast pairs. Never a colour literal elsewhere. |
 | Tailwind | `tailwind.css` is generated from theme.json (`composer tokens`, drift fails `scripts/check.php`) and fed to Blockstudio by `inc/tailwind.php`. No Preflight, utilities unlayered, Tailwind's default palette and scales cleared. Optional prefix, decided once per project. |
 | CSS | Plain CSS beside the block (`style.css`), reading `var(--wp--preset--*)`. Site-wide CSS in `blockstudio/global/`. SCSS only with `@import`. |
@@ -104,7 +105,8 @@ parents) and `date-intro` (the top of each kind of archive), `post-meta` (date, 
 `context="tags"` for the tags under a post), `post-nav` (previous and
 next post), `empty-state` (no results, empty list, 404), `search-form`,
 `attachment` (the file on an attachment page).
-Compose these before writing a new one. Read fields through the helpers in
+In this repository they are the demo site. A site built from it designs
+its own (`docs/playbook.md`, step 5) and reads these for the methods. Read fields through the helpers in
 `inc/blocks.php`, never as `$a['id']` or `$row['id']`: text and selects
 through `Starter\Blocks\text( $a, 'id' )`, a repeater through
 `Starter\Blocks\rows( $a, 'id', 'required-field' )` (it drops rows without
@@ -228,8 +230,11 @@ What the theme takes from them, and where it shows:
   WordPress would rewrite, the bootstrap pattern in `inc/` (and every
   `bootstrap()` called), every template visited by
   `tests/theme.spec.js`, and the design seed: theme.json, the part
-  layouts and the home page's sections match `design.json`; a site's seed
-  puts at least two blocks of its own on the home page and differs from
+  layouts and the home page's sections match `design.json`; a designed
+  site's seed has a concept whose moves are each placed where they say,
+  its own header and home opening, a reason for every reference block it
+  reuses (at most a third of the home sections), a section of its own or
+  a reason on every other page, no `[design: ...]` stub left, and differs from
   `docs/baseline/boilerplate.json` on at least two of palette, type and
   home; no `[write: ...]` left in `pages/`).
 - `composer test`: PHPUnit on the theme's pure PHP (`tests/php`):
@@ -258,13 +263,16 @@ two files:
 
 - `tests/theme.spec.js`: the theme on any site. Every template (no PHP
   errors, Tailwind compiled, landmarks, axe WCAG 2.2 AA), comments, sticky,
-  protected and comments-closed posts, the dark scheme, the phone menu, the
-  stylebook, and the keyboard (skip link, a visible and uncovered focus
+  protected and comments-closed posts, the dark scheme, the header (a
+  named nav, a folded menu that opens and closes on Escape, the action
+  on screen on phones, links without JavaScript; it knows the header by
+  the part and `data-header-action`, not by a block's class names), the
+  stylebook's tokens and core blocks, and the keyboard (skip link, a visible and uncovered focus
   ring). It visits only WordPress URLs and fixture content, so a new project
   keeps it; a new template gets a line in it (`scripts/check.php` fails
   without one).
-- `tests/demo.spec.js`: the sample pages in `pages/` and their links. A new
-  project replaces it with one `checkPage()` per page it ships.
+- `tests/demo.spec.js`: the sample pages in `pages/`, their links and the
+  stylebook's preview of every layout. A new project replaces it with one `checkPage()` per page it ships.
 
 The Lighthouse budget (`npm run lighthouse`: `tests/lighthouse.mjs`, limits
 in `tests/lighthouse-budget.json`) is run by hand, not in CI: before a

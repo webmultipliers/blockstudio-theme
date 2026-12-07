@@ -4,6 +4,75 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.9.0
+
+Three sites built with the design step passed every check and still read
+as this theme in three skins: the same header, the same opening, the same
+stacked bands and footer, with two blocks of their own inside. The cause
+was the method, not the agents. The seed chose among the boilerplate's
+layouts, and its blocks were the parts a site was assembled from. This
+version changes what a site is built from. It is the first of three; the
+instructions (0.9.1) and the art method (0.9.2) follow.
+
+- **The boilerplate's blocks are examples, not parts.**
+  `scripts/new-project.php` now moves the content blocks (`hero`,
+  `section`, `features`, `cards`, `media`, `steps`, `gallery`, `quote`,
+  `faq`, `cta`), `site-header`, `site-footer`, `placeholder` and the
+  patterns to `reference/`. WordPress and Blockstudio do not load that
+  folder, the release zip leaves it out, and PHPCS and PHPStan skip it.
+  It also removes the sample About page and trims the stylebook page to
+  tokens and core blocks. Nothing changes in this repository's own demo
+  site or in a project that already exists.
+- **A design starts from a concept.** `design.json` gains `concept` (the
+  idea, what stands in for photographs, what it avoids, and three to six
+  moves, each with what a visitor sees, where, and the block that carries
+  it), `header.block` and `footer.block`, and `reuse` (a reference block
+  used unchanged, with the reason). Home entries name the site's blocks;
+  the arcs in `scripts/design/arcs.json` are now jobs only.
+- **New check rules for a designed site** (`status: "set"`): the header
+  and the home page's opening are the site's own; at most a third of the
+  home sections are reference blocks, each with a reason, and a site block
+  wrapped in the boilerplate's band counts as the band; every move is
+  placed where it says; a home section may not carry a reference block's
+  job word for word; every other page has a section of the site's own, a
+  shared one with a reason, or is `plain` with a reason; no stub is left.
+  This replaces "at least two blocks of its own". `composer design --
+  --adopt` now writes `status: "adopted"`, which keeps the old rules, so
+  an existing site is not failed by rules it was not built under.
+- **A sketch before the pick.** `composer design -- --answers=FILE
+  --sketch=a` writes `docs/design/a.css` (the proposal's tokens and fonts)
+  and an empty `a.html` to draw the header, the opening and one section
+  in. It changes nothing else, so the owner compares two proposals as
+  pictures, not as paragraphs.
+- **`--apply` scaffolds the site's own blocks.** It moves `reuse` blocks
+  back from `reference/`, points the header and footer parts at the seed's
+  blocks, and writes a stub (with the block's job) for each block the seed
+  names. A stub fails the check until it is designed.
+- **Header tests fit any header.** `tests/theme.spec.js` finds the header
+  by the template part, a named `<nav>`, a `<details>` or
+  `aria-expanded` menu control and `data-header-action`, not by
+  `starter-header` class names. It checks that a folded menu opens and
+  closes on Escape, that the action is on screen on phones, and that the
+  links work without JavaScript. The scheme-switch test skips when the
+  seed has no switch. The preview of every boilerplate layout moved to
+  `tests/demo.spec.js`, which a new project replaces. Print styles hide
+  navigation by the same landmarks.
+- **Fixed:** a unit test read the project's own `design.json` for explicit
+  palette roles and failed in any site that derives them.
+- The playbook, AGENTS.md and README describe the new flow. The full
+  rewrite of the playbook around methods comes with 0.9.1.
+
+Visual change: none on the demo site. The header's action links gained a
+`data-header-action` attribute.
+
+Checked: `composer check` here (check, 71 unit tests, PHPCS, PHPStan) and
+the browser suite at desktop and phone width (96 passed, 2 skipped: the
+demo header has no action). Then a scratch project: `new-project.php`,
+a sketch, `--apply` with a seed naming five blocks of its own and `faq`
+reused, minimal real blocks in place of the stubs including its own
+header with a `<details>` menu. `composer check` passed there, and so did
+the whole browser suite against it, header tests included.
+
 ## 0.8.2
 
 The second site built on the design step (a bike repair co-op, Bold

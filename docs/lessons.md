@@ -392,9 +392,30 @@ picks one of two directions an agent proposes, the seed (`design.json`)
 records palette, type, rhythm, shape, motif, layouts and the home page's
 story with a job per section, and the blocks have layouts to choose from.
 The check fails a site whose theme.json, parts or home page wander from the
-seed, a home page with fewer than two blocks of the site's own, and a site
+seed, and a site
 that still matches the boilerplate's frozen fingerprint on two of palette,
 type and home (0.8.0).
+
+**Blocks to place become the site.** Three sites built after the design
+step (a candle maker, a bike co-op, a letterpress studio) each passed
+every check, wrote two blocks of their own, and still read as one theme in
+three skins. Each had the same header, the same opening (eyebrow, heading,
+line of text, two links beside an empty image slot), the same full-width
+bands stacked down the page and the same footer, because the seed chose
+among the boilerplate's layouts and the playbook said to reach for its
+blocks first. The two own blocks sat inside the boilerplate's band, so
+they changed a section and not the page. Measured afterwards, no site
+block was a copy of a boilerplate block; the sameness was the page made
+from the same parts. *Here:* the boilerplate's blocks are worked examples
+of the methods. A new project keeps them in `reference/`, outside the
+running theme, so the first thing on the screen is not theirs. The seed
+starts from a concept with moves a visitor can point at; the header and
+the home page's opening are always the site's own, other sections are
+the site's own unless `reuse` gives a reason (at most a third), and each
+proposal is shown to the owner as a sketch before anything is built. The
+browser tests know a header by its landmarks and `data-header-action`,
+not by one block's class names, so a header a site writes is held to the
+same behaviour (0.9.0).
 
 **Empty image slots are part of the design.** Without real photographs, the
 same sites used grey boxes or none, and the first instinct of an agent is a

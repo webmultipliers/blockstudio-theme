@@ -6,6 +6,7 @@
 /.editorconfig      export-ignore
 /tests              export-ignore
 /docs               export-ignore
+/reference          export-ignore
 /scripts/new-project.php export-ignore
 /scripts/check.php  export-ignore
 /scripts/tokens.php export-ignore

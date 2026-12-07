@@ -85,6 +85,7 @@
 			"node_modules/**",
 			"scripts/**",
 			"tests/**",
+			"reference/**",
 			"_dist/**",
 			"playwright.config.js"
 		]

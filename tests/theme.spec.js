@@ -8,9 +8,12 @@
 // post states, the colour scheme, the phone menu and the keyboard work. Runs
 // at desktop and phone width (playwright.config.js).
 const { test, expect } = require( '@playwright/test' );
-const { axe, checkPage, fixtures, logIn, phpNoise } = require( './helpers' );
+const { axe, checkPage, fixtures, logIn, menuControl, openMenu, phpNoise, siteHeader } = require( './helpers' );
 
 const site = fixtures();
+
+// How the site uses its palettes (design.json palette.scheme, landed in theme.json).
+const SCHEME = require( '../theme.json' ).settings?.custom?.scheme ?? 'light-dark';
 
 // One URL per template, and one per voice of a shared template.
 const pages = [
@@ -41,10 +44,13 @@ for ( const entry of pages ) {
 }
 
 test( 'dark scheme: switch, persist, pass axe', async ( { page, isMobile } ) => {
+	// Only a site whose palette has a switch (design.json palette.scheme
+	// "light-dark") shows one; its header or footer places the theme toggle.
+	test.skip( 'light-dark' !== SCHEME, `The scheme is "${ SCHEME }": no switch.` );
 	await page.goto( '/', { waitUntil: 'networkidle' } );
 	if ( isMobile ) {
-		// The menu's summary, not its text: a site may have a page called Menu.
-		await page.locator( 'details.starter-menu > summary' ).click();
+		// The menu's control, not its text: a site may have a page called Menu.
+		await openMenu( page );
 	}
 	const toggle = page.locator( '.starter-theme-toggle:visible' );
 	await toggle.getByRole( 'button', { name: 'Dark' } ).click();
@@ -84,7 +90,7 @@ test( 'print: content in the light palette, no navigation or forms', async ( { p
 
 	await expect( page.locator( 'main h1' ) ).toBeVisible();
 	await expect( page.locator( '.wp-block-comment-content' ).first() ).toBeVisible();
-	for ( const hidden of [ '.starter-header nav', '.starter-theme-toggle', '.starter-post-nav', '.comment-respond' ] ) {
+	for ( const hidden of [ 'header.wp-block-template-part nav', '.starter-theme-toggle', '.starter-post-nav', '.comment-respond' ] ) {
 		await expect( page.locator( hidden ).first(), hidden ).toBeHidden();
 	}
 } );
@@ -191,7 +197,7 @@ test( 'a protected post asks for its password, then shows the post', async ( { p
 	expect( await axe( page ) ).toEqual( [] );
 } );
 
-test( 'the stylebook shows tokens, every design layout and core blocks to an editor', async ( { page } ) => {
+test( 'the stylebook shows tokens and core blocks to an editor', async ( { page } ) => {
 	await logIn( page );
 	const response = await page.goto( '/stylebook/', { waitUntil: 'networkidle' } );
 	expect( response.status() ).toBe( 200 );
@@ -201,36 +207,62 @@ test( 'the stylebook shows tokens, every design layout and core blocks to an edi
 	for ( const block of [ 'quote', 'pullquote', 'table', 'code', 'buttons', 'details', 'columns', 'search' ] ) {
 		await expect( page.locator( `.starter-stylebook-core .wp-block-${ block }` ).first() ).toBeVisible();
 	}
-	// Every layout `composer design` can choose renders, with the site's tokens.
-	const layouts = page.locator( '.starter-stylebook-layouts' );
-	for ( const layout of [ 'bar', 'centred', 'minimal' ] ) {
-		await expect( layouts.locator( `.starter-header[data-layout="${ layout }"]` ) ).toBeVisible();
-	}
-	// A header action is on screen at every width, once (the centred preview has one).
-	await expect( layouts.locator( '.starter-header[data-layout="centred"] a.wp-element-button:visible' ) ).toHaveCount( 1 );
-	for ( const layout of [ 'compact', 'columns', 'statement' ] ) {
-		await expect( layouts.locator( `.starter-footer[data-layout="${ layout }"]` ) ).toBeVisible();
-	}
-	for ( const layout of [ 'stack', 'split', 'cover', 'statement' ] ) {
-		await expect( page.locator( `.starter-hero[data-layout="${ layout }"]` ) ).toBeVisible();
-	}
-	for ( const block of [ 'steps', 'media', 'quote', 'gallery', 'placeholder' ] ) {
-		await expect( page.locator( `.starter-${ block }` ).first() ).toBeVisible();
-	}
-	await expect( page.locator( '.starter-section[data-layout="split"]' ).first() ).toBeVisible();
 	expect( await axe( page, [ '#wpadminbar' ] ) ).toEqual( [] );
 } );
 
-test( 'phone menu opens, and Escape closes it', async ( { page, isMobile } ) => {
-	test.skip( ! isMobile, 'The menu folds only below the lg breakpoint.' );
-	await page.goto( '/', { waitUntil: 'networkidle' } );
-	const menu = page.locator( 'details.starter-menu' );
-	await menu.locator( 'summary' ).click();
-	await expect( menu ).toHaveAttribute( 'open', '' );
-	await expect( menu.locator( 'a, button' ).first() ).toBeVisible();
-	await page.keyboard.press( 'Escape' );
-	await expect( menu ).not.toHaveAttribute( 'open', '' );
-	await expect( menu.locator( 'summary' ) ).toBeFocused();
+// The header, whatever block a site wrote for it (tests/helpers.js has the
+// contract). A header that cannot meet it adapts these tests in the site's
+// own spec, with a comment saying what changed and why; none is skipped
+// silently.
+test.describe( 'the header', () => {
+	test( 'is the banner, and names its navigation', async ( { page } ) => {
+		await page.goto( '/', { waitUntil: 'networkidle' } );
+		await expect( page.getByRole( 'banner' ) ).toHaveCount( 1 );
+		const navs = siteHeader( page ).locator( 'nav' );
+		expect( await navs.count(), 'the header has a <nav>' ).toBeGreaterThan( 0 );
+		const unnamed = await navs.evaluateAll( ( all ) => all.filter( ( nav ) => ! nav.getAttribute( 'aria-label' ) && ! nav.getAttribute( 'aria-labelledby' ) ).length );
+		expect( unnamed, 'a <nav> in the header without a name' ).toBe( 0 );
+	} );
+
+	test( 'a folded menu opens, shows its links, and Escape closes it', async ( { page } ) => {
+		await page.goto( '/', { waitUntil: 'networkidle' } );
+		const control = menuControl( page );
+		const link = siteHeader( page ).locator( 'nav a:visible' ).first();
+		if ( ! ( await control.count() ) ) {
+			// Nothing folds at this width: the links are simply there.
+			await expect( link ).toBeVisible();
+			return;
+		}
+		await control.click();
+		await expect( link ).toBeVisible();
+		await page.keyboard.press( 'Escape' );
+		await expect( siteHeader( page ).locator( 'details[open], button[aria-expanded="true"]' ) ).toHaveCount( 0 );
+		await expect( control ).toBeFocused();
+	} );
+
+	test( 'the main action is on screen without opening the menu', async ( { page } ) => {
+		await page.goto( '/', { waitUntil: 'networkidle' } );
+		const actions = siteHeader( page ).locator( '[data-header-action]' );
+		test.skip( ! ( await actions.count() ), 'This site puts no action in its header.' );
+		await expect( siteHeader( page ).locator( '[data-header-action]:visible' ) ).toHaveCount( 1 );
+		const tag = await siteHeader( page ).locator( '[data-header-action]:visible' ).evaluate( ( el ) => el.tagName );
+		expect( [ 'A', 'BUTTON' ], 'the action is a link or a button' ).toContain( tag );
+	} );
+
+	test.describe( 'without JavaScript', () => {
+		test.use( { javaScriptEnabled: false } );
+
+		test( 'the links can still be reached', async ( { page } ) => {
+			await page.goto( '/' );
+			const folded = siteHeader( page ).locator( 'details > summary:visible' ).first();
+			if ( await folded.count() ) {
+				await folded.click();
+			}
+			// A button with aria-expanded needs JavaScript; a header that folds
+			// its menu behind one must show the links some other way without it.
+			await expect( siteHeader( page ).locator( 'nav a:visible' ).first() ).toBeVisible();
+		} );
+	} );
 } );
 
 // Axe cannot see keyboard behaviour; these can. Reduced motion, so focus

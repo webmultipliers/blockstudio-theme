@@ -80,11 +80,13 @@ final class DesignTest extends TestCase {
 	}
 
 	public function test_explicit_roles_win_and_are_not_reported_as_moved(): void {
-		$seed = self::read( 'design.json' );
+		// Not the project's design.json: a site's seed usually derives its roles.
+		$seed                     = self::seed( 'quiet', '#1d4ed8' );
+		$seed['palette']['roles'] = [ 'base' => '#ffffff', 'surface' => '#f4f4f5', 'contrast' => '#18181b', 'muted' => '#52525b', 'line' => '#e4e4e7', 'primary' => '#1d4ed8', 'on-primary' => '#ffffff', 'accent' => '#b45309' ];
 
 		$palette = Design\palette( $seed );
 
-		$this->assertSame( $seed['palette']['roles']['accent'], $palette['light']['accent'] );
+		$this->assertSame( '#b45309', $palette['light']['accent'] );
 		$this->assertSame( [], $palette['notes'] );
 	}
 
@@ -220,7 +222,7 @@ final class DesignTest extends TestCase {
 			// The home entries come from the arc and the agent's jobs, not the direction.
 			$problems = array_filter(
 				Design\problems( self::seed( $name, '#2563eb' ), self::directions(), $catalogue ),
-				static fn ( string $problem ): bool => ! str_starts_with( $problem, 'home.entries' )
+				static fn ( string $problem ): bool => ! preg_match( '/^(home\.entries|concept\.|header\.block|footer\.block)/', $problem )
 			);
 			$this->assertSame( [], array_values( $problems ), $name );
 			$seed = self::seed( $name, '#2563eb' );
@@ -279,5 +281,210 @@ final class DesignTest extends TestCase {
 			$sizes = array_column( Design\font_sizes( self::seed( $name, '#2563eb' ) ), 'size' );
 			$this->assertNotSame( $baseline['sizes'], $sizes, "$name produces the boilerplate's sizes: a scale in the seed should change them." );
 		}
+	}
+
+	/**
+	 * A designed site's seed, as an agent writes it for a letterpress studio.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function designed(): array {
+		$seed            = self::seed( 'editorial', '#1f4d36' );
+		$seed['concept'] = [
+			'idea'  => 'A printer\'s specimen sheet.',
+			'moves' => [
+				[ 'what' => 'Crop marks at the four corners', 'where' => 'home#open', 'block' => 'specimen-opening' ],
+				[ 'what' => 'A debossed wordmark', 'where' => 'header', 'block' => 'masthead' ],
+				[ 'what' => 'Paper stocks shown as swatches', 'where' => 'paper', 'block' => 'paper-swatches' ],
+			],
+		];
+		$seed['header']  = [ 'block' => 'masthead', 'action' => true ];
+		$seed['footer']  = [ 'block' => 'colophon' ];
+		$seed['reuse']   = [ 'faq' => 'Plain questions; the disclosure is exactly right.' ];
+		$seed['home']    = [
+			'entries' => [
+				[ 'id' => 'open', 'block' => 'specimen-opening', 'job' => 'Shows a couple that every sheet is printed by hand.' ],
+				[ 'id' => 'work', 'block' => 'editions-index', 'job' => 'Lets a visitor find their kind of commission.' ],
+				[ 'id' => 'questions', 'block' => 'faq', 'job' => 'Answers what people ask before ordering.' ],
+			],
+		];
+		$seed['pages']   = [
+			[ 'slug' => 'paper', 'title' => 'Paper', 'purpose' => 'The stocks.' ],
+			[ 'slug' => 'editions', 'title' => 'Editions', 'purpose' => 'The work.', 'shares' => 'The index is what this page is for.' ],
+			[ 'slug' => 'order', 'title' => 'Order', 'purpose' => 'How to begin.', 'plain' => 'What to send and one link.' ],
+		];
+		return $seed;
+	}
+
+	/**
+	 * The files of a theme that matches designed().
+	 *
+	 * @return array{blocks: list<string>, home: list<array{block: string, layout: string, top: string}>, header: list<string>, footer: list<string>, pages: array<string, list<string>>, header_source: string, jobs: array<string, string>}
+	 */
+	private static function site(): array {
+		return [
+			'blocks'        => [ 'masthead', 'colophon', 'specimen-opening', 'editions-index', 'paper-swatches', 'faq', 'brand', 'list-intro' ],
+			'home'          => [
+				[ 'block' => 'specimen-opening', 'layout' => '', 'top' => 'specimen-opening' ],
+				[ 'block' => 'editions-index', 'layout' => '', 'top' => 'editions-index' ],
+				[ 'block' => 'faq', 'layout' => '', 'top' => 'faq' ],
+			],
+			'header'        => [ 'masthead' ],
+			'footer'        => [ 'colophon' ],
+			'pages'         => [
+				'home'     => [ 'specimen-opening', 'editions-index', 'faq' ],
+				'paper'    => [ 'paper-swatches' ],
+				'editions' => [ 'editions-index' ],
+				'order'    => [],
+				'blog'     => [],
+			],
+			'header_source' => '<a data-header-action href="/order/">Start</a>',
+			'jobs'          => array_map( static fn ( $entry ): string => Design\str( (array) $entry, 'job' ), self::read( 'scripts/design/reference.json' ) ),
+		];
+	}
+
+	public function test_a_designed_seed_and_its_theme_pass(): void {
+		$this->assertSame( [], Design\problems( self::designed(), self::directions(), self::read( 'scripts/design/fonts.json' ) ) );
+		$this->assertSame( [], Design\site_problems( self::designed(), self::site() ) );
+	}
+
+	public function test_a_move_names_a_visible_thing_a_place_and_a_block(): void {
+		$seed                        = self::designed();
+		$seed['concept']['moves'][0] = 'Warm, inviting sections';
+		$seed['concept']['moves'][1] = [ 'what' => 'A friendly opening', 'block' => 'masthead' ];
+		$seed['concept']['moves'][2] = [ 'what' => 'Swatches', 'where' => 'somewhere nice', 'block' => 'paper-swatches' ];
+		$problems                    = implode( "\n", Design\concept_problems( $seed ) );
+
+		$this->assertStringContainsString( 'concept.moves[0] ("Warm, inviting sections") lacks what, where, block', $problems );
+		$this->assertStringContainsString( 'concept.moves[1] ("A friendly opening") lacks where', $problems );
+		$this->assertStringContainsString( 'concept.moves[2] ("Swatches") is at "somewhere nice"', $problems );
+
+		$seed['concept']['moves'] = array_slice( self::designed()['concept']['moves'], 0, 2 );
+		$this->assertStringContainsString( 'concept.moves has 2 move(s)', implode( "\n", Design\concept_problems( $seed ) ) );
+
+		$seed                        = self::designed();
+		$seed['concept']['moves'][0] = [ 'what' => 'Crop marks', 'where' => 'home#nowhere', 'block' => 'specimen-opening' ];
+		$this->assertStringContainsString( 'no section with that id', implode( "\n", Design\concept_problems( $seed ) ) );
+	}
+
+	public function test_the_header_is_always_the_sites_own_and_reuse_needs_a_reason(): void {
+		$seed                    = self::designed();
+		$seed['header']['block'] = 'site-header';
+		$seed['reuse']           = [ 'faq' => '', 'site-header' => 'It is fine.', 'brand' => 'No.' ];
+		$problems                = implode( "\n", Design\concept_problems( $seed ) );
+
+		$this->assertStringContainsString( 'A site\'s header is always its own', $problems );
+		$this->assertStringContainsString( 'reuse.faq needs its reason', $problems );
+		$this->assertStringContainsString( 'reuse.site-header: only', $problems );
+		$this->assertStringContainsString( 'reuse.brand: only', $problems );
+
+		$seed          = self::designed();
+		$seed['reuse'] = [];
+		$this->assertStringContainsString( 'blockstudio/faq/ is the boilerplate\'s block, used unchanged, with no reason', implode( "\n", Design\site_problems( $seed, self::site() ) ) );
+	}
+
+	public function test_sections_are_counted_by_their_top_level_block(): void {
+		$seed = self::designed();
+		$site = self::site();
+
+		// The opening is a reference block.
+		$site['blocks'][] = 'hero';
+		$seed['reuse']   += [ 'hero' => 'Reason.' ];
+		$site['home'][0]  = [ 'block' => 'hero', 'layout' => 'stack', 'top' => 'hero' ];
+		$problems         = implode( "\n", Design\site_problems( $seed, $site ) );
+		$this->assertStringContainsString( 'the home page opens with "hero"', $problems );
+		$this->assertStringContainsString( '2 of 3 home sections are not this site\'s own', $problems );
+
+		// A site block wrapped in the boilerplate's band is the band's section.
+		$site             = self::site();
+		$site['home'][1]  = [ 'block' => 'editions-index', 'layout' => '', 'top' => 'section' ];
+		$this->assertStringContainsString( '2 of 3 home sections are not this site\'s own (editions-index inside the boilerplate\'s section, faq)', implode( "\n", Design\site_problems( $seed, $site ) ) );
+
+		// One reference section in three is within the third.
+		$this->assertSame( [], Design\site_problems( self::designed(), self::site() ) );
+	}
+
+	public function test_a_job_is_not_a_reference_blocks_job(): void {
+		$seed                               = self::designed();
+		$seed['home']['entries'][1]['job'] = 'A numbered process';
+		$this->assertStringContainsString( 'home.entries[1] (editions-index) has the job of the boilerplate\'s steps, word for word', implode( "\n", Design\site_problems( $seed, self::site() ) ) );
+	}
+
+	public function test_a_move_is_where_it_says(): void {
+		$site                   = self::site();
+		$site['pages']['paper'] = [];
+		$site['header']         = [];
+		$seed                   = self::designed();
+		$seed['pages'][0]      += [ 'plain' => 'Short.' ];
+		$problems               = implode( "\n", Design\site_problems( $seed, $site ) );
+
+		$this->assertStringContainsString( 'concept.moves[2] ("Paper stocks shown as swatches") is on the paper page, carried by "paper-swatches", but pages/paper does not place that block', $problems );
+		$this->assertStringContainsString( 'parts/header does not place header.block ("masthead")', $problems );
+
+		$seed                                 = self::designed();
+		$seed['concept']['moves'][0]['block'] = 'editions-index';
+		$this->assertStringContainsString( 'is at home#open, carried by "editions-index", but that section\'s block is "specimen-opening"', implode( "\n", Design\site_problems( $seed, self::site() ) ) );
+	}
+
+	public function test_a_page_has_a_section_of_the_sites_or_says_why_not(): void {
+		$seed = self::designed();
+		unset( $seed['pages'][2]['plain'], $seed['pages'][1]['shares'] );
+		$site                   = self::site();
+		$site['pages']['about'] = [ 'faq' ];
+		$problems               = implode( "\n", Design\site_problems( $seed, $site ) );
+
+		$this->assertStringContainsString( 'pages/order has no section from a block of this site\'s', $problems );
+		$this->assertStringContainsString( 'pages/about has no section from a block of this site\'s', $problems, 'A reference block is not a section of the site\'s.' );
+		$this->assertStringContainsString( 'pages/editions places editions-index, also on the home page', $problems );
+		$this->assertStringNotContainsString( 'pages/blog', $problems );
+	}
+
+	public function test_the_header_action_carries_its_attribute(): void {
+		$site                  = self::site();
+		$site['header_source'] = '<a href="/order/">Start</a>';
+		$this->assertStringContainsString( 'data-header-action', implode( "\n", Design\site_problems( self::designed(), $site ) ) );
+	}
+
+	public function test_sections_report_the_top_level_block_and_placed_finds_every_block(): void {
+		$source = '<bs:starter-opening /><bs:starter-section tone="base"><bs:starter-ticket /></bs:starter-section><bs:starter-ticket><bs:starter-cta /></bs:starter-ticket>';
+		$this->assertSame(
+			[ 'opening', 'section', 'ticket' ],
+			array_column( Design\sections( $source, 'starter' ), 'top' )
+		);
+		$this->assertSame( [ 'opening', 'ticket', 'ticket' ], array_column( Design\sections( $source, 'starter' ), 'block' ) );
+		$this->assertSame( [ 'opening', 'section', 'ticket', 'cta' ], Design\placed( $source, 'starter' ) );
+	}
+
+	public function test_arcs_give_jobs_and_no_blocks(): void {
+		foreach ( self::read( 'scripts/design/arcs.json' ) as $name => $arc ) {
+			foreach ( (array) Design\get( (array) $arc, 'entries' ) as $entry ) {
+				$this->assertSame( [ 'id', 'job' ], array_keys( (array) $entry ), (string) $name );
+			}
+		}
+	}
+
+	public function test_new_project_moves_the_reference_blocks_and_their_components(): void {
+		$script = (string) file_get_contents( STARTER_PATH . '/scripts/new-project.php' );
+		$this->assertSame( 1, preg_match( '/\$reference = \[ ([^\]]+) \];/', $script, $m ) );
+		$moved = array_map( static fn ( string $name ): string => trim( $name, " '" ), explode( ',', $m[1] ) );
+		$want  = array_values( array_unique( array_merge( Design\REFERENCE, ...array_values( Design\NEEDS ) ) ) );
+		sort( $moved );
+		sort( $want );
+		$this->assertSame( $want, $moved );
+		foreach ( Design\REFERENCE as $block ) {
+			$this->assertArrayHasKey( $block, self::read( 'scripts/design/reference.json' ), $block );
+		}
+	}
+
+	public function test_a_sketch_stylesheet_carries_the_proposals_tokens(): void {
+		$seed  = self::designed();
+		$theme = Design\apply( self::read( 'theme.json' ), Design\tokens( $seed, self::read( 'scripts/design/fonts.json' ) ) );
+		$css   = Design\sketch_css( $theme, '../../scripts/design/fonts' );
+
+		$this->assertStringContainsString( '--wp--preset--color--primary: #1f4d36;', $css );
+		$this->assertStringContainsString( '--wp--preset--font-family--display: "Newsreader"', $css );
+		$this->assertStringContainsString( 'url("../../scripts/design/fonts/newsreader/newsreader-latin-variable-normal.woff2")', $css );
+		$this->assertStringContainsString( '--wp--preset--spacing--', $css );
+		$this->assertStringContainsString( '.dark {', $css );
 	}
 }
