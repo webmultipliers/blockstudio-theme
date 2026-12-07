@@ -119,7 +119,7 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | `blockstudio.json` | Blockstudio settings: Tailwind, block tags (`starter/*`, `core/*`), assets compiled into the cache directory, editor policy, the PHPStan preset. |
 | `inc/tokens.php` | `Starter\Tokens`: typed reads of theme.json (palette, sizes, spacing, radii, shadows, breakpoints, dark palette, fonts), the Tailwind `@theme` block and WCAG contrast maths. No WordPress calls, so the scripts share it. |
 | `inc/blockstudio.php` | The wp-admin notice when Blockstudio is missing or too old; moves Blockstudio's cache to the temp directory on read-only hosts (WordPress VIP). |
-| `inc/blocks.php` | Helpers block templates share (values, never classes), beside the field groups in `blockstudio/fields/`. |
+| `inc/blocks.php` | Helpers block templates read their fields through (text, repeater rows, links, files, band values, fragment ids): values, never classes. |
 | `inc/setup.php` | Theme supports, translations (`languages/`, pattern titles), the block and pattern categories, font preloading. |
 | `inc/tailwind.php` | Feeds `tailwind.css` to Blockstudio without Preflight, utilities unlayered, optional prefix. |
 | `inc/color-scheme.php` | Light, dark, system: the pre-paint script and the preset overrides (screens only; paper is light). |
@@ -143,12 +143,12 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | `tests/theme.spec.js` | Browser checks of the theme that hold on any site (Playwright + axe, keyboard). Keep it in a new project. |
 | `tests/demo.spec.js` | Browser checks of the sample pages. Replace it in a new project. |
 | `tests/helpers.js` | `checkPage()`, axe and login, shared by both. |
-| `tests/php/`, `phpunit.xml.dist` | Unit tests for pure PHP (`composer test`): `inc/tokens.php` today. Keep them in a new project. |
+| `tests/php/`, `phpunit.xml.dist` | Unit tests for pure PHP (`composer test`): `inc/tokens.php` and `inc/blocks.php`. Keep them in a new project. |
 | `tests/lighthouse.mjs`, `tests/lighthouse-budget.json` | The Lighthouse budget CI holds the theme to: scores, Core Web Vitals, bytes per resource type. |
 | `.wp-env.json`, `tests/wp-env-setup.sh` | The local site (`npm run env:start`): CI's WordPress and PHP, theme development mode, pages and test content set up on start. |
 | `tests/global-setup.js` | Logs Playwright in once, for the checks that need an editor. |
 | `tests/router.php` | Router for PHP's built-in server, so missing files reach WordPress as on a real server. |
-| `tests/fixtures.sh` | Test content the theme checks need (posts with comments, closed comments and a password, sticky and dated posts, a category, tag, author, image and full-width page) and `tests/fixtures.json`, the URLs they cannot guess. Idempotent. |
+| `tests/fixtures.sh` | Test content the theme checks need (posts with comments, closed comments and a password, sticky and dated posts, a category, tag, author, image, a plain page and a full-width page) and `tests/fixtures.json`, the URLs they cannot guess. Idempotent. |
 | `docs/lessons.md` | What the five themes taught, and what this theme does about each. |
 | `docs/playbook.md` | How an agent turns a site brief into a site: the rails, the order of work, the blocks and patterns to reach for. |
 | `docs/runbook.md` | Field renames, page renames and removals, drift, the staging reset, rollback. |

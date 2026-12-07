@@ -17,9 +17,14 @@
  * synced patterns and Site Editor customizations.
  *
  * `repeater.field` renames a field inside every row of a repeater. A block
- * that already has the new key keeps it and only loses the old one. Each
- * changed post is saved through wp_update_post(), so it gets a revision to
- * go back to. Without apply nothing is written.
+ * that already has the new key keeps it and only loses the old one; the
+ * counts below say "changed" because they include those. Each changed post
+ * is saved through wp_update_post(), so it gets a revision to go back to
+ * where its post type keeps revisions (posts, pages, synced patterns,
+ * templates and parts do; check a custom post type). The post's blocks are
+ * parsed and serialized again, which can rewrite the JSON of unrelated
+ * blocks in an equivalent form (key order, escaping); the content is the
+ * same. Without apply nothing is written.
  *
  * Order: ship the block.json change, the template that reads the new name
  * and the renamed sources in pages/ and bs-patterns/ together; after the
@@ -53,7 +58,8 @@ if ( count( $starter_rename_from_path ) !== count( $starter_rename_to_path ) || 
 }
 
 /**
- * Rename one key in an attributes array. Returns the number of values moved.
+ * Rename one key in an attributes array. Returns the number of values
+ * changed: moved, or dropped where the new key already had a value.
  *
  * @param array<mixed> $attributes Block attributes (`blockstudio.attributes`).
  * @param string[]     $from       Old path: [ field ] or [ repeater, field ].
@@ -163,7 +169,7 @@ do {
 
 		++$starter_rename_posts;
 		$starter_rename_total += $starter_rename_moved;
-		WP_CLI::log( sprintf( '%s %d (%s, %s): %d value(s)', $starter_rename_apply ? 'Updated' : 'Would update', $starter_rename_post->ID, $starter_rename_post->post_type, $starter_rename_post->post_name, $starter_rename_moved ) );
+		WP_CLI::log( sprintf( '%s %d (%s, %s): %d value(s) changed', $starter_rename_apply ? 'Updated' : 'Would update', $starter_rename_post->ID, $starter_rename_post->post_type, $starter_rename_post->post_name, $starter_rename_moved ) );
 
 		if ( $starter_rename_apply ) {
 			$starter_rename_result = wp_update_post(
@@ -185,7 +191,7 @@ do {
 WP_CLI::success(
 	sprintf(
 		'%s %d value(s) of %s %s → %s in %d post(s).%s',
-		$starter_rename_apply ? 'Moved' : 'Would move',
+		$starter_rename_apply ? 'Changed' : 'Would change',
 		$starter_rename_total,
 		$starter_rename_block,
 		$starter_rename_from,

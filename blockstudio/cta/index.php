@@ -11,7 +11,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$starter_cta_links = array_filter(
+$starter_cta_heading = \Starter\Blocks\text( $a, 'heading' );
+$starter_cta_text    = \Starter\Blocks\text( $a, 'text' );
+$starter_cta_links   = array_filter(
 	[
 		'primary'   => \Starter\Blocks\link_value( $a, 'primary' ),
 		'secondary' => \Starter\Blocks\link_value( $a, 'secondary' ),
@@ -19,10 +21,12 @@ $starter_cta_links = array_filter(
 );
 ?>
 <div useBlockProps class="starter-cta mx-auto flex max-w-content flex-col items-center gap-s text-center">
-	<h2 class="m-0 text-balance"><?php echo esc_html( $a['heading'] ); ?></h2>
+	<?php if ( '' !== $starter_cta_heading ) : ?>
+		<h2 class="m-0 text-balance"><?php echo esc_html( $starter_cta_heading ); ?></h2>
+	<?php endif; ?>
 
-	<?php if ( '' !== trim( $a['text'] ) ) : ?>
-		<p class="m-0 text-large"><?php echo esc_html( $a['text'] ); ?></p>
+	<?php if ( '' !== $starter_cta_text ) : ?>
+		<p class="m-0 text-large"><?php echo esc_html( $starter_cta_text ); ?></p>
 	<?php endif; ?>
 
 	<?php if ( $starter_cta_links ) : ?>

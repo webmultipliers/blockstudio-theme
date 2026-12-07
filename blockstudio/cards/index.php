@@ -16,15 +16,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$starter_cards_items   = array_filter(
-	$a['items'],
-	static fn ( array $item ): bool => '' !== trim( $item['title'] )
-);
-$starter_cards_columns = in_array( $a['columns'], [ '2', '3', '4' ], true ) ? $a['columns'] : '3';
+$starter_cards_items   = \Starter\Blocks\rows( $a, 'items', 'title' );
+$starter_cards_heading = \Starter\Blocks\text( $a, 'heading' );
+$starter_cards_columns = \Starter\Blocks\text( $a, 'columns' );
+$starter_cards_columns = in_array( $starter_cards_columns, [ '2', '3', '4' ], true ) ? $starter_cards_columns : '3';
 ?>
 <div useBlockProps class="starter-cards flex flex-col gap-m">
-	<?php if ( '' !== trim( $a['heading'] ) ) : ?>
-		<h2 class="m-0"><?php echo esc_html( $a['heading'] ); ?></h2>
+	<?php if ( '' !== $starter_cards_heading ) : ?>
+		<h2 class="m-0"><?php echo esc_html( $starter_cards_heading ); ?></h2>
 	<?php endif; ?>
 
 	<?php if ( $starter_cards_items ) : ?>
@@ -41,13 +40,13 @@ $starter_cards_columns = in_array( $a['columns'], [ '2', '3', '4' ], true ) ? $a
 					<div class="flex flex-1 flex-col gap-2 p-m">
 						<h3 class="m-0 text-large">
 							<?php if ( $starter_cards_link ) : ?>
-								<a class="text-contrast no-underline outline-none after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:after:outline-2 focus-visible:after:outline-offset-[-4px] focus-visible:after:outline-primary focus-visible:after:outline-solid" href="<?php echo esc_url( $starter_cards_link['url'] ); ?>"<?php echo $starter_cards_link['blank'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $starter_cards_item['title'] ); ?></a>
+								<a class="text-contrast no-underline outline-none after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:after:outline-2 focus-visible:after:outline-offset-[-4px] focus-visible:after:outline-primary focus-visible:after:outline-solid" href="<?php echo esc_url( $starter_cards_link['url'] ); ?>"<?php echo $starter_cards_link['blank'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( \Starter\Blocks\text( $starter_cards_item, 'title' ) ); ?></a>
 							<?php else : ?>
-								<?php echo esc_html( $starter_cards_item['title'] ); ?>
+								<?php echo esc_html( \Starter\Blocks\text( $starter_cards_item, 'title' ) ); ?>
 							<?php endif; ?>
 						</h3>
-						<?php if ( '' !== trim( $starter_cards_item['text'] ) ) : ?>
-							<p class="m-0 text-muted"><?php echo esc_html( $starter_cards_item['text'] ); ?></p>
+						<?php if ( '' !== \Starter\Blocks\text( $starter_cards_item, 'text' ) ) : ?>
+							<p class="m-0 text-muted"><?php echo esc_html( \Starter\Blocks\text( $starter_cards_item, 'text' ) ); ?></p>
 						<?php endif; ?>
 					</div>
 				</li>

@@ -10,23 +10,21 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$starter_features_items = array_filter(
-	$a['items'],
-	static fn ( array $item ): bool => '' !== trim( $item['title'] )
-);
+$starter_features_items   = \Starter\Blocks\rows( $a, 'items', 'title' );
+$starter_features_heading = \Starter\Blocks\text( $a, 'heading' );
 ?>
 <div useBlockProps class="starter-features flex flex-col gap-m">
-	<?php if ( '' !== trim( $a['heading'] ) ) : ?>
-		<h2 class="m-0"><?php echo esc_html( $a['heading'] ); ?></h2>
+	<?php if ( '' !== $starter_features_heading ) : ?>
+		<h2 class="m-0"><?php echo esc_html( $starter_features_heading ); ?></h2>
 	<?php endif; ?>
 
 	<?php if ( $starter_features_items ) : ?>
 		<ul class="m-0 grid list-none gap-s p-0 md:grid-cols-2 lg:grid-cols-3">
 			<?php foreach ( $starter_features_items as $starter_features_item ) : ?>
 				<li class="flex flex-col gap-2 rounded-lg border border-solid border-line bg-base p-m">
-					<h3 class="m-0 text-large"><?php echo esc_html( $starter_features_item['title'] ); ?></h3>
-					<?php if ( '' !== trim( $starter_features_item['text'] ) ) : ?>
-						<p class="m-0 text-muted"><?php echo esc_html( $starter_features_item['text'] ); ?></p>
+					<h3 class="m-0 text-large"><?php echo esc_html( \Starter\Blocks\text( $starter_features_item, 'title' ) ); ?></h3>
+					<?php if ( '' !== \Starter\Blocks\text( $starter_features_item, 'text' ) ) : ?>
+						<p class="m-0 text-muted"><?php echo esc_html( \Starter\Blocks\text( $starter_features_item, 'text' ) ); ?></p>
 					<?php endif; ?>
 				</li>
 			<?php endforeach; ?>

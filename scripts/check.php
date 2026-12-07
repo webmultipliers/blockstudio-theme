@@ -129,7 +129,7 @@ $sources = array_merge(
 foreach ( $sources as $path ) {
 	$src = (string) file_get_contents( $path );
 	preg_match_all( '#<bs:([a-z0-9-]+)#', $src, $tags );
-	preg_match_all( '#<block\s+name="([^"]+)"#', $src, $named );
+	preg_match_all( '#<block\s+name=["\']([^"\']+)["\']#', $src, $named );
 	$used = $named[1];
 
 	foreach ( $tags[1] as $tag ) {
@@ -145,6 +145,16 @@ foreach ( $sources as $path ) {
 		} elseif ( isset( $components[ $name ] ) ) {
 			$fail( $path, "places \"$name\", a component. Components render only through bs_render_block(); here it would print nothing." );
 		}
+	}
+}
+
+// Templates and parts are compiled once into block markup, so words written
+// in them are never translated. Text a visitor reads comes from a block.
+// (Pages and patterns hold a site's own copy, so they may.)
+foreach ( $files( '#^(templates|parts)/.+\.(php|html)$#' ) as $path ) {
+	$words = trim( (string) preg_replace( [ '#<!--.*?-->#s', '#<[^>]*>#s' ], ' ', (string) file_get_contents( $path ) ) );
+	if ( '' !== $words ) {
+		$fail( $path, 'has text outside its tags ("' . mb_substr( (string) preg_replace( '/\s+/', ' ', $words ), 0, 40 ) . '"), which a translated site would still show in English. Let a block print it through __().' );
 	}
 }
 
@@ -252,14 +262,16 @@ foreach ( $files( '#^blockstudio/.+\.php$#' ) as $path ) {
 }
 
 // 11. PHP that WordPress executes is guarded; markup Blockstudio parses is not PHP.
-foreach ( $files( '#^(inc/.+|blockstudio/.+/index|blockstudio/.+/init[^/]*|functions)\.php$#' ) as $path ) {
+foreach ( $files( '#^(inc/.+|blockstudio/.+|functions)\.php$#' ) as $path ) {
 	if ( ! str_contains( (string) file_get_contents( $path ), "defined( 'ABSPATH' ) || exit;" ) ) {
 		$fail( $path, "missing defined( 'ABSPATH' ) || exit;" );
 	}
 }
-// Tools in scripts/ and tests/ sit in the theme folder, so a host that
-// deploys the repository serves them over the web. Each one runs only from
-// WP-CLI (the ABSPATH guard) or the command line (a PHP_SAPI check).
+// Tools at the top of scripts/ and tests/ sit in the theme folder, so a host
+// that deploys the repository serves them over the web. Each one runs only
+// from WP-CLI (the ABSPATH guard) or the command line (a PHP_SAPI check).
+// tests/php/ holds PHPUnit classes and their bootstrap, which do nothing
+// when requested.
 foreach ( $files( '#^(scripts|tests)/[^/]+\.php$#' ) as $path ) {
 	$code = (string) file_get_contents( $path );
 	if ( ! str_contains( $code, "defined( 'ABSPATH' ) || exit;" ) && ! preg_match( "/'cli(-server)?' !== PHP_SAPI/", $code ) ) {
@@ -291,6 +303,8 @@ foreach ( [ 'color.palette', 'typography.fontSizes', 'typography.fontFamilies', 
 	}
 }
 
+$functions_php = (string) file_get_contents( "$root/functions.php" );
+
 // 14. inc/ follows the bootstrap pattern: one namespace per file under the
 // theme's root namespace, and nothing hooked while the file loads, so
 // functions.php is the whole map of what runs.
@@ -302,13 +316,17 @@ foreach ( $files( '#^inc/.+\.php$#' ) as $path ) {
 	if ( preg_match( '/^(add_action|add_filter|remove_action|remove_filter)\s*\(/m', $code ) ) {
 		$fail( $path, 'hooks into WordPress while loading. Add hooks inside its bootstrap() and call that from functions.php.' );
 	}
+	// A bootstrap() nobody calls leaves every hook in the file dead, silently.
+	if ( preg_match( '/^function bootstrap\(/m', $code ) && preg_match( '/^namespace (Starter\\\\[A-Za-z_\\\\]+);$/m', $code, $namespace ) && ! str_contains( $functions_php, $namespace[1] . '\\bootstrap();' ) ) {
+		$fail( $path, "has a bootstrap() that functions.php never calls. Add {$namespace[1]}\\bootstrap(); there." );
+	}
 }
 
 // 15. Interactivity stores take the block's own name, so a store and the
 // block that owns it can always be found from each other.
 foreach ( $files( '#^blockstudio/[^/]+/script\.js$#' ) as $path ) {
 	$block = $ns . '/' . basename( dirname( $path ) );
-	if ( preg_match_all( "/\bstore\(\s*'([^']+)'/", (string) file_get_contents( $path ), $stores ) ) {
+	if ( preg_match_all( '/\bstore\(\s*[\'"]([^\'"]+)[\'"]/', (string) file_get_contents( $path ), $stores ) ) {
 		foreach ( $stores[1] as $store ) {
 			if ( $store !== $block ) {
 				$fail( $path, "store \"$store\" should be named \"$block\", after its block." );
@@ -347,6 +365,19 @@ if ( is_file( $wp_env ) && '' !== $ci ) {
 	}
 	if ( '' === $ci_php || $env_php !== $ci_php ) {
 		$fail( $wp_env, "phpVersion is \"$env_php\"; CI's browser job runs PHP $ci_php." );
+	}
+}
+
+// 18. Every template is visited by tests/theme.spec.js (a `template: 'slug'`
+// entry), so a template no check has rendered cannot merge.
+$theme_spec = "$root/tests/theme.spec.js";
+if ( is_file( $theme_spec ) ) {
+	$theme_spec_text = (string) file_get_contents( $theme_spec );
+	foreach ( glob( "$root/templates/*", GLOB_ONLYDIR ) ?: [] as $dir ) {
+		$slug = basename( $dir );
+		if ( ! preg_match( "/template: '" . preg_quote( $slug, '/' ) . "[':]/", $theme_spec_text ) ) {
+			$fail( $dir, "tests/theme.spec.js has no entry with template: '$slug'. Add a URL that renders it to its list." );
+		}
 	}
 }
 

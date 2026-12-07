@@ -25,14 +25,15 @@ if ( ! $starter_meta_id || 'post' !== get_post_type( $starter_meta_id ) ) {
 	return;
 }
 
-$starter_meta_tags_only = 'tags' === $a['context'];
+$starter_meta_context   = \Starter\Blocks\text( $a, 'context' );
+$starter_meta_tags_only = 'tags' === $starter_meta_context;
 $starter_meta_tags      = $starter_meta_tags_only ? get_the_tags( $starter_meta_id ) : false;
 
 if ( $starter_meta_tags_only && ( ! is_array( $starter_meta_tags ) || ! $starter_meta_tags ) ) {
 	return;
 }
 
-$starter_meta_list   = 'list' === $a['context'];
+$starter_meta_list   = 'list' === $starter_meta_context;
 $starter_meta_pinned = $starter_meta_list && is_home() && ! is_paged() && is_sticky( $starter_meta_id );
 $starter_meta_author = $starter_meta_tags_only ? 0 : (int) get_post_field( 'post_author', $starter_meta_id );
 $starter_meta_cats   = $starter_meta_list || $starter_meta_tags_only ? [] : get_the_category( $starter_meta_id );
