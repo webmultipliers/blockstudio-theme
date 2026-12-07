@@ -10,7 +10,8 @@
 	"require-dev": {
 		"automattic/vipwpcs": "^3.0",
 		"blockstudio/phpstan": "^0.1.16",
-		"dealerdirect/phpcodesniffer-composer-installer": "^1.0"
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"phpunit/phpunit": "^11.5"
 	},
 	"config": {
 		"sort-packages": true,
@@ -27,8 +28,10 @@
 		"analyse": "blockstudio-phpstan -- --no-progress",
 		"repo-check": "@php scripts/check.php",
 		"agents": "blockstudio-agents --output docs/blockstudio-contract.md",
+		"test": "phpunit",
 		"check": [
 			"@repo-check",
+			"@test",
 			"@lint",
 			"@analyse",
 			"blockstudio-agents --output docs/blockstudio-contract.md --check"
@@ -41,6 +44,7 @@
 		"analyse": "Blockstudio PHPStan, extreme-theme preset (blockstudio.json).",
 		"repo-check": "Theme rules no other tool knows (scripts/check.php).",
 		"agents": "Regenerate docs/blockstudio-contract.md, the Blockstudio contract for this project.",
+		"test": "Unit tests for the theme's pure PHP (tests/php, phpunit.xml.dist).",
 		"check": "Everything that needs no WordPress. CI runs this.",
 		"tokens": "Write tailwind.css from theme.json. Run after changing a token."
 	}

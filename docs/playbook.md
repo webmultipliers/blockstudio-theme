@@ -143,7 +143,7 @@ real image should show. Links point at pages that exist.
 ### 7. Check, fix, repeat, stop
 
 ```sh
-composer check                     # theme rules, PHPCS, PHPStan, contract
+composer check                     # theme rules, unit tests, PHPCS, PHPStan, contract
 bash scripts/post-deploy.sh --path=/path/to/wordpress   # sync pages
 bash tests/fixtures.sh --path=/path/to/wordpress        # test content
 SITE_URL=http://... npx playwright test
