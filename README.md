@@ -10,6 +10,8 @@ came from.
 - **One token source.** `theme.json` holds every colour, font, size, space,
   radius, shadow and breakpoint. Tailwind's theme is built from it on every
   compile, so the Site Editor, core blocks and utilities never drift.
+  Colours changed in Site Editor > Styles restyle core blocks only, not
+  utilities or the dark scheme: change `theme.json` and run `composer tokens`.
 - **No build step.** Blockstudio compiles Tailwind v4 on the server from the
   classes in each page, and loads each block's CSS and JS only where the
   block renders.
@@ -108,7 +110,7 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | `inc/tokens.php` | `Starter\Tokens`: typed reads of theme.json (palette, sizes, spacing, radii, shadows, breakpoints, dark palette, fonts), the Tailwind `@theme` block and WCAG contrast maths. No WordPress calls, so the scripts share it. |
 | `inc/blockstudio.php` | The wp-admin notice when Blockstudio is missing or too old; moves Blockstudio's cache to the temp directory on read-only hosts (WordPress VIP). |
 | `inc/blocks.php` | Helpers block templates share (values, never classes), beside the field groups in `blockstudio/fields/`. |
-| `inc/setup.php` | Theme supports, the block category, font preloading. |
+| `inc/setup.php` | Theme supports, the block and pattern categories, font preloading. |
 | `inc/tailwind.php` | Feeds `tailwind.css` to Blockstudio without Preflight, utilities unlayered, optional prefix. |
 | `inc/color-scheme.php` | Light, dark, system: the pre-paint script and the preset overrides. |
 | `inc/nav.php` | The site's links; a page link shows once the page is published. |
@@ -118,6 +120,7 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | `blockstudio/global/` | Site-wide CSS (`init.php` must stay: it is what makes Blockstudio load the folder). |
 | `templates/` | `index.html` (native, the block-theme flag) and Blockstudio templates: front-page, page, single, home, archive, search, 404. |
 | `parts/` | Header and footer parts, each placing its block. |
+| `bs-patterns/` | Inserter patterns built from the theme's blocks: page opening, card grid, FAQ, call to action, text section. |
 | `pages/` | File-backed pages: home, about (Markdown), blog (the posts page), stylebook (private). |
 | `assets/fonts/` | Self-hosted Archivo variable (SIL OFL 1.1). |
 | `scripts/post-deploy.sh` | Page sync and cache refresh after a deploy. Ships with the theme. |
@@ -146,6 +149,17 @@ is `m` to `xxl`. Utilities read the tokens: `bg-surface`, `text-muted`,
 `p-m`, `gap-s`, `text-x-large`, `rounded-md`, `shadow-md`, `max-w-content`,
 `lg:grid-cols-3`. Tailwind's own palette and scales are switched off, so a
 stray `bg-red-500` produces nothing.
+
+Inside a band, compose the theme's blocks before writing markup:
+`starter-hero` (page opening), `starter-features` (short facts),
+`starter-cards` (a grid of linked cards, optional images),
+`starter-faq` (questions that open without JavaScript) and `starter-cta`
+(one ask, best in a `contrast` or `primary` band).
+
+A pattern in `bs-patterns/<name>/` is a `pattern.json` (name `starter-<name>`,
+category `starter`) and an `index.php` in the same markup. Patterns appear in
+the editor's inserter under the theme's name; editors start a page from them
+instead of from bare core blocks.
 
 ## Checks
 

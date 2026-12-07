@@ -113,11 +113,11 @@ foreach ( $asset_dirs as $dir => $path ) {
 	}
 }
 
-// 5. Templates, parts and pages only place blocks that exist, and never a
+// 5. Templates, parts, patterns and pages only place blocks that exist, and never a
 // component: components are not registered with WordPress, so markup that is
 // compiled or synced to block comments renders them as nothing.
 $sources = array_merge(
-	$files( '#^(templates|parts)/[^/]+/index\.(php|html|twig|blade\.php)$#' ),
+	$files( '#^(templates|parts|bs-patterns)/[^/]+/index\.(php|html|twig|blade\.php)$#' ),
 	$files( '#^pages/.+/index\.(php|html|twig|blade\.php)$#' )
 );
 foreach ( $sources as $path ) {
@@ -142,7 +142,7 @@ foreach ( $sources as $path ) {
 	}
 }
 
-foreach ( [ 'templates' => 'template.json', 'parts' => 'part.json' ] as $kind => $manifest ) {
+foreach ( [ 'templates' => 'template.json', 'parts' => 'part.json', 'bs-patterns' => 'pattern.json' ] as $kind => $manifest ) {
 	foreach ( glob( "$root/$kind/*", GLOB_ONLYDIR ) ?: [] as $dir ) {
 		if ( ! is_file( "$dir/$manifest" ) ) {
 			$fail( $dir, "no $manifest, so Blockstudio ignores this folder." );
@@ -150,6 +150,19 @@ foreach ( [ 'templates' => 'template.json', 'parts' => 'part.json' ] as $kind =>
 		if ( ! glob( $dir . '/index.{php,html,twig,blade.php}', GLOB_BRACE ) ) {
 			$fail( $dir, 'no index source file.' );
 		}
+	}
+}
+
+// Pattern names are global in WordPress (Blockstudio adds `blockstudio/`),
+// so they carry the theme's namespace, and the category they name is the
+// theme's own (inc/setup.php registers it).
+foreach ( glob( "$root/bs-patterns/*/pattern.json" ) ?: [] as $path ) {
+	$pattern = (array) $json( $path );
+	if ( ! str_starts_with( (string) ( $pattern['name'] ?? '' ), $ns . '-' ) ) {
+		$fail( $path, "name must start with \"$ns-\"." );
+	}
+	if ( [ $ns ] !== ( $pattern['categories'] ?? null ) ) {
+		$fail( $path, "categories must be [\"$ns\"], the theme's pattern category, so its patterns are found together." );
 	}
 }
 
@@ -210,7 +223,7 @@ foreach ( Starter\Tokens\contrast_report( $theme ) as $row ) {
 
 // 9. Colour literals live only in theme.json. Everything else uses tokens, so
 // a palette change and the dark scheme reach it.
-foreach ( $files( '#^(blockstudio|inc|templates|parts|pages)/.+\.(php|css|scss|js|html|md)$#' ) as $path ) {
+foreach ( $files( '#^(blockstudio|inc|templates|parts|bs-patterns|pages)/.+\.(php|css|scss|js|html|md)$#' ) as $path ) {
 	$lines = (array) file( $path );
 	foreach ( $lines as $i => $line ) {
 		if ( preg_match( '/(?<![&\w])#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})\b(?![\w-])/i', (string) $line, $hit ) && ! preg_match( '/^\s*(\*|\/\/|#)/', (string) $line ) && ! str_contains( (string) $line, 'href="#' ) ) {
@@ -240,7 +253,7 @@ foreach ( $files( '#^(inc/.+|blockstudio/.+/index|blockstudio/.+/init[^/]*|funct
 }
 foreach ( $sources as $path ) {
 	if ( str_ends_with( $path, '.php' ) && str_contains( (string) file_get_contents( $path ), '<?php' ) ) {
-		$fail( $path, 'holds PHP code. Template, part and page sources are parsed as markup and never executed; put runtime logic in a block.' );
+		$fail( $path, 'holds PHP code. Template, part, pattern and page sources are parsed as markup and never executed; put runtime logic in a block.' );
 	}
 }
 

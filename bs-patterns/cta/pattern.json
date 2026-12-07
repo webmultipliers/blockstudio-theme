@@ -1,0 +1,8 @@
+{
+	"name": "starter-cta",
+	"title": "Call to action band",
+	"description": "One ask on an inverted band, to close a page.",
+	"categories": ["starter"],
+	"keywords": ["cta", "signup", "contact", "closing"],
+	"viewportWidth": 1200
+}

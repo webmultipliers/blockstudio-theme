@@ -6,8 +6,9 @@
 # On InstaWP, set it as the site's post-deploy command. The order matters:
 #
 # 1. `wp bs pages sync` writes pages/ into the database. Nothing else does:
-#    no request, cron run or wp-admin screen syncs pages. Run it on every
-#    deploy, even when no page changed, so stored source paths stay current.
+#    no request, cron run or wp-admin screen syncs pages, so the deploy is the
+#    sync point. Run it on every deploy, even when no page seems changed: the
+#    sync compares each file with its post and leaves unchanged pages alone.
 #    It exits non-zero when any page fails, and pages that disappeared are
 #    only trashed after a clean pass, so a broken release never removes pages.
 # 2. When pages changed and static prerendering is on, drop the stored HTML

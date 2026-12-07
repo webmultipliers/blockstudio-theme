@@ -65,6 +65,25 @@ test.describe( 'without JavaScript', () => {
 		await page.goto( '/' );
 		await expect( page.locator( '.starter-theme-toggle' ).first() ).toBeHidden();
 	} );
+
+	test( 'an FAQ answer opens, and a linked question opens itself', async ( { page } ) => {
+		await page.goto( '/' );
+		const faq = page.locator( '.starter-faq details' ).first();
+		await faq.locator( 'summary' ).click();
+		await expect( faq ).toHaveAttribute( 'open', '' );
+
+		await page.goto( '/#do-i-need-a-build-step' );
+		await expect( page.locator( '#do-i-need-a-build-step' ) ).toHaveAttribute( 'open', '' );
+	} );
+} );
+
+test( 'a whole card is its link', async ( { page } ) => {
+	await page.goto( '/', { waitUntil: 'networkidle' } );
+	const card = page.locator( '.starter-cards li' ).first();
+	await card.scrollIntoViewIfNeeded();
+	const box = await card.boundingBox();
+	await page.mouse.click( box.x + 8, box.y + box.height - 8 );
+	await expect( page ).toHaveURL( /\/about\/$/ );
 } );
 
 test( 'phone menu opens, and Escape closes it', async ( { page, isMobile } ) => {

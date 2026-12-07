@@ -53,3 +53,58 @@ function band( array $a ): array {
 		'space' => $values['space'],
 	];
 }
+
+/**
+ * A `link` field's value, or null when it has no URL.
+ *
+ * Blockstudio's link field returns the editor's link object (`url`, `title`,
+ * `opensInNewTab`). Blocks that print links (hero, cta, cards) read it here
+ * so an empty or half-filled link is left out the same way everywhere.
+ *
+ * Takes the fields and the key, not the value: a repeater row written in a
+ * page or pattern can leave a field out, and Blockstudio does not fill it
+ * from the default, so `$row['link']` would warn. PHPStan types the row as
+ * complete and rejects `??` at the call site, so the lookup happens here.
+ *
+ * @param array<mixed> $fields Block fields or a repeater row.
+ * @param string       $key    The link field's id.
+ * @return array{url: string, label: string, blank: bool}|null The label falls back to the URL.
+ */
+function link_value( array $fields, string $key ): ?array {
+	$link = $fields[ $key ] ?? null;
+
+	if ( ! is_array( $link ) || ! is_string( $link['url'] ?? null ) || '' === trim( $link['url'] ) ) {
+		return null;
+	}
+
+	$label = is_string( $link['title'] ?? null ) ? trim( $link['title'] ) : '';
+
+	return [
+		'url'   => $link['url'],
+		'label' => '' !== $label ? $label : $link['url'],
+		'blank' => ! empty( $link['opensInNewTab'] ),
+	];
+}
+
+/**
+ * The attachment ID in a `files` field value, or 0 for none.
+ *
+ * Takes any shape the field can hand over: the ID (`"returnFormat": "id"`,
+ * what the blocks ask for), or the attachment array Blockstudio documents
+ * (`ID`) and its PHPStan types (`id`) describe. A removed attachment
+ * (`false`) or an empty field gives 0.
+ *
+ * Takes the fields and the key, for the reason link_value() gives.
+ *
+ * @param array<mixed> $fields Block fields or a repeater row.
+ * @param string       $key    The files field's id (`"multiple": false`).
+ */
+function attachment_id( array $fields, string $key ): int {
+	$value = $fields[ $key ] ?? null;
+
+	if ( is_array( $value ) ) {
+		$value = $value['ID'] ?? $value['id'] ?? 0;
+	}
+
+	return is_numeric( $value ) && (int) $value > 0 ? (int) $value : 0;
+}

@@ -143,7 +143,9 @@ localStorage so cached pages stay identical for everyone. *Here:*
 `custom.dark` in theme.json; `inc/color-scheme.php` repoints the preset
 variables, so theme.json styles, core blocks and utilities switch together
 with no `dark:` variants. The check fails if a palette colour has no dark
-value.
+value. Inverted bands derive `muted`, `line` and `surface` with
+`color-mix()`, so the browser floor is Chrome 111, Safari 16.2 and Firefox
+113; older browsers show the light values inside a dark band. Accepted.
 
 **Contrast is checked, not eyeballed.** RedeemID and Vinny S. Green recomputed
 contrast for approved pairings. *Here:* `custom.contrast` lists the pairs; the
@@ -263,8 +265,24 @@ everything else reads those.
 
 **A shared field group is a file, not a copy.** Blockstudio Plus's blocks all
 take the same section options from one `fields/section/field.json`.
-*Here:* `blockstudio/fields/band/` (tone, width, space) with its class logic
-in `Starter\Blocks\band()`; a new full-bleed block reuses both.
+*Here:* `blockstudio/fields/band/` (tone, width, space), its values checked
+by `Starter\Blocks\band()` and styled by literal `data-[...]:` classes in
+the block's markup; a new full-bleed block reuses both.
+
+**Tailwind classes in PHP strings are never checked.** Blockstudio's PHPStan
+reads utilities only in markup `class` attributes. A made-up class held in a
+PHP variable or a helper's map passed the analysis (outside review of 0.1.1).
+*Here:* classes are written in the attribute (a ternary of literals is
+seen), and values switch them through `data-*` attributes.
+
+**An inserter without patterns sends editors to core blocks.** With core
+patterns off (they are styled for core's defaults), editors had nothing to
+start from but bare core blocks that ignore the theme's bands and tokens.
+*Here:* `bs-patterns/` holds sections built from the theme's blocks (page
+opening, cards, FAQ, call to action, text), in the theme's own inserter
+category. They live in `bs-patterns/`, not `patterns/`: WordPress scans
+`patterns/` recursively for its own pattern files and logs a notice for
+every Blockstudio `index.php` there.
 
 **Store names follow block names.** Blockstudio's analysis expects a block's
 Interactivity store to carry the block's name, and it makes the store easy to

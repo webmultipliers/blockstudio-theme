@@ -1,0 +1,8 @@
+{
+	"name": "starter-text",
+	"title": "Text section",
+	"description": "A heading and paragraphs at reading width, in core blocks editors can change freely.",
+	"categories": ["starter"],
+	"keywords": ["text", "content", "prose"],
+	"viewportWidth": 1200
+}
