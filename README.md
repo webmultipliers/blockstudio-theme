@@ -76,7 +76,7 @@ radii, shadows and buttons. Check it after changing a token.
 
 ## Deploy
 
-Merging to `development` deploys (InstaWP or any host that pulls the repository).
+Merging to `main` deploys (InstaWP or any host that pulls the repository).
 After the files land, run the post-deploy script from the WordPress root; on
 InstaWP, make it the post-deploy command:
 
@@ -90,7 +90,7 @@ prerendering is on. Purge the host or CDN cache after it. If the host does not
 run `composer install`, either activate the Blockstudio plugin there or deploy
 the release zip.
 
-Each new version on `development` becomes a GitHub release
+Each new version on `main` becomes a GitHub release
 (`.github/workflows/release.yml`) with `blockstudio-theme.zip`, its SHA-256
 and the version's changelog entry. The zip carries its own Blockstudio and
 uploads in Appearance > Themes > Add New. Versions with a suffix

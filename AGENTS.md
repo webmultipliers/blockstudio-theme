@@ -101,7 +101,7 @@ Compose these before writing a new one.
 
 ## Working rules
 
-1. Branch from `development`, one concern per pull request, keep diffs narrow.
+1. Branch from `main`, one concern per pull request, keep diffs narrow.
 2. Any change that ships code bumps the version in three places together:
    `Version:` in `style.css`, `STARTER_VERSION` in `functions.php`, and a new
    `## x.y.z` entry at the top of `CHANGELOG.md`. Docs-only changes need none.
@@ -179,8 +179,8 @@ WordPress serving the theme and `SITE_URL=http://... npx playwright test`.
 
 ## Deploy
 
-`development` deploys. After the files land, run `scripts/post-deploy.sh` (InstaWP:
+`main` deploys. After the files land, run `scripts/post-deploy.sh` (InstaWP:
 the post-deploy command). It syncs pages, then purges and warms prerendered
 HTML when that is on. Purge the host or CDN cache last. Each new version on
-`development` also becomes a GitHub release with an installable zip
+`main` also becomes a GitHub release with an installable zip
 (`.github/workflows/release.yml`).
