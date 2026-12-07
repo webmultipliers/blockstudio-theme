@@ -83,6 +83,10 @@ const NEEDS = [
 ];
 
 /** Blocks every site keeps loaded: structure, not a site's look. */
+// A site block is a copy of a reference block when both are met (copy_of()).
+const COPY_STRUCTURE = 0.90;
+const COPY_CLASSES   = 0.70;
+
 const STRUCTURAL = [ 'list-intro', 'author-intro', 'category-intro', 'tag-intro', 'date-intro', 'post-meta', 'post-nav', 'empty-state', 'search-form', 'attachment', 'brand', 'theme-toggle', 'stylebook', 'placeholder' ];
 
 /** Pages that are not judged as designed pages: the posts page and the private stylebook. */
@@ -1229,6 +1233,96 @@ function site_problems( array $seed, array $site ): array {
 	}
 
 	return $out;
+}
+
+/**
+ * The shape of a block's markup: its element names in order, and the class
+ * names written in its class attributes (literals inside a PHP ternary
+ * count). PHP is left out, so renamed variables and helpers do not change
+ * the shape.
+ *
+ * @param string $source A block's index.php.
+ * @return array{tags: list<string>, classes: list<string>}
+ */
+function markup_shape( string $source ): array {
+	$classes = [];
+	preg_match_all( '/\sclass="((?:<\?php.*?\?>|[^"])*)"/s', $source, $found );
+	foreach ( $found[1] as $value ) {
+		if ( str_contains( $value, '<?php' ) ) {
+			preg_match_all( "/'([^']*)'/", $value, $literals );
+			$value = (string) preg_replace( '/<\?php.*?\?>/s', ' ', $value ) . ' ' . implode( ' ', $literals[1] );
+		}
+		foreach ( preg_split( '/\s+/', trim( $value ) ) ?: [] as $class ) {
+			if ( '' !== $class ) {
+				$classes[ $class ] = true;
+			}
+		}
+	}
+
+	$markup = (string) preg_replace( '/<\?php.*?(\?>|$)/s', '', $source );
+	preg_match_all( '#<([a-zA-Z][\w:-]*)#', $markup, $tags );
+
+	return [
+		'tags'    => array_map( 'strtolower', $tags[1] ),
+		'classes' => array_keys( $classes ),
+	];
+}
+
+/**
+ * How alike two blocks' markup is, from 0 to 1: `structure` is the longest
+ * run of element names the two share in order, against their length;
+ * `classes` is the share of class names they have in common.
+ *
+ * @param array{tags: list<string>, classes: list<string>} $a One block's shape.
+ * @param array{tags: list<string>, classes: list<string>} $b The other's.
+ * @return array{structure: float, classes: float}
+ */
+function likeness( array $a, array $b ): array {
+	$n = count( $a['tags'] );
+	$m = count( $b['tags'] );
+	$row = array_fill( 0, $m + 1, 0 );
+	for ( $i = 1; $i <= $n; $i++ ) {
+		$prev = 0;
+		for ( $j = 1; $j <= $m; $j++ ) {
+			$keep      = $row[ $j ];
+			$row[ $j ] = $a['tags'][ $i - 1 ] === $b['tags'][ $j - 1 ] ? $prev + 1 : max( $row[ $j ], $row[ $j - 1 ] );
+			$prev      = $keep;
+		}
+	}
+	$union = count( array_unique( array_merge( $a['classes'], $b['classes'] ) ) );
+
+	return [
+		'structure' => $n + $m > 0 ? 2 * $row[ $m ] / ( $n + $m ) : 0.0,
+		'classes'   => $union > 0 ? count( array_intersect( $a['classes'], $b['classes'] ) ) / $union : 0.0,
+	];
+}
+
+/**
+ * The reference block a site's block was copied from, or '' when it is its
+ * own.
+ *
+ * This catches one thing only: a reference block copied and renamed, with
+ * its elements and classes left as they were (both thresholds must be met).
+ * It does not measure whether a site looks like the boilerplate; three sites
+ * that did had no block near either threshold (docs/lessons.md). That is
+ * what the concept, the site's own header and opening, and the owner's look
+ * at the sketches are for.
+ *
+ * @param string                $source     The site block's index.php.
+ * @param array<string, string> $references Reference blocks' index.php, by name.
+ */
+function copy_of( string $source, array $references ): string {
+	$shape = markup_shape( $source );
+	if ( count( $shape['tags'] ) < 4 ) {
+		return '';
+	}
+	foreach ( $references as $name => $reference ) {
+		$like = likeness( $shape, markup_shape( $reference ) );
+		if ( $like['structure'] >= COPY_STRUCTURE && $like['classes'] >= COPY_CLASSES ) {
+			return (string) $name;
+		}
+	}
+	return '';
 }
 
 /**

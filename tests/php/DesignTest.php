@@ -487,4 +487,49 @@ final class DesignTest extends TestCase {
 		$this->assertStringContainsString( '--wp--preset--spacing--', $css );
 		$this->assertStringContainsString( '.dark {', $css );
 	}
+
+	/**
+	 * A reference block's template, wherever this project keeps it.
+	 */
+	private static function reference_block( string $name ): string {
+		foreach ( [ 'blockstudio', 'reference/blockstudio' ] as $dir ) {
+			if ( is_file( STARTER_PATH . "/$dir/$name/index.php" ) ) {
+				return (string) file_get_contents( STARTER_PATH . "/$dir/$name/index.php" );
+			}
+		}
+		self::fail( "No reference block $name." );
+	}
+
+	public function test_a_reference_block_copied_and_renamed_is_a_copy(): void {
+		// Calibration case 1: cards with a new name, new variable names and
+		// one spacing class changed.
+		$cards = self::reference_block( 'cards' );
+		$copy  = str_replace( [ '-cards', '_cards', 'gap-m' ], [ '-offers', '_offers', 'gap-l' ], $cards );
+		$this->assertNotSame( $cards, $copy );
+
+		$like = Design\likeness( Design\markup_shape( $copy ), Design\markup_shape( $cards ) );
+		$this->assertGreaterThanOrEqual( Design\COPY_STRUCTURE, $like['structure'] );
+		$this->assertGreaterThanOrEqual( Design\COPY_CLASSES, $like['classes'] );
+		$this->assertSame( 'cards', Design\copy_of( $copy, [ 'media' => self::reference_block( 'media' ), 'cards' => $cards ] ) );
+	}
+
+	public function test_two_blocks_made_by_the_same_methods_are_not_copies(): void {
+		// Calibration case 2: the two closest reference blocks. Both are a
+		// heading over a grid of items; neither is a copy of the other.
+		$cards    = self::reference_block( 'cards' );
+		$features = self::reference_block( 'features' );
+		$like     = Design\likeness( Design\markup_shape( $cards ), Design\markup_shape( $features ) );
+
+		$this->assertGreaterThan( 0.7, $like['structure'] );
+		$this->assertLessThan( Design\COPY_STRUCTURE, $like['structure'] );
+		$this->assertLessThan( Design\COPY_CLASSES, $like['classes'] );
+		$this->assertSame( '', Design\copy_of( $cards, [ 'features' => $features, 'media' => self::reference_block( 'media' ) ] ) );
+	}
+
+	public function test_markup_shape_reads_elements_and_class_literals_not_php(): void {
+		$shape = Design\markup_shape( "<?php\n\$x = '<b>';\n?>\n<div useBlockProps class=\"a b\">\n\t<p class=\"<?php echo \$on ? 'c d' : 'e'; ?>\"><?php echo esc_html( \$x ); ?></p>\n</div>\n" );
+
+		$this->assertSame( [ 'div', 'p' ], $shape['tags'] );
+		$this->assertSame( [ 'a', 'b', 'c', 'd', 'e' ], $shape['classes'] );
+	}
 }

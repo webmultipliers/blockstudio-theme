@@ -4,6 +4,38 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.9.1
+
+The second of three from the plan behind 0.9.0: the instructions. Nothing
+changes on a running site.
+
+- **`docs/methods.md`: how a block is made here.** Nine methods (one job,
+  fields with defaults read through the helpers, classes written out and
+  variants by data attribute, every value a token, no JavaScript needed,
+  the header's landmarks, full width, content once, drawn art), each
+  shown where a reference block uses it, with five screenshots in
+  `docs/methods/`. It replaces the menu of blocks to reach for: an agent
+  reads how, and designs what.
+- **The playbook's block step points at it** and gives an order of work:
+  the header, the home page's opening, the blocks the concept's moves
+  name, then the rest, then a look at the page beside the sketch the
+  owner picked. The stub `composer design` writes and the README in
+  `reference/` point there too.
+- **A reference block copied and renamed fails the check.** A site block
+  with the same elements in the same order (0.90 or more alike) and the
+  same classes (0.70 or more in common) as a reference block is reported
+  with the block it came from. The rule is narrow on purpose. Measured on
+  the six blocks three earlier sites wrote, none came near it, and the
+  two most alike reference blocks score 0.86 and 0.49; it does not judge
+  whether a site looks like the boilerplate, and its docblock says so.
+  `docs/lessons.md` has the story.
+
+Checked: `composer check` (74 unit tests, three new: a renamed copy of
+`cards` is caught, `cards` and `features` are not copies, PHP is left out
+of the measure). In a scratch project, a copy of the reference `cards`
+under a new name failed the check with the block named, and the same
+project with blocks of its own passed.
+
 ## 0.9.0
 
 Three sites built with the design step passed every check and still read

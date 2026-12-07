@@ -686,7 +686,7 @@ foreach ( $named as $block => $job ) {
 	$words = '[design: ' . str_replace( [ '*/', "'" ], [ '', '’' ], $job ) . ']';
 	file_put_contents(
 		"$root/blockstudio/$block/index.php",
-		"<?php\n/**\n * " . ucfirst( $ns ) . "/$block: a stub from `composer design`.\n *\n * " . wordwrap( str_replace( '*/', '', $job ), 72, "\n * " ) . "\n *\n * Design this block for this site, from the concept in design.json. The\n * blocks in reference/ show the methods (fields, layouts by data\n * attribute, tokens, no JavaScript needed); the look is this site's own.\n * The check fails while the [design: ...] line below is still here.\n *\n * @package blockstudio-theme\n */\n\ndefined( 'ABSPATH' ) || exit;\n?>\n<div useBlockProps class=\"$ns-$block\">\n\t<p><?php echo esc_html( '$words' ); ?></p>\n</div>\n"
+		"<?php\n/**\n * " . ucfirst( $ns ) . "/$block: a stub from `composer design`.\n *\n * " . wordwrap( str_replace( '*/', '', $job ), 72, "\n * " ) . "\n *\n * Design this block for this site, from the concept in design.json. Read\n * docs/methods.md; the blocks in reference/ show the methods at work. The\n * look is this site's own.\n * The check fails while the [design: ...] line below is still here.\n *\n * @package blockstudio-theme\n */\n\ndefined( 'ABSPATH' ) || exit;\n?>\n<div useBlockProps class=\"$ns-$block\">\n\t<p><?php echo esc_html( '$words' ); ?></p>\n</div>\n"
 	);
 	echo "Wrote a stub: blockstudio/$block/.\n";
 	$todo[] = "Design blockstudio/$block/: $job";

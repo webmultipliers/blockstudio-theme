@@ -417,6 +417,19 @@ browser tests know a header by its landmarks and `data-header-action`,
 not by one block's class names, so a header a site writes is held to the
 same behaviour (0.9.0).
 
+**Measure before writing a rule.** The plan for those three sites included
+a check that a site's block is not a copy of the boilerplate's. Measured
+first, on all six blocks the three sites had written: none was close (the
+nearest shared three quarters of its elements in order and under half its
+classes with a boilerplate block), and two of the boilerplate's own
+blocks are more alike than that. A rule tuned to catch those sites would
+have failed honest work and still missed the cause, which was the page
+and not any block. *Here:* the rule that shipped is narrow, a block with
+the same elements in the same order (0.90) and the same classes (0.70) as
+a reference block, which only copy and rename reaches; its two
+calibration cases are unit tests, and its docblock says what it does not
+judge (0.9.1).
+
 **Empty image slots are part of the design.** Without real photographs, the
 same sites used grey boxes or none, and the first instinct of an agent is a
 stock photo, which is worse: it looks like every other site and promises a

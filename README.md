@@ -126,7 +126,7 @@ that carries its own Blockstudio. Versions with a suffix are pre-releases.
 | `reference/` | In a new project only: the boilerplate's blocks and patterns, kept to read, not loaded. |
 | `scripts/` | `post-deploy.sh` and `reset-staging.php` ship; `check.php`, `tokens.php`, `new-project.php` and `design.php` (with `design/`: directions, home arcs, the font library) are development tools. |
 | `tests/` | Browser checks (`theme.spec.js` keep, `demo.spec.js` replace), fixtures, unit tests, the Lighthouse budget. |
-| `docs/` | Lessons, playbook, runbook, the boilerplate's frozen design fingerprint (`baseline/`), and the generated Blockstudio contract. |
+| `docs/` | Lessons, playbook, methods (how a block is made, with screenshots), runbook, the boilerplate's frozen design fingerprint (`baseline/`), and the generated Blockstudio contract. |
 
 ## License
 
