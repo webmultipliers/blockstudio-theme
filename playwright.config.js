@@ -4,6 +4,7 @@ const { defineConfig, devices } = require( '@playwright/test' );
 
 module.exports = defineConfig( {
 	testDir: 'tests',
+	globalSetup: require.resolve( './tests/global-setup.js' ),
 	fullyParallel: true,
 	retries: process.env.CI ? 1 : 0,
 	reporter: process.env.CI ? [ [ 'github' ], [ 'list' ] ] : 'list',

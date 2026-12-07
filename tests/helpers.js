@@ -57,12 +57,11 @@ async function checkPage( page, { path: url, status = 200, h1, text } ) {
 	expect( errors ).toEqual( [] );
 }
 
+/** Logged in as the admin, with the cookies tests/global-setup.js saved. */
 async function logIn( page ) {
-	await page.goto( '/wp-login.php' );
-	await page.fill( '#user_login', process.env.WP_USER || 'admin' );
-	await page.fill( '#user_pass', process.env.WP_PASS || 'admin' );
-	await page.click( '#wp-submit' );
-	await page.waitForURL( /wp-admin/ );
+	const { statePath } = require( './global-setup' );
+	const { cookies } = JSON.parse( require( 'node:fs' ).readFileSync( statePath, 'utf8' ) );
+	await page.context().addCookies( cookies );
 }
 
 module.exports = { axe, checkPage, fixtures, logIn, phpNoise };

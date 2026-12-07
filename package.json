@@ -5,7 +5,12 @@
 	"license": "GPL-2.0-or-later",
 	"scripts": {
 		"test": "playwright test",
-		"lighthouse": "node tests/lighthouse.mjs"
+		"lighthouse": "node tests/lighthouse.mjs",
+		"wp-env": "npx --yes @wordpress/env@12.3.0",
+		"env:start": "npm run --silent wp-env -- start",
+		"env:stop": "npm run --silent wp-env -- stop",
+		"env:reset": "npm run --silent wp-env -- reset development && bash tests/wp-env-setup.sh",
+		"env:destroy": "npm run --silent wp-env -- destroy"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.1",

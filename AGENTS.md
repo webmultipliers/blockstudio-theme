@@ -229,11 +229,18 @@ project keeps the budget and tightens it if its pages are lighter.
 
 Never loosen a check to get green.
 
-Locally: `composer install && composer check`; for the browser checks, any
-WordPress serving the theme, `bash tests/fixtures.sh --path=...`, then
-`SITE_URL=http://... npx playwright test` and `npm run lighthouse`
-(`CHROME_PATH=...` if Playwright's own Chromium is not installed). With
-PHP's built-in server, pass `tests/router.php` as CI does.
+Locally: `composer install && composer check`. For the browser checks,
+`npm run env:start` brings up the site CI tests: `.wp-env.json` pins the
+same WordPress and PHP (`scripts/check.php` fails when they drift), with
+`WP_DEVELOPMENT_MODE` `theme`, and `tests/wp-env-setup.sh` activates the
+theme, runs `scripts/post-deploy.sh` and `tests/fixtures.sh`. Docker by
+default; `npm run env:start -- --runtime=php` needs no Docker, only PHP and
+WP-CLI. Then `SITE_URL=http://localhost:8888 WP_PASS=password npx
+playwright test` and `npm run lighthouse` (`CHROME_PATH=...` if
+Playwright's own Chromium is not installed). Any other WordPress works too:
+`bash tests/fixtures.sh --path=...`, and with PHP's built-in server pass
+`tests/router.php` as CI does. Playwright logs in once
+(`tests/global-setup.js`), so the admin password is `WP_PASS`.
 
 ## Deploy
 
