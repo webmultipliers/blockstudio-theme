@@ -78,11 +78,21 @@ constrained layout, and `useRootPaddingAwareAlignments` is on.
 
 **One list, many introductions.** The blog, archive and search templates each
 carried their own copy of the post list, so a change had to be made three
-times. *Here:* `parts/post-list` is the list, and `starter/list-intro` reads
-the request to say what the list is: a term and its description, an author
-as a person (avatar, name, biography), a date in words, or the search and
-its count. Category, tag, author and date templates would be copies with a
-different heading, so they don't exist.
+times. *Here:* `parts/post-list` is the list, placed by every list template.
+
+**Each kind of archive is its own visit.** An author, a category, a tag and
+a date are different questions, and the difference shows most at the top of
+the page, in the description area: one archive template with a different
+heading treated them all as "some posts". An author is a person (avatar,
+biography, website, how long and how much they have written); a term with
+parents is a place in a tree (the way up, the terms inside it or beside
+it); a term without parents is a thread through the posts (the terms that
+appear beside it); a date is a point in time (the way up from day to month
+to year, the nearest periods with posts). *Here:* `author`, `date`,
+`term-hierarchical` and `term-flat` templates, each with its own
+introduction block; `inc/archives.php` routes terms by whether their
+taxonomy is hierarchical, so a custom taxonomy needs no template.
+`starter/list-intro` keeps the blog, search, post type archives and 404.
 
 **Pages that know what they are.** An empty archive, a search with no
 results and a 404 each say so in words and offer a way on

@@ -1,0 +1,5 @@
+{
+	"slug": "term-flat",
+	"title": "Flat term archive",
+	"description": "A tag, or a term of any taxonomy without parents: what it is about and what goes with it (starter/tag-intro), then the shared post list. Chosen in inc/archives.php."
+}

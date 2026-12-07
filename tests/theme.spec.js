@@ -19,10 +19,13 @@ const pages = [
 	{ path: '/fixture-protected/', template: 'single: password protected', h1: 'Protected: A protected post' },
 	{ path: site.attachment, template: 'attachment', h1: 'Fixture image', text: 'Back to “A post from June 2025”' },
 	{ path: '/fixture-landing/', template: 'full-width', h1: 'A landing page in its own words' },
-	{ path: '/category/guides/', template: 'archive: category', h1: 'Guides', text: 'Longer pieces that explain' },
-	{ path: '/tag/examples/', template: 'archive: tag', h1: 'examples' },
-	{ path: site.author, template: 'archive: author', h1: 'Ada Writer', text: 'author biography' },
-	{ path: '/2025/06/', template: 'archive: month', h1: 'Posts from June 2025' },
+	{ path: '/category/guides/', template: 'term-hierarchical', h1: 'Guides', text: 'Longer pieces that explain' },
+	{ path: '/category/guides/setup/', template: 'term-hierarchical: child', h1: 'Setup', text: 'filed under Setup' },
+	{ path: '/tag/examples/', template: 'term-flat', h1: 'examples', text: 'Often with' },
+	{ path: site.author, template: 'author', h1: 'Ada Writer', text: 'author biography' },
+	{ path: '/2025/', template: 'date: year', h1: 'Posts from 2025' },
+	{ path: '/2025/06/', template: 'date: month', h1: 'Posts from June 2025' },
+	{ path: '/2025/06/15/', template: 'date: day', h1: 'Posts from June 15, 2025' },
 	{ path: '/?s=fixture', template: 'search', h1: /^Results for “fixture”/ },
 	{ path: '/?s=zqxj', template: 'search: no results', text: 'Nothing matched “zqxj”' },
 	{ path: '/no-such-page/', template: '404', status: 404, h1: 'Page not found', text: 'Try a search' },
@@ -83,6 +86,49 @@ test( 'the posts page marks a sticky post, and archives do not', async ( { page 
 	await expect( pinned.getByText( 'Pinned', { exact: true } ) ).toBeVisible();
 	await page.goto( '/category/guides/' );
 	await expect( page.getByText( 'Pinned', { exact: true } ) ).toHaveCount( 0 );
+} );
+
+// Each kind of archive is its own visit; what differs is the top.
+test( 'an author archive introduces the person', async ( { page } ) => {
+	await page.goto( site.author );
+	const intro = page.locator( '.starter-author-intro' );
+	await expect( intro.locator( 'img.avatar' ) ).toHaveCount( 1 );
+	await expect( intro ).toContainText( /\d+ posts?/ );
+	await expect( intro ).toContainText( 'Writing here since November 2024' );
+	await expect( intro.getByRole( 'link', { name: 'example.test' } ) ).toHaveAttribute( 'rel', 'me' );
+} );
+
+test( 'a hierarchical term shows the way up and the way down', async ( { page } ) => {
+	await page.goto( '/category/guides/' );
+	const down = page.getByRole( 'navigation', { name: 'Inside Guides' } );
+	await expect( down.getByRole( 'link', { name: 'Setup' } ) ).toHaveAttribute( 'href', /\/category\/guides\/setup\/?$/ );
+	await page.goto( '/category/guides/setup/' );
+	const up = page.getByRole( 'navigation', { name: 'Parents' } );
+	await expect( up.getByRole( 'link', { name: 'Guides' } ) ).toHaveAttribute( 'href', /\/category\/guides\/?$/ );
+} );
+
+test( 'a flat term links the terms that appear beside it', async ( { page } ) => {
+	await page.goto( '/tag/examples/' );
+	const related = page.getByRole( 'navigation', { name: 'Often with' } );
+	await expect( related.getByRole( 'link', { name: 'notes' } ) ).toHaveAttribute( 'href', /\/tag\/notes\/?$/ );
+	await expect( related.getByRole( 'link', { name: 'examples' } ) ).toHaveCount( 0 );
+} );
+
+test( 'a date archive moves through time, skipping empty periods', async ( { page } ) => {
+	await page.goto( '/2025/' );
+	const months = page.getByRole( 'navigation', { name: 'Months' } );
+	await expect( months.getByRole( 'link' ) ).toHaveText( [ 'March 2025', 'June 2025' ] );
+	await expect( page.getByRole( 'navigation', { name: 'Other dates' } ).locator( 'a[rel="prev"]' ) ).toHaveText( /2024$/ );
+
+	await page.goto( '/2025/06/' );
+	const month = page.getByRole( 'navigation', { name: 'Other dates' } );
+	await expect( month.locator( 'a[rel="prev"]' ) ).toHaveText( /March 2025$/ );
+	await expect( month.getByRole( 'link', { name: 'All of 2025' } ) ).toHaveAttribute( 'href', /\/2025\/?$/ );
+
+	await page.goto( '/2025/06/15/' );
+	const day = page.getByRole( 'navigation', { name: 'Other dates' } );
+	await expect( day.locator( 'a[rel="prev"]' ) ).toHaveText( /March 2, 2025$/ );
+	await expect( day.getByRole( 'link', { name: 'All of June 2025' } ) ).toHaveAttribute( 'href', /\/2025\/06\/?$/ );
 } );
 
 test( 'a post names its author and links to its neighbours', async ( { page } ) => {

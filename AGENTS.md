@@ -91,8 +91,10 @@ Existing blocks: `site-header`, `site-footer` (placed by the parts),
 `brand`, `theme-toggle` (components), `section` (full-bleed band: the
 `band` field group plus `classes`), `hero`, `features`, `cards` (linked
 cards, optional images), `faq` (`<details>`), `cta`, `stylebook`. Template
-blocks that read the request: `list-intro` (the heading of every list,
-and of the 404 page), `post-meta` (date, author, Pinned, categories;
+blocks that read the request: `list-intro` (the heading of the blog,
+search, post type archives and the 404 page), `author-intro`,
+`category-intro` (terms with parents), `tag-intro` (terms without
+parents) and `date-intro` (the top of each kind of archive), `post-meta` (date, author, Pinned, categories;
 `context="tags"` for the tags under a post), `post-nav` (previous and
 next post), `empty-state` (no results, empty list, 404), `search-form`,
 `attachment` (the file on an attachment page).
@@ -114,12 +116,17 @@ row written in a page or pattern can leave a field out.
 - `core/post-content` is `align="full"` with a constrained layout, so
   sections inside it can bleed.
 - Don't add a template that would equal its fallback.
-- Lists of posts are one part, `parts/post-list`, placed by `home`,
-  `archive` and `search`. What differs between them is the introduction,
-  `starter/list-intro`, which reads the request. A new kind of archive gets
-  a voice there, not a template. Left out on purpose: category, tag, author
-  and date templates, per-type singles, embeds and post formats; they fall
-  through to `archive` and `single`.
+- Lists of posts are one part, `parts/post-list`, placed by every list
+  template. What differs is the top of the page. Each kind of archive has
+  its own template and introduction block: `author` (`author-intro`),
+  `date` (`date-intro`), `term-hierarchical` (`category-intro`, for any
+  taxonomy with parents) and `term-flat` (`tag-intro`, any taxonomy
+  without). `inc/archives.php` adds the two term slugs to the hierarchy, so
+  a `category-{slug}` or `taxonomy-{tax}` template a site adds still wins.
+  `home`, `search` and `archive` (post type archives, and the fallback)
+  share `starter/list-intro`. Lookups an introduction needs go in
+  `inc/archives.php`, bounded and cached. Left out on purpose: per-type
+  singles, embeds and post formats; they fall through to `single`.
 - Patterns: `bs-patterns/<name>/pattern.json` + `index.php`, the same markup as
   pages. The name is `starter-<name>` and the category `["starter"]`
   (registered in `inc/setup.php`); the check enforces both. Core and remote

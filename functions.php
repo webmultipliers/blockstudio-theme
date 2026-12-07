@@ -12,7 +12,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Theme version. Change it together with `Version:` in style.css and a CHANGELOG.md entry. */
-define( 'STARTER_VERSION', '0.6.1' );
+define( 'STARTER_VERSION', '0.7.0' );
 define( 'STARTER_PATH', get_template_directory() );
 define( 'STARTER_URL', get_template_directory_uri() );
 
@@ -46,9 +46,11 @@ require_once STARTER_PATH . '/inc/tailwind.php';
 require_once STARTER_PATH . '/inc/color-scheme.php';
 require_once STARTER_PATH . '/inc/nav.php';
 require_once STARTER_PATH . '/inc/pages.php';
+require_once STARTER_PATH . '/inc/archives.php';
 
 Starter\Blockstudio\bootstrap();
 Starter\Setup\bootstrap();
 Starter\Tailwind\bootstrap();
 Starter\Color_Scheme\bootstrap();
 Starter\Pages\bootstrap();
+Starter\Archives\bootstrap();

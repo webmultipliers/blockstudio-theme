@@ -1,5 +1,5 @@
 {
 	"slug": "archive",
 	"title": "Archive",
-	"description": "Category, tag, author, date and post type archives: one layout, the introduction (starter/list-intro) says which, and the shared post list."
+	"description": "Post type archives, and the fallback for any list without its own template: the introduction (starter/list-intro), then the shared post list."
 }

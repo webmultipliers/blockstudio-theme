@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Content-Transfer-Encoding: 8bit\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"MIME-Version: 1.0\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Project-Id-Version: Blockstudio Theme\n"
 "Report-Msgid-Bugs-To: https://github.com/webmultipliers/blockstudio-theme/issues\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Domain: blockstudio-theme\n"
 
 #: bs-patterns/cards/pattern.json
@@ -117,6 +117,107 @@ msgstr ""
 msgid "Back to “%s”"
 msgstr ""
 
+#: blockstudio/author-intro/index.php:32
+msgctxt "author archive label"
+msgid "Author"
+msgstr ""
+
+#. translators: %s: author's name.
+#: blockstudio/author-intro/index.php:40
+#, php-format
+msgid "Everything %s has written here, newest first."
+msgstr ""
+
+#. translators: %s: number of posts.
+#: blockstudio/author-intro/index.php:49
+#: blockstudio/date-intro/index.php:52
+#: blockstudio/tag-intro/index.php:40
+#, php-format
+msgid "%s post"
+msgid_plural "%s posts"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: a month and year.
+#: blockstudio/author-intro/index.php:57
+#, php-format
+msgid "Writing here since %s"
+msgstr ""
+
+#. translators: %s: a month and year.
+#: blockstudio/author-intro/index.php:57
+#: inc/archives.php:329
+msgctxt "monthly archives date format"
+msgid "F Y"
+msgstr ""
+
+#. translators: %s: a category or other term name.
+#: blockstudio/category-intro/index.php:42
+#, php-format
+msgid "Inside %s"
+msgstr ""
+
+#. translators: %s: the parent category or term name.
+#: blockstudio/category-intro/index.php:55
+#, php-format
+msgid "More in %s"
+msgstr ""
+
+#: blockstudio/category-intro/index.php:60
+msgctxt "parent terms navigation"
+msgid "Parents"
+msgstr ""
+
+#. translators: 1: number of posts, 2: a category or other term name.
+#: blockstudio/category-intro/index.php:80
+#, php-format
+msgid "%1$s post filed under %2$s."
+msgid_plural "%1$s posts filed under %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: a date.
+#: blockstudio/date-intro/index.php:33
+#, php-format
+msgctxt "daily archive title"
+msgid "Posts from %s"
+msgstr ""
+
+#. translators: %s: a month and year.
+#: blockstudio/date-intro/index.php:37
+#, php-format
+msgctxt "monthly archive title"
+msgid "Posts from %s"
+msgstr ""
+
+#. translators: %s: a year.
+#: blockstudio/date-intro/index.php:40
+#, php-format
+msgctxt "yearly archive title"
+msgid "Posts from %s"
+msgstr ""
+
+#: blockstudio/date-intro/index.php:46
+msgctxt "date archive label"
+msgid "Archive"
+msgstr ""
+
+#: blockstudio/date-intro/index.php:57
+msgctxt "months of a yearly archive"
+msgid "Months"
+msgstr ""
+
+#: blockstudio/date-intro/index.php:73
+msgctxt "date archive navigation"
+msgid "Other dates"
+msgstr ""
+
+#. translators: %s: the wider period, a month and year or a year.
+#: blockstudio/date-intro/index.php:81
+#, php-format
+msgid "All of %s"
+msgstr ""
+
 #. translators: %s: the search terms.
 #: blockstudio/empty-state/index.php:26
 #, php-format
@@ -136,70 +237,33 @@ msgid "Home page"
 msgstr ""
 
 #: blockstudio/empty-state/index.php:43
-#: blockstudio/list-intro/index.php:75
+#: blockstudio/list-intro/index.php:50
 msgid "Latest posts"
 msgstr ""
 
-#: blockstudio/list-intro/index.php:33
+#: blockstudio/list-intro/index.php:30
 msgid "Page not found"
 msgstr ""
 
-#: blockstudio/list-intro/index.php:34
+#: blockstudio/list-intro/index.php:31
 msgid "The page you asked for is not here. It may have moved, or the address may be mistyped."
 msgstr ""
 
 #. translators: %s: the search terms.
-#: blockstudio/list-intro/index.php:39
+#: blockstudio/list-intro/index.php:36
 #, php-format
 msgid "Results for “%s”"
 msgstr ""
 
 #. translators: %s: number of results.
-#: blockstudio/list-intro/index.php:42
+#: blockstudio/list-intro/index.php:39
 #, php-format
 msgid "%s result"
 msgid_plural "%s results"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: %s: author's name.
-#: blockstudio/list-intro/index.php:53
-#, php-format
-msgid "Everything %s has written here, newest first."
-msgstr ""
-
-#. translators: %s: a year.
-#: blockstudio/list-intro/index.php:63
-#, php-format
-msgctxt "yearly archive title"
-msgid "Posts from %s"
-msgstr ""
-
-#: blockstudio/list-intro/index.php:63
-msgctxt "yearly archives date format"
-msgid "Y"
-msgstr ""
-
-#. translators: %s: a month and year.
-#: blockstudio/list-intro/index.php:66
-#, php-format
-msgctxt "monthly archive title"
-msgid "Posts from %s"
-msgstr ""
-
-#: blockstudio/list-intro/index.php:66
-msgctxt "monthly archives date format"
-msgid "F Y"
-msgstr ""
-
-#. translators: %s: a date.
-#: blockstudio/list-intro/index.php:69
-#, php-format
-msgctxt "daily archive title"
-msgid "Posts from %s"
-msgstr ""
-
-#: blockstudio/list-intro/index.php:79
+#: blockstudio/list-intro/index.php:54
 #: blockstudio/post-nav/index.php:30
 msgid "Posts"
 msgstr ""
@@ -332,6 +396,12 @@ msgstr ""
 msgid "and"
 msgstr ""
 
+#: blockstudio/tag-intro/index.php:45
+#: blockstudio/tag-intro/index.php:46
+msgctxt "related tags"
+msgid "Often with"
+msgstr ""
+
 #: blockstudio/theme-toggle/index.php:29
 msgid "Light"
 msgstr ""
@@ -346,6 +416,16 @@ msgstr ""
 
 #: blockstudio/theme-toggle/index.php:34
 msgid "Colour scheme"
+msgstr ""
+
+#: inc/archives.php:325
+msgctxt "daily archives date format"
+msgid "F j, Y"
+msgstr ""
+
+#: inc/archives.php:332
+msgctxt "yearly archives date format"
+msgid "Y"
 msgstr ""
 
 #: inc/blockstudio.php:43
@@ -378,6 +458,16 @@ msgstr ""
 #: blockstudio/attachment/block.json
 msgctxt "block description"
 msgid "The file an attachment page is about: the image or a download link, its caption, description and details, and the post it belongs to."
+msgstr ""
+
+#: blockstudio/author-intro/block.json
+msgctxt "block title"
+msgid "Author introduction"
+msgstr ""
+
+#: blockstudio/author-intro/block.json
+msgctxt "block description"
+msgid "The top of an author's archive: their avatar, name and biography, their website, how many posts and since when."
 msgstr ""
 
 #: blockstudio/brand/block.json
@@ -415,6 +505,16 @@ msgctxt "block keyword"
 msgid "links"
 msgstr ""
 
+#: blockstudio/category-intro/block.json
+msgctxt "block title"
+msgid "Hierarchical term introduction"
+msgstr ""
+
+#: blockstudio/category-intro/block.json
+msgctxt "block description"
+msgid "The top of a category, or any term with parents: the way up, its description, and the terms below or beside it."
+msgstr ""
+
 #: blockstudio/cta/block.json
 msgctxt "block title"
 msgid "Call to action"
@@ -438,6 +538,16 @@ msgstr ""
 #: blockstudio/cta/block.json
 msgctxt "block keyword"
 msgid "signup"
+msgstr ""
+
+#: blockstudio/date-intro/block.json
+msgctxt "block title"
+msgid "Date introduction"
+msgstr ""
+
+#: blockstudio/date-intro/block.json
+msgctxt "block description"
+msgid "The top of a date archive: the period in words, how many posts, the way up from day to month to year, and the nearest periods before and after with posts."
 msgstr ""
 
 #: blockstudio/empty-state/block.json
@@ -502,7 +612,7 @@ msgstr ""
 
 #: blockstudio/list-intro/block.json
 msgctxt "block description"
-msgid "The heading and introduction above a list of posts: the blog, a category or tag, an author, a date, or search results; on a missing page, that it is missing. Says what the page is."
+msgid "The heading and introduction above the blog, search results or a post type archive; on a missing page, that it is missing. Says what the page is."
 msgstr ""
 
 #: blockstudio/post-meta/block.json
@@ -588,6 +698,16 @@ msgstr ""
 #: blockstudio/stylebook/block.json
 msgctxt "block description"
 msgid "Reads the design system back from theme.json: palette with measured contrast in both schemes, type scale, spacing, radii and shadows, buttons and prose. Lives on the private /stylebook page; check it after changing a token."
+msgstr ""
+
+#: blockstudio/tag-intro/block.json
+msgctxt "block title"
+msgid "Flat term introduction"
+msgstr ""
+
+#: blockstudio/tag-intro/block.json
+msgctxt "block description"
+msgid "The top of a tag, or any term without parents: its description, how many posts, and the terms that often appear beside it."
 msgstr ""
 
 #: blockstudio/theme-toggle/block.json
