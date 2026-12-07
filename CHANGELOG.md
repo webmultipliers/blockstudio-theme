@@ -4,6 +4,45 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.7.3
+
+A pass over every stylesheet WordPress prints on this theme's pages, looking
+for more rules like the one that put a gap between template parts. Each
+page template was rendered at desktop and phone width, light and dark, with
+a page of core blocks an editor might stack, and the colour of each strip
+of the page was sampled from top to bottom. Three kinds of problem showed
+up; all three are fixed in `blockstudio/global/global-styles.css`.
+
+- **Full-width core blocks meet edge to edge.** Groups, covers, columns and
+  media & text set to full width stood a 16 px strip of page background
+  apart, the same gap 0.7.2 removed between parts. A full-width block that
+  follows another now has no top margin; the theme's own sections already
+  sat flush.
+- **A core group with a background has padding.** WordPress pads a paragraph
+  or columns with a background but not a group, so text touched the edges of
+  the colour. Such a group now gets `l` above and below and `m` at the
+  sides, at zero specificity, so padding an editor sets still wins.
+- **WordPress's light-mode colours follow the palette.** Striped table rows
+  were `#f0f0f0` behind light text in the dark scheme (axe: colour contrast,
+  serious). The stripes, the calendar's heading cells, the Search block with
+  the button inside, the Navigation block's submenus and mobile overlay, and
+  the image lightbox backdrop now use `surface`, `line`, `muted` and `base`.
+
+Visual change: pages whose content stacks full-width core blocks, uses a
+core group with a background, or a striped table (dark scheme). Pages built
+from the theme's own blocks look the same.
+
+`tests/fixtures.sh` gives the full-width landing page two coloured groups, a
+cover, a striped table and a Search block, and a new browser check on it in
+the dark scheme fails on a gap between full-width blocks and on axe. Without
+the CSS it failed on both (16 px gaps; contrast on the striped rows); with
+it the whole browser suite passes locally (85 passed, 1 skipped).
+
+Left alone on purpose: on the default page template, `main`'s bottom
+padding stands a final full-width band off the footer (the full-width
+template has none), and a page on the full-width template starts right
+under the header, as its content decides.
+
 ## 0.7.2
 
 The header, the content and the footer now meet with no gap. WordPress
