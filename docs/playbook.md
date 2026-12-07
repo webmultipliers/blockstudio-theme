@@ -248,10 +248,23 @@ use one exactly as it is, name it in `reuse` with the reason and apply
 again. Do not wrap the site's sections in the reference `section` band:
 the check counts a wrapped section as the band.
 
-**Art.** No stock photographs. Where the concept needs imagery before the
-owner's photographs arrive, draw it: inline SVG in the block, reading the
-palette tokens (`currentColor`, `var(--wp--preset--color--*)`), from what
-`concept.stands_in` says.
+**Art.** No stock photographs, and no grey boxes. What stands in until
+the owner's photographs arrive is drawn for this site, from
+`concept.stands_in` (`docs/methods.md`, section 9, with a worked example).
+The bar:
+
+- it comes from one of the concept's moves. A wave, a grid or a dot
+  pattern that would suit any business does not count;
+- it appears in at least two places on the home page, in different forms
+  (a scene in the opening and a small mark on a section; two scenes in
+  one hand);
+- every colour is a token, so it follows the palette and the dark palette;
+- it is in the sketch (step 3), so the owner sees it before the build.
+
+No check measures this: whether art is good is a judgement. The owner
+makes it at the sketch and again at the finished page, and the pull
+request shows the art in light and dark. Run `npm run lighthouse` with
+the art in place.
 
 Content shown on more than one page (a product range on the home page and
 its own page) lives once: in a block of the site's own, as the defaults of
