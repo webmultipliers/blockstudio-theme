@@ -24,9 +24,14 @@ taught us, in one place. [docs/lessons.md](docs/lessons.md) has every lesson;
 
 ## Start a new project
 
-1. Create the repository from this one (GitHub: Use this template).
-2. `php scripts/new-project.php --name="Acme" --slug=acme-theme --ns=acme`
-   renames blocks, tags, namespace and constants (`--dry-run` lists files).
+1. Create the repository from this one (GitHub: Use this template). From a
+   plain `git clone`, drop the starter's history first:
+   `rm -rf .git && git init`.
+2. `php scripts/new-project.php --name="Acme" --slug=acme-theme --ns=acme
+   --author="Acme Co." --author-uri=https://acme.test --repo=owner/acme-theme`
+   renames blocks, tags, namespace and constants, and prints the theme
+   header it wrote (`--dry-run` lists files). Write the Description in
+   `style.css` yourself.
 3. Set the brand in `theme.json` (palette, `custom.dark` or delete it,
    `custom.contrast`, fonts in `assets/fonts/`, sizes, spacing), then
    `composer tokens`.
@@ -40,13 +45,25 @@ An agent building a site from a brief follows [docs/playbook.md](docs/playbook.m
 
 ## Local development
 
-Any local WordPress works. Link or copy the theme into `wp-content/themes/`:
+Any local WordPress works. Symlink or copy the theme into
+`wp-content/themes/`; a symlink to your working copy is fine (the full
+browser suite passes with the theme linked in from outside WordPress):
 
 ```bash
 composer install
 wp theme activate blockstudio-theme
 wp rewrite structure '/%postname%/'
 bash scripts/post-deploy.sh            # syncs pages/, sets the front and posts pages
+```
+
+The scripts call `wp`. Set `WP_CLI` when WP-CLI goes by another name, and
+pass `--path` to the WordPress root. It must be WP-CLI itself: a `wp` that
+wraps a local tool's own `wp` command can end up calling itself forever.
+With Cove, for example, use the `wp` it installs:
+
+```bash
+bash scripts/post-deploy.sh --path="$(cove path acme)"
+SITE_URL=https://acme.test IGNORE_HTTPS_ERRORS=1 WP_PASS=... npx playwright test tests/demo.spec.js
 ```
 
 Run the post-deploy script again after editing `pages/`; template, part and
@@ -61,6 +78,16 @@ bash tests/fixtures.sh --path=/path/to/wordpress # test content, once
 npm ci && SITE_URL=http://localhost:8080 WP_PASS=... npx playwright test
 SITE_URL=http://localhost:8080 npm run lighthouse   # by hand, before a launch
 ```
+
+- `tests/theme.spec.js` needs the fixtures (posts, comments, an author
+  biography), which stay on the site. Run it on a throwaway install, or let
+  CI run it; on a site you will show someone, run `tests/demo.spec.js` only.
+- `WP_PASS` is the admin password. It defaults to `admin`, which local
+  tools that generate a password won't match; `WP_USER` sets the login.
+- `IGNORE_HTTPS_ERRORS=1` accepts a local site's untrusted certificate,
+  for the login and the tests.
+- If `npm ci` fails because node can't load a library after a Homebrew
+  install upgraded one, `brew upgrade node`.
 
 With PHP's built-in server, pass `tests/router.php`:
 `php -S localhost:8080 -t /path/to/wordpress tests/router.php`. CI runs

@@ -1,8 +1,10 @@
 <?xml version="1.0"?>
 <!--
 	WordPress VIP coding standards (automattic/vipwpcs), which include
-	WordPress-Extra. `composer lint` runs them; CI fails on errors and shows
-	warnings. A phpcs:ignore names the sniff and says why.
+	WordPress-Extra. `composer lint` runs them and fails on errors and
+	warnings alike: a fresh project starts with no findings, and a warning
+	left in place hides the next one. A phpcs:ignore names the sniff and
+	says why.
 
 	templates/, parts/ and pages/ hold block markup in .php files that
 	Blockstudio parses and never executes, so they are left out.
@@ -24,7 +26,7 @@
 	<arg name="basepath" value="."/>
 	<arg name="colors"/>
 	<arg value="sp"/>
-	<config name="ignore_warnings_on_exit" value="1"/>
+	<config name="ignore_warnings_on_exit" value="0"/>
 
 	<config name="minimum_wp_version" value="6.7"/>
 	<config name="testVersion" value="8.2-"/>
@@ -66,6 +68,18 @@
 		<exclude-pattern>/scripts/*</exclude-pattern>
 	</rule>
 	<rule ref="WordPress.PHP.NoSilencedErrors">
+		<exclude-pattern>/scripts/*</exclude-pattern>
+	</rule>
+	<!--
+		The VIP file rules are for code that runs on VIP's read-only servers.
+		scripts/ run on a developer's machine and in CI, and writing the
+		theme's own files (tailwind.css, a new project's renames) and STDERR
+		is their job. Each refuses to run outside the command line.
+	-->
+	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_file_put_contents">
+		<exclude-pattern>/scripts/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fwrite">
 		<exclude-pattern>/scripts/*</exclude-pattern>
 	</rule>
 	<!-- scripts/ run on their own, outside WordPress, so their top-level variables are not WordPress globals. -->

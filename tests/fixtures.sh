@@ -19,10 +19,12 @@
 #
 # It writes tests/fixtures.json with the URLs the checks visit that depend
 # on the site (the posts page). Test data only: never part of a deploy, and
-# excluded from the release zip with the rest of tests/.
+# excluded from the release zip with the rest of tests/. WP_CLI overrides the
+# wp command, as in scripts/post-deploy.sh.
 set -euo pipefail
 
-wp_cmd=(wp "$@")
+read -r -a wp_bin <<< "${WP_CLI:-wp}"
+wp_cmd=("${wp_bin[@]}" "$@")
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ID of a post of a type with a slug, or nothing.

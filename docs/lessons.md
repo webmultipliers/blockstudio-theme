@@ -381,6 +381,13 @@ needed and a Lighthouse run on every pull request caught nothing and were
 taken out (0.7.1). *Here:* a new check needs a story in this file first;
 Lighthouse runs by hand before a launch.
 
+**A warning nobody fails on is a warning everybody keeps.** The first site
+built from this theme started with 12 lint warnings it had inherited, while
+the playbook said a finished site has no findings; nothing told it which
+were its own. *Here:* `composer lint` fails on warnings, and a rule that
+does not fit a kind of file is switched off for that path in
+`phpcs.xml.dist`, with the reason beside it.
+
 **Don't delete what looks unused.** Content, plugin settings (Perfmatters,
 Meta Box, menu items) and published block names reference theme classes and
 files. Check the database before removing a content-facing class or renaming
