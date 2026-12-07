@@ -28,8 +28,8 @@ async function axe( page, exclude = [] ) {
 /**
  * Visit a URL and check what every page of the theme must have: the status,
  * no PHP noise or script errors, compiled Tailwind, the header and footer
- * parts, the main landmark, one h1 (optionally its text and some body text)
- * and no axe violations.
+ * parts, no gap between the parts and main, the main landmark, one h1
+ * (optionally its text and some body text) and no axe violations.
  */
 async function checkPage( page, { path: url, status = 200, h1, text } ) {
 	const errors = [];
@@ -45,6 +45,10 @@ async function checkPage( page, { path: url, status = 200, h1, text } ) {
 	await expect( page.locator( 'header.wp-block-template-part .wp-block-starter-site-header' ) ).toHaveCount( 1 );
 	await expect( page.locator( 'footer.wp-block-template-part .wp-block-starter-site-footer' ) ).toHaveCount( 1 );
 	await expect( page.locator( 'main#wp--skip-link--target' ) ).toHaveCount( 1 );
+	const gaps = await page.locator( '.wp-site-blocks > *' ).evaluateAll( ( parts ) =>
+		parts.filter( ( el ) => getComputedStyle( el ).marginBlockStart !== '0px' || getComputedStyle( el ).marginBlockEnd !== '0px' ).map( ( el ) => el.tagName.toLowerCase() )
+	);
+	expect( gaps, 'gap between template parts' ).toEqual( [] );
 	await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
 	if ( h1 ) {
 		await expect( page.locator( 'h1' ) ).toHaveText( h1 );

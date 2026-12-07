@@ -28,6 +28,16 @@
 	flex: 1 0 auto;
 }
 
+/*
+ * Header, main and footer meet edge to edge. WordPress puts the root block
+ * gap above every child of .wp-site-blocks (`:where(.wp-site-blocks) > *`),
+ * which showed a strip of page background between parts and bands of
+ * another colour. Space inside a part or a band is its own padding.
+ */
+.wp-site-blocks > * {
+	margin-block: 0;
+}
+
 /* One visible focus style for everything, keyboard only. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
 	outline: 2px solid var(--wp--preset--color--primary);

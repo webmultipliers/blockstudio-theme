@@ -197,6 +197,13 @@ page and on a quiet band), not every combination of eight colours.
 Inverted bands derive their colours, so axe measures them on the pages
 that have them.
 
+**Template parts meet edge to edge.** WordPress puts the root block gap
+above every top-level part (`:where(.wp-site-blocks) > *`), so a coloured
+band at the end of a page stood a strip of page background away from a
+dark footer. *Here:* `blockstudio/global/global-styles.css` zeroes the
+margin on `.wp-site-blocks > *`; parts and bands carry their own padding,
+and every page in the browser checks fails if a gap comes back.
+
 ## Pages, sync and caches
 
 **Pages sync only on deploy.** Nothing syncs on a request, on cron, on theme

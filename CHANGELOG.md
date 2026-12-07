@@ -4,6 +4,26 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.7.2
+
+The header, the content and the footer now meet with no gap. WordPress
+puts its default block gap (the `s` spacing step) above each top-level
+part of a block theme, so a coloured section at the end of a page showed a
+strip of page background before the footer, and the same strip sat under
+the header. Pages whose bands and parts have different colours now read as
+one surface. Visual change on every page: the strip above the footer and
+below the header is gone; spacing inside sections, parts and post content
+is unchanged.
+
+- `blockstudio/global/global-styles.css` sets `margin-block: 0` on
+  `.wp-site-blocks > *`, which beats WordPress's zero-specificity rule
+  without touching the block gap anywhere else.
+- Every page in `tests/theme.spec.js` and `tests/demo.spec.js` now fails if
+  any top-level part has a block margin.
+
+Checked with `scripts/check.php` and the browser checks in CI, which now
+assert the zero margin on every template.
+
 ## 0.7.1
 
 Less to carry into every new project. A review of what each check, script
