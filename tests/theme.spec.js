@@ -14,6 +14,8 @@ const site = fixtures();
 
 // One URL per template, and one per voice of a shared template.
 const pages = [
+	{ path: '/', template: 'front-page' },
+	{ path: '/fixture-page/', template: 'page', h1: 'A plain page' },
 	{ path: site.postsPage, template: 'home', h1: site.postsPageTitle || undefined },
 	{ path: '/fixture-comments/', template: 'single', h1: 'A post with comments' },
 	{ path: '/fixture-protected/', template: 'single: password protected', h1: 'Protected: A protected post' },
@@ -26,6 +28,7 @@ const pages = [
 	{ path: '/2025/', template: 'date: year', h1: 'Posts from 2025' },
 	{ path: '/2025/06/', template: 'date: month', h1: 'Posts from June 2025' },
 	{ path: '/2025/06/15/', template: 'date: day', h1: 'Posts from June 15, 2025' },
+	{ path: '/type/aside/', template: 'archive', h1: 'Asides', text: 'A post with comments closed' },
 	{ path: '/?s=fixture', template: 'search', h1: /^Results for “fixture”/ },
 	{ path: '/?s=zqxj', template: 'search: no results', text: 'Nothing matched “zqxj”' },
 	{ path: '/no-such-page/', template: '404', status: 404, h1: 'Page not found', text: 'Try a search' },

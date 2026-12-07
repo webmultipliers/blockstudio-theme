@@ -8,7 +8,7 @@
 # - posts in three months over two years, for the date archives' ways
 #   around in time (year months, previous and next, up);
 # - a category with a description and a child category, two tags that
-#   share posts, an author with a biography and a website;
+#   share posts, an author with a biography and a website, an aside;
 # - an image with its attachment page turned on;
 # - a page on the full-width template, and a posts page if the site has none.
 #
@@ -94,6 +94,10 @@ if [ -z "$(find_post post fixture-closed)" ]; then
 		--post_title="A post with comments closed" --comment_status=closed \
 		--post_content="<!-- wp:paragraph --><p>Nobody can comment here.</p><!-- /wp:paragraph -->" --quiet
 fi
+# An aside, so the post format archive (/type/aside/) has a post: the only
+# list that still uses the generic `archive` template on a site without
+# post type archives.
+"${wp_cmd[@]}" post term set "$(find_post post fixture-closed)" post_format post-format-aside --quiet
 
 if [ -z "$(find_post post fixture-protected)" ]; then
 	"${wp_cmd[@]}" post create --post_type=post --post_author=1 --post_status=publish --post_name=fixture-protected \
@@ -116,6 +120,12 @@ if [ -z "$(find_post page fixture-landing)" ]; then
 	"${wp_cmd[@]}" post create --post_type=page --post_author=1 --post_status=publish --post_name=fixture-landing \
 		--post_title="A landing page" --page_template=full-width \
 		--post_content="<!-- wp:heading {\"level\":1} --><h1 class=\"wp-block-heading\">A landing page in its own words</h1><!-- /wp:heading -->" --quiet
+fi
+
+if [ -z "$(find_post page fixture-page)" ]; then
+	"${wp_cmd[@]}" post create --post_type=page --post_author=1 --post_status=publish --post_name=fixture-page \
+		--post_title="A plain page" \
+		--post_content="<!-- wp:paragraph --><p>A page on the default template: its title, then its content.</p><!-- /wp:paragraph -->" --quiet
 fi
 
 # A posts page, if the front page is a page and no posts page is set.

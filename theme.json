@@ -52,7 +52,9 @@
 				[ "muted", "surface", 4.5 ],
 				[ "primary", "base", 4.5 ],
 				[ "on-primary", "primary", 4.5 ],
-				[ "accent", "base", 4.5 ]
+				[ "accent", "base", 4.5 ],
+				[ "primary", "surface", 4.5 ],
+				[ "accent", "surface", 4.5 ]
 			]
 		},
 		"layout": {

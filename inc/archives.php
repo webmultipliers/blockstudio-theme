@@ -22,7 +22,8 @@
  * here by whether their taxonomy is hierarchical, so a custom taxonomy gets
  * the right one with no template of its own; a `category-{slug}`,
  * `tag-{slug}` or `taxonomy-{tax}` template still wins when a site adds one.
- * The list below every introduction stays one part, parts/post-list.
+ * Post formats are left on `archive`. The list below every introduction
+ * stays one part, parts/post-list.
  *
  * The lookups are bounded and cached: one small query per answer, kept in
  * the object cache until a post or term changes.
@@ -65,7 +66,8 @@ function bootstrap(): void {
 function term_templates( array $templates ): array {
 	$term = get_queried_object();
 
-	if ( ! $term instanceof WP_Term ) {
+	// Post formats are a kind of post, not a topic: they stay on `archive`.
+	if ( ! $term instanceof WP_Term || 'post_format' === $term->taxonomy ) {
 		return $templates;
 	}
 

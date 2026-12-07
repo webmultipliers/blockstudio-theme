@@ -55,6 +55,72 @@ function band( array $a ): array {
 }
 
 /**
+ * A text field's value, trimmed, or '' when it is missing or not text.
+ *
+ * Takes the fields and the key, for the reason link_value() gives: a
+ * repeater row written in a page or pattern can leave a field out.
+ *
+ * @param array<mixed> $fields Block fields or a repeater row.
+ * @param string       $key    The field's id.
+ */
+function text( array $fields, string $key ): string {
+	$value = $fields[ $key ] ?? null;
+
+	return is_string( $value ) ? trim( $value ) : '';
+}
+
+/**
+ * A repeater's rows, each an array, keeping only rows whose `$required`
+ * text field has text. An empty row added in the editor, or a row written
+ * without that field, never prints an empty item.
+ *
+ * @param array<mixed> $fields   Block fields.
+ * @param string       $key      The repeater's id.
+ * @param string       $required The text field a row needs to be shown.
+ * @return list<array<mixed>>
+ */
+function rows( array $fields, string $key, string $required ): array {
+	$rows = $fields[ $key ] ?? null;
+	$out  = [];
+
+	foreach ( is_array( $rows ) ? $rows : [] as $row ) {
+		if ( is_array( $row ) && '' !== text( $row, $required ) ) {
+			$out[] = $row;
+		}
+	}
+
+	return $out;
+}
+
+/**
+ * An id for an element a URL fragment can open, unique on the page.
+ *
+ * Made from the text (`sanitize_title()`), so `#what-does-it-cost` keeps
+ * working while the text does. Text that gives nothing usable (only
+ * punctuation) falls back to `$fallback`; a repeat gets `-2`, `-3`, in the
+ * order the page prints them, which is the same for every visitor.
+ *
+ * @param string $text     The text the id stands for, such as a question.
+ * @param string $fallback The id's stem when the text gives none.
+ */
+function anchor( string $text, string $fallback ): string {
+	/** @var array<string, true> $used */
+	static $used = [];
+
+	$base = sanitize_title( $text );
+	$base = '' !== $base ? $base : sanitize_title( $fallback );
+	$id   = $base;
+
+	for ( $n = 2; isset( $used[ $id ] ); $n++ ) {
+		$id = $base . '-' . $n;
+	}
+
+	$used[ $id ] = true;
+
+	return $id;
+}
+
+/**
  * A `link` field's value, or null when it has no URL.
  *
  * Blockstudio's link field returns the editor's link object (`url`, `title`,

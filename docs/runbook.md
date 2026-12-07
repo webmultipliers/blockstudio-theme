@@ -45,7 +45,10 @@ rewrites stored values when `block.json` changes.
   3. After the deploy's `scripts/post-deploy.sh`, move stored values in
      everything else (posts, editor-owned pages, synced patterns, Site
      Editor customizations). Dry run first; `apply` writes, and each changed
-     post gets a revision:
+     post gets a revision where its type keeps them (posts, pages, synced
+     patterns, templates and parts do). The rewrite re-serializes the
+     post's blocks, so unrelated block comments can change form (key
+     order, escaping) without changing what they say:
 
      ```sh
      wp eval-file wp-content/themes/<theme>/scripts/rename-field.php starter/cards heading title
@@ -134,4 +137,5 @@ pull, then reset.
 Deploy the previous commit (or upload the previous release zip) and run
 `scripts/post-deploy.sh`. Pages follow the files back. Values moved by
 `rename-field.php` stay moved; each changed post has a revision from before
-the move, or run the script again with the names swapped.
+the move where its type keeps revisions, or run the script again with the
+names swapped.

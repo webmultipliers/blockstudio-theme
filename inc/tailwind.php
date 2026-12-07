@@ -51,7 +51,14 @@ function bootstrap(): void {
  * @param string $css Tailwind source Blockstudio is about to compile.
  */
 function css( string $css ): string {
-	$css = (string) preg_replace( '/@import\s+[\'"]tailwindcss[\'"]\s*;/', '', $css );
+	$css = (string) preg_replace( '/@import\s+[\'"]tailwindcss[\'"]\s*;/', '', $css, -1, $replaced );
+
+	// Blockstudio 7.7.15 starts the source with exactly that import. If a
+	// later version writes it differently, Preflight and layered utilities
+	// would come back with no error, so say so where CI and logs see it.
+	if ( 0 === $replaced ) {
+		wp_trigger_error( __FUNCTION__, 'Blockstudio\'s Tailwind source no longer starts with @import "tailwindcss"; the theme could not remove Preflight. Update the pattern in inc/tailwind.php.' );
+	}
 
 	return imports() . "\n" . tokens() . "\n" . $css;
 }

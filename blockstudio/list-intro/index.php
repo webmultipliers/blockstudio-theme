@@ -9,8 +9,8 @@
  * - post type archive: its name;
  * - search: what was searched for and how many results;
  * - a missing page (404): says so, before starter/empty-state offers a way on;
- * - any other archive a site routes to `archive`: core's title and
- *   description.
+ * - a post format archive (/type/aside/), or any other archive a site
+ *   routes to `archive`: core's title and description.
  *
  * Authors, hierarchical terms, flat terms and dates are different visits
  * and have their own templates and introductions (inc/archives.php). The
@@ -41,7 +41,7 @@ if ( is_404() ) {
 } elseif ( is_post_type_archive() ) {
 	$starter_intro_title = post_type_archive_title( '', false );
 } elseif ( is_archive() ) {
-	// Only reached when a site sends another kind of archive here.
+	// Post format archives, and any archive a site sends here.
 	$starter_intro_title = wp_strip_all_tags( get_the_archive_title() );
 	$starter_intro_text  = get_the_archive_description();
 } elseif ( is_home() ) {

@@ -43,6 +43,14 @@ Anything that depends on the request belongs in a block. *Here:* the check
 fails on `<?php` in those files; block `index.php` files are the executed ones
 and open with `defined( 'ABSPATH' ) || exit;`.
 
+**A row written in markup can leave a field out.** The editor saves every
+field of a repeater row; a page or pattern written by hand saves only what
+it names, and Blockstudio does not fill the rest from the defaults, so
+`$row['title']` warns. *Here:* block templates read fields through
+`Starter\Blocks\text()`, `rows()`, `link_value()` and `attachment_id()`,
+which take the fields and the key, and `tests/php/BlocksTest.php` feeds
+them the shapes markup produces.
+
 **InnerBlocks content arrives unrendered.** On the front end a site template
 child is still block comments, so `strip_tags( $innerBlocks )` to test for
 emptiness is always wrong. Render `<InnerBlocks />` and put
@@ -184,7 +192,10 @@ value. Inverted bands derive `muted`, `line` and `surface` with
 **Contrast is checked, not eyeballed.** Two sites recomputed
 contrast for approved pairings. *Here:* `custom.contrast` lists the pairs; the
 check fails below the floor in either scheme, and `/stylebook` shows the
-numbers.
+numbers. The list is the pairings the design uses (text and links on the
+page and on a quiet band), not every combination of eight colours.
+Inverted bands derive their colours, so axe measures them on the pages
+that have them.
 
 ## Pages, sync and caches
 
@@ -343,6 +354,11 @@ scratch, syncs pages and runs axe and Lighthouse on every page. *Here:* the
 browser job installs, runs `scripts/post-deploy.sh` exactly as a deploy does,
 then checks every template at two widths, and the dark scheme with axe
 on the front page.
+
+**Local and CI run the same WordPress.** A check that passes on a
+developer's site and fails in CI (or the reverse) costs an afternoon of
+guessing which side is wrong. *Here:* `.wp-env.json` pins the WordPress
+and PHP of CI's browser job, and the check fails when they drift.
 
 **Don't delete what looks unused.** Content, plugin settings (Perfmatters,
 Meta Box, menu items) and published block names reference theme classes and

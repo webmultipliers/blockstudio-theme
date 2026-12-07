@@ -25,5 +25,5 @@ defined( 'ABSPATH' ) || exit;
 $starter_section_band = \Starter\Blocks\band( $a );
 ?>
 <section useBlockProps class="starter-section alignfull my-0 bg-base px-m py-xl data-[tone=surface]:bg-surface data-[space=m]:py-m data-[space=l]:py-l data-[space=xxl]:py-xxl" data-tone="<?php echo esc_attr( $starter_section_band['tone'] ); ?>" data-space="<?php echo esc_attr( $starter_section_band['space'] ); ?>">
-	<InnerBlocks class="starter-section__inner mx-auto w-full <?php echo 'content' === $starter_section_band['width'] ? 'max-w-content' : 'max-w-wide'; ?> <?php echo esc_attr( $a['classes'] ); ?>" />
+	<InnerBlocks class="starter-section__inner mx-auto w-full <?php echo 'content' === $starter_section_band['width'] ? 'max-w-content' : 'max-w-wide'; ?> <?php echo esc_attr( \Starter\Blocks\text( $a, 'classes' ) ); ?>" />
 </section>
