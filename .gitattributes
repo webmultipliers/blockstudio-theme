@@ -19,3 +19,4 @@
 /phpstan.neon.dist  export-ignore
 /phpstan-bootstrap.php export-ignore
 /phpunit.xml.dist   export-ignore
+/.wp-env.json       export-ignore

@@ -106,7 +106,8 @@ jobs:
       THEME: blockstudio-theme
       # The WordPress the browser checks run on. Pinned so a new WordPress
       # release can't change the result without a commit; raise it together
-      # with "Tested up to" in style.css.
+      # with "Tested up to" in style.css and `core` in .wp-env.json
+      # (scripts/check.php fails when they differ).
       WP_VERSION: '7.1.5'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -56,8 +56,14 @@ reach production. [docs/lessons.md](docs/lessons.md) has every lesson.
 
 ## Local development
 
-Any local WordPress works (Cove, wp-env, LocalWP). Link or copy the theme into
-`wp-content/themes/`, then:
+The quickest is the bundled wp-env setup: `composer install && npm ci && npm
+run env:start` gives http://localhost:8888 (admin / password) with CI's
+WordPress and PHP, `WP_DEVELOPMENT_MODE` `theme`, pages synced and test
+content added. Docker by default; `npm run env:start -- --runtime=php` needs
+only PHP and WP-CLI.
+
+Any other local WordPress works too (Cove, LocalWP). Link or copy the theme
+into `wp-content/themes/`, then:
 
 ```bash
 composer install                       # Blockstudio + the analysis tools
@@ -136,6 +142,8 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | `tests/helpers.js` | `checkPage()`, axe and login, shared by both. |
 | `tests/php/`, `phpunit.xml.dist` | Unit tests for pure PHP (`composer test`): `inc/tokens.php` today. Keep them in a new project. |
 | `tests/lighthouse.mjs`, `tests/lighthouse-budget.json` | The Lighthouse budget CI holds the theme to: scores, Core Web Vitals, bytes per resource type. |
+| `.wp-env.json`, `tests/wp-env-setup.sh` | The local site (`npm run env:start`): CI's WordPress and PHP, theme development mode, pages and test content set up on start. |
+| `tests/global-setup.js` | Logs Playwright in once, for the checks that need an editor. |
 | `tests/router.php` | Router for PHP's built-in server, so missing files reach WordPress as on a real server. |
 | `tests/fixtures.sh` | Test content the theme checks need (posts with comments, closed comments and a password, sticky and dated posts, a category, tag, author, image and full-width page) and `tests/fixtures.json`, the URLs they cannot guess. Idempotent. |
 | `docs/lessons.md` | What the five themes taught, and what this theme does about each. |
@@ -179,12 +187,17 @@ instead of from bare core blocks.
 composer check          # scripts/check.php, unit tests, PHPCS, PHPStan, contract
 ```
 
-The browser checks need a running site:
+The browser checks need a running site. `npm run env:start` (wp-env, with
+Docker) brings up the one CI tests: same WordPress and PHP, theme active,
+pages synced, test content added. Add `-- --runtime=php` to run it without
+Docker (PHP and WP-CLI on your PATH).
 
 ```bash
 npm ci
-SITE_URL=http://localhost:8080 npx playwright test
-SITE_URL=http://localhost:8080 npm run lighthouse   # the performance budget
+npm run env:start                                       # http://localhost:8888, admin / password
+SITE_URL=http://localhost:8888 WP_PASS=password npx playwright test
+SITE_URL=http://localhost:8888 npm run lighthouse       # the performance budget
+npm run env:stop                                        # env:reset starts over, env:destroy removes it
 ```
 
 With PHP's built-in server, pass `tests/router.php` so missing files reach

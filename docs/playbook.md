@@ -144,10 +144,9 @@ real image should show. Links point at pages that exist.
 
 ```sh
 composer check                     # theme rules, unit tests, PHPCS, PHPStan, contract
-bash scripts/post-deploy.sh --path=/path/to/wordpress   # sync pages
-bash tests/fixtures.sh --path=/path/to/wordpress        # test content
-SITE_URL=http://... npx playwright test
-SITE_URL=http://... npm run lighthouse                  # performance budget
+npm run env:start                  # local site: pages synced, test content added
+SITE_URL=http://localhost:8888 WP_PASS=password npx playwright test
+SITE_URL=http://localhost:8888 npm run lighthouse       # performance budget
 ```
 
 Replace `tests/demo.spec.js` with one `checkPage()` per page the site

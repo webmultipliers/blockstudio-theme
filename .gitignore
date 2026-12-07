@@ -9,3 +9,4 @@ _dist/
 .env
 /tests/fixtures.json
 /.phpunit.cache/
+/.wp-env.override.json
