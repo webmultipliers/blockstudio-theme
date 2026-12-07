@@ -73,13 +73,16 @@
 	<!--
 		The VIP file rules are for code that runs on VIP's read-only servers.
 		scripts/ run on a developer's machine and in CI, and writing the
-		theme's own files (tailwind.css, a new project's renames) and STDERR
-		is their job. Each refuses to run outside the command line.
+		theme's own files (tailwind.css, a new project's renames, removing
+		the starter's FUNDING.yml) and STDERR is their job. Each refuses to run outside the command line.
 	-->
 	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_file_put_contents">
 		<exclude-pattern>/scripts/*</exclude-pattern>
 	</rule>
 	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fwrite">
+		<exclude-pattern>/scripts/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink">
 		<exclude-pattern>/scripts/*</exclude-pattern>
 	</rule>
 	<!-- scripts/ run on their own, outside WordPress, so their top-level variables are not WordPress globals. -->

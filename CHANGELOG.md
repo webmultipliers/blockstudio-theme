@@ -12,7 +12,10 @@ was checked. Newest first. The top entry's version must match `style.css` and
 - `scripts/new-project.php` removes `.github/FUNDING.yml`, so a project
   started from this theme doesn't carry the starter's sponsor link. Checked
   with `--dry-run` on a copy, which lists the file it would remove, and a
-  real run on a copy, which removes it.
+  real run on a copy, which removes it. `phpcs.xml.dist` lets `scripts/`
+  call `unlink()`, as it already lets them write files: the VIP file rules
+  are for code on VIP's servers, and these scripts only run from the
+  command line.
 
 ## 0.7.4
 
