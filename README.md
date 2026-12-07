@@ -2,10 +2,8 @@
 
 A file-first [Blockstudio](https://blockstudio.dev) 7 block theme, and the
 starting point for new WordPress projects. It is what five production themes
-(Vinny S. Green, Word Ricochet, BmoreWatched, RedeemID, On The Water) taught
-us, in one place, with checks that catch the mistakes that used to reach
-production. [docs/lessons.md](docs/lessons.md) has every lesson and where it
-came from.
+taught us, in one place, with checks that catch the mistakes that used to
+reach production. [docs/lessons.md](docs/lessons.md) has every lesson.
 
 - **One token source.** `theme.json` holds every colour, font, size, space,
   radius, shadow and breakpoint. Tailwind's theme is built from it on every

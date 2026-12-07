@@ -17,8 +17,7 @@ The block namespace is `starter` and the PHP namespace `Starter\`,
 placeholders that `scripts/new-project.php` replaces in a new project.
 
 Where sources disagree, this order wins: what the owner's own themes proved
-in production (`docs/lessons.md`, most recently otw-bs-theme and
-wordricochet-theme), then WordPress VIP and Human Made/Altis practice, then
+in production (`docs/lessons.md`), then WordPress VIP and Human Made/Altis practice, then
 Blockstudio's docs and Blockstudio Plus. Blockstudio's docs are the reference
 for what Blockstudio does; its opinions on how to structure a theme are
 weighed like any other.
