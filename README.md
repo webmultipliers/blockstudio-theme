@@ -72,7 +72,9 @@ request.
 
 `/stylebook` (a private page, so log in) reads the design system back from
 theme.json: swatches in both schemes, measured contrast, type scale, spacing,
-radii, shadows and buttons. Check it after changing a token.
+radii, shadows and buttons, then the core blocks editors use (headings,
+lists, quotes, table, code, buttons, details, columns, a coloured group,
+search). Check it after changing a token or a block style.
 
 ## Deploy
 
@@ -112,11 +114,11 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | `inc/tailwind.php` | Feeds `tailwind.css` to Blockstudio without Preflight, utilities unlayered, optional prefix. |
 | `inc/color-scheme.php` | Light, dark, system: the pre-paint script and the preset overrides. |
 | `inc/nav.php` | The site's links; a page link shows once the page is published. |
-| `inc/pages.php` | Page sync hooks: description to excerpt, front and posts pages, cache purge, stable lastmod. |
+| `inc/pages.php` | Page sync hooks: description to excerpt, `pageTemplate` to the page template, front and posts pages, cache purge, stable lastmod. |
 | `blockstudio/<block>/` | The `starter/*` blocks: `block.json`, `index.php`, optional `style.css`, `script.js`. |
 | `blockstudio/fields/<name>/` | Field groups more than one block uses (`band`: tone, width, space), placed with `{"type": "custom/<name>"}`. |
 | `blockstudio/global/` | Site-wide CSS (`init.php` must stay: it is what makes Blockstudio load the folder). |
-| `templates/` | `index.html` (native, the block-theme flag) and Blockstudio templates: front-page, page, single, home, archive, search, 404. Category, tag, author and date pages use `archive`; `starter/list-intro` gives each its own heading. |
+| `templates/` | `index.html` (native, the block-theme flag) and Blockstudio templates: front-page, page, single, home, archive, search, 404, attachment, and `full-width` (a page template editors can pick). Category, tag, author and date pages use `archive`; `starter/list-intro` gives each its own heading. |
 | `parts/` | Header and footer parts, each placing its block, and `post-list`: the one list of posts the blog, archives and search share. |
 | `bs-patterns/` | Inserter patterns built from the theme's blocks: page opening, card grid, FAQ, call to action, text section. |
 | `pages/` | File-backed pages: home, about (Markdown), blog (the posts page), stylebook (private). |

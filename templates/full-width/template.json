@@ -1,0 +1,6 @@
+{
+	"slug": "full-width",
+	"title": "Full width, no title",
+	"description": "A page whose content is the whole page: no title or featured image, sections edge to edge. For landing pages built from sections and patterns.",
+	"postTypes": ["page"]
+}

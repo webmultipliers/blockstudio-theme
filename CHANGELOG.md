@@ -4,6 +4,39 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.4.0
+
+The rest of WordPress's ordinary pages, and the blocks editors reach for.
+
+- Attachment pages: a site that turns them on (WordPress turns them off on
+  new installs) gets a template showing the image at a large size or a
+  download link, the caption, description, file type, size and dimensions,
+  and a link back to the post it was uploaded to (`starter/attachment`).
+- "Full width, no title": a page template editors can pick for landing
+  pages, so sections run edge to edge with no title above them. A page in
+  `pages/` picks it with `"pageTemplate": "full-width"` in page.json; a page
+  without the key keeps whatever an editor chose.
+- The stylebook now shows the core blocks editors use (headings, lists,
+  quote, pull quote, table, code, preformatted, separator, buttons,
+  details, columns, a coloured group, search) under the tokens, so a block
+  that looks wrong shows up in one place.
+- Comments: avatar beside each comment, author and date on one line, a rule
+  between comments and replies indented behind a rule of their own. Sizes
+  and colours are theme.json block styles; the layout is in
+  `blockstudio/global/global-styles.css`.
+- Form fields WordPress prints (comment form, core Search block, password
+  form) get the theme's field style. Their border, and the search form's,
+  is now the muted colour: the old line colour was too faint for the 3:1
+  that WCAG 1.4.11 asks of a field's edge.
+- Visual change: single posts (comments), the search and 404 pages (field
+  border), the stylebook, and any attachment page.
+- `tests/fixtures.sh` adds a threaded reply, an image with attachment pages
+  turned on, and a page on the full-width template; the browser tests visit
+  the attachment and full-width pages, check the reply sits inside its
+  parent, and log in to check the stylebook (axe included).
+- Checked with `composer check` and the browser tests on WordPress 7.1.5
+  (43 passed, empty PHP error log).
+
 ## 0.3.0
 
 Every ordinary list and post page now says what it is.

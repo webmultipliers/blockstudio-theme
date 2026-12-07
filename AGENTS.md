@@ -92,7 +92,8 @@ Existing blocks: `site-header`, `site-footer` (placed by the parts),
 cards, optional images), `faq` (`<details>`), `cta`, `stylebook`. Template
 blocks that read the request: `list-intro` (the heading of every list),
 `post-meta` (date, author, Pinned, categories), `post-nav` (previous and
-next post), `empty-state` (no results, empty list, 404), `search-form`.
+next post), `empty-state` (no results, empty list, 404), `search-form`,
+`attachment` (the file on an attachment page).
 Compose these before writing a new one. Read a `link` field through
 `Starter\Blocks\link_value( $a, 'id' )` and a `files` field through
 `Starter\Blocks\attachment_id( $a, 'id' )` (then
@@ -118,7 +119,16 @@ row written in a page or pattern can leave a field out.
   patterns stay off, so a section editors should reach for gets a pattern.
 - Pages: `pages/<name>/page.json` + `index.php` (markup) or `index.md`.
   `templateLock: "all"` for pages that live in files; `false` when editors
-  may change them. A `description` becomes the excerpt.
+  may change them. A `description` becomes the excerpt, and
+  `"pageTemplate": "full-width"` puts the page on the full-width, no-title
+  template (leave the key out to keep what an editor picked).
+- Page templates editors can pick are templates with `"postTypes": ["page"]`
+  in `template.json` and a slug that does not start with `page-` (that prefix
+  is the hierarchy's `page-{slug}`). Today: `full-width`.
+- Core blocks editors use are shown on `/stylebook` and styled from
+  theme.json `styles.blocks`; CSS only for what theme.json cannot reach
+  (comment thread layout, form fields WordPress prints), in
+  `blockstudio/global/`.
 
 ## Working rules
 

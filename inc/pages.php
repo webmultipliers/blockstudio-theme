@@ -8,6 +8,8 @@
  * that sync to:
  *
  * - copy a page.json `description` into the excerpt, for the SEO plugin;
+ * - give a page the template its page.json names (`pageTemplate`), so a
+ *   landing page in files needs no click in wp-admin;
  * - point the front page at `home` and the posts page at `blog` on a fresh
  *   site, leaving a choice someone made in wp-admin alone;
  * - drop cached HTML and Tailwind CSS built from the old content;
@@ -77,6 +79,26 @@ function excerpt( array $post_data, array $page_data ): array {
 }
 
 /**
+ * Set the page template a page.json names under `pageTemplate`, such as
+ * `full-width`. Without the key the page keeps whatever it has, so a template
+ * someone picked in the editor survives a sync; `"pageTemplate": ""` goes
+ * back to the default. WordPress ignores a slug the theme does not offer.
+ *
+ * @param array<mixed> $post_data Post data heading into wp_insert_post().
+ * @param array<mixed> $page_data Page definition.
+ * @return array<mixed>
+ */
+function page_template( array $post_data, array $page_data ): array {
+	$template = value( $page_data, 'pageTemplate' );
+
+	if ( is_string( $template ) ) {
+		$post_data['page_template'] = '' === $template ? 'default' : sanitize_key( $template );
+	}
+
+	return $post_data;
+}
+
+/**
  * A new page from pages/.
  *
  * @param array<mixed> $post_data Post data.
@@ -84,7 +106,7 @@ function excerpt( array $post_data, array $page_data ): array {
  * @return array<mixed>
  */
 function on_create( array $post_data, array $page_data ): array {
-	return excerpt( $post_data, $page_data );
+	return page_template( excerpt( $post_data, $page_data ), $page_data );
 }
 
 /**
@@ -102,7 +124,7 @@ function on_update( array $post_data, mixed $post, array $page_data ): array {
 		unchanged( $post->ID, is_string( $stored ) && '' !== $stored && hash_equals( $stored, source_hash( $page_data ) ) );
 	}
 
-	return excerpt( $post_data, $page_data );
+	return page_template( excerpt( $post_data, $page_data ), $page_data );
 }
 
 /**
