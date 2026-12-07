@@ -1,6 +1,6 @@
 <?php
 /**
- * Starter/faq: each question a native <details>, from Word Ricochet's FAQ.
+ * Starter/faq: each question a native <details>.
  *
  * <details> opens and closes with no script, by mouse or keyboard, and the
  * browser opens one whose id is in the URL fragment, so an answer can be

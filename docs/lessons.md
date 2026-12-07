@@ -1,9 +1,7 @@
 # Lessons from five Blockstudio themes
 
-This boilerplate is what five production themes taught us: vinnysgreen-theme,
-wordricochet-theme, bmorewatched-theme, redeemid-theme and otw-bs-theme. Each
-lesson says what went wrong or what worked, where it came from, and what this
-theme does about it. When a lesson is enforced by a check, the check names it.
+This boilerplate is what five production themes taught us. Each lesson says
+what went wrong or what worked, and what this theme does about it. When a lesson is enforced by a check, the check names it.
 
 Read this before changing anything that a lesson touches. If you learn a new
 one, add it here in the same shape.
@@ -11,27 +9,27 @@ one, add it here in the same shape.
 ## Blocks
 
 **A `block.json` without a `"blockstudio"` object renders nothing.**
-Blockstudio registers it as a static block with no template. On On The Water
+Blockstudio registers it as a static block with no template. On one site
 this silently removed the author box, tags and comments from every post.
 *Here:* every block has `"blockstudio": {...}`, even if only
 `{"attributes": []}`. `scripts/check.php` fails without it.
 
 **An "empty" `init.php` is load-bearing.** Blockstudio enqueues a folder's
 `global-*` assets only if the folder has an `init*.php`. Deleting two blank
-files on On The Water dropped the main stylesheet and the menu script from
+files on one site dropped the main stylesheet and the menu script from
 every page. *Here:* `blockstudio/global/init.php` says why it exists, and the
 check fails when a folder with global assets has none.
 
 **Components render only through PHP.** A block with `"component": true` is
 never registered with WordPress, so a page synced from files, or a template
-compiled to block comments, prints nothing where it stands (Word Ricochet).
+compiled to block comments, prints nothing where it stands.
 *Here:* `starter/brand` and `starter/theme-toggle` are components rendered by
 `bs_render_block()`; the check fails if a template, part or page places one.
 
 **Block names must not prefix each other.** The `bs:` tag parser pairs a tag
 with the first matching close tag, so `</bs:x-section>` closed a
-`<bs:x-section-rule>` and swallowed the rest of the page (Vinny S. Green;
-RedeemID named its rule `divider` for the same reason). *Here:* the check
+`<bs:x-section-rule>` and swallowed the rest of the page (another site named
+its rule `divider` for the same reason). *Here:* the check
 fails when one name is another's name plus a dash.
 
 **Undeclared tag attributes are dropped.** `<bs:x-card class="wide">` stores
@@ -47,11 +45,11 @@ and open with `defined( 'ABSPATH' ) || exit;`.
 
 **InnerBlocks content arrives unrendered.** On the front end a site template
 child is still block comments, so `strip_tags( $innerBlocks )` to test for
-emptiness is always wrong (On The Water). Render `<InnerBlocks />` and put
+emptiness is always wrong. Render `<InnerBlocks />` and put
 spacing on the children.
 
 **Blockstudio rewrites only static `import ... from "npm:..."`.** A dynamic
-`import()` of a package stays a bare specifier and throws (On The Water).
+`import()` of a package stays a bare specifier and throws.
 
 **Never add `/** @var array<string, mixed> $a */` to a block template.** It
 replaces the field shape Blockstudio PHPStan infers from `block.json` with an
@@ -62,16 +60,15 @@ open array, and every field check goes quiet.
 **`templates/index.html` decides whether this is a block theme.**
 `wp_is_block_theme()` looks for that file before Blockstudio registers
 anything. A theme whose every template is a Blockstudio folder is treated as
-classic and none of its templates are used (Vinny S. Green, RedeemID). On The
-Water took the other road, a hybrid theme with `block-templates` support and
+classic and none of its templates are used (this happened twice). One site
+took the other road, a hybrid theme with `block-templates` support and
 no root `index.html`, because it was migrating a classic theme one page type
 at a time. *Here:* one native `templates/index.html` (core blocks only, so it
 also works if Blockstudio is missing); every other template is a Blockstudio
 folder. The check fails without it.
 
 **A Site Editor customization wins over the file until it is reset.** If a
-template change does not show, look for a saved customization first (On The
-Water). Keep the Create Block Theme plugin off: anything it writes into the
+template change does not show, look for a saved customization first. Keep the Create Block Theme plugin off: anything it writes into the
 theme folder is lost on the next deploy.
 
 **Bands need a full-width content area.** A block with `alignfull` inside a
@@ -82,10 +79,9 @@ constrained layout, and `useRootPaddingAwareAlignments` is on.
 ## Tokens and CSS
 
 **One token source.** Three themes kept colours in `tailwind.css` and mirrored
-them in `theme.json`, then needed a drift check (RedeemID's
-`check-tokens.php`, Vinny S. Green's stylebook) or a rule that a literal lives
-in exactly three places (Word Ricochet). BmoreWatched and On The Water pointed
-Tailwind at WordPress's preset variables instead, and the drift disappeared.
+them in `theme.json`, then needed a drift check (a `check-tokens.php`
+script, a stylebook) or a rule that a literal lives in exactly three places.
+The other two pointed Tailwind at WordPress's preset variables instead, and the drift disappeared.
 *Here:* `theme.json` is the only place a value lives. `composer tokens`
 writes `@theme` from it to `tailwind.css`, so `bg-primary` is
 `var(--wp--preset--color--primary)`. The file is generated, not edited, and
@@ -94,8 +90,8 @@ appears anywhere else.
 
 **Static analysis can only check utilities it can see.** Building `@theme`
 in PHP on every request (the first version of this theme) left Blockstudio's
-PHPStan blind: it reported every token utility as unknown, 40 of them. Word
-Ricochet's committed `tailwind.css` did not have the problem. *Here:* the
+PHPStan blind: it reported every token utility as unknown, 40 of them. A
+theme with a committed `tailwind.css` did not have the problem. *Here:* the
 generated file gives the analyser the real theme, and the request never
 parses theme.json to compile CSS.
 
@@ -107,19 +103,19 @@ check fails on any slug that would change.
 
 **Blockstudio's asset reset removes WordPress's global styles.** With
 `assets.reset.enabled`, `var(--wp--preset--*)` resolves to nothing on the
-front end (Vinny S. Green). *Here:* the reset is off, so presets exist
+front end. *Here:* the reset is off, so presets exist
 everywhere and core blocks keep their styles.
 
 **Layered utilities lose to WordPress.** WordPress prints theme.json and core
 block styles unlayered, and unlayered CSS beats every cascade layer, so a
-layered `text-primary` could not beat `a { color }` (On The Water,
-BmoreWatched, RedeemID's "link buttons need `!`"). *Here:* utilities are
+layered `text-primary` could not beat `a { color }` (three sites hit it;
+one wrote down "link buttons need `!`"). *Here:* utilities are
 imported unlayered and Preflight is left out (it also stripped bullets and
 heading sizes from post content). Higher-specificity selectors still need `!`.
 
 **Prefix utilities when content is not yours.** Every class in the final HTML
 is a Tailwind candidate. On a site with years of Bootstrap-era post content,
-`container`, `row` and `hidden` would match. On The Water used a `tw:` prefix.
+`container`, `row` and `hidden` would match. One site used a `tw:` prefix.
 *Here:* `PREFIX` in `inc/tailwind.php`, empty by default;
 decide at the start of a project.
 
@@ -132,12 +128,11 @@ breakpoints are copied as values. *Here:* `custom.breakpoint` in theme.json,
 in rem, feeds Tailwind's `--breakpoint-*`.
 
 **SCSS: `@import`, never `@use`.** Blockstudio's scssphp throws on `@use` and
-`@forward`, Blockstudio catches it, and the stylesheet comes out empty
-(RedeemID). *Here:* blocks use plain CSS (native nesting works); the check
+`@forward`, Blockstudio catches it, and the stylesheet comes out empty. *Here:* blocks use plain CSS (native nesting works); the check
 fails on `@use` in any `.scss`.
 
-**Dark mode is a second palette, not a second set of classes.** Word Ricochet
-and Vinny S. Green overrode tokens under `[data-theme=dark]` and applied the
+**Dark mode is a second palette, not a second set of classes.** Two sites
+overrode tokens under `[data-theme=dark]` and applied the
 saved choice with a tiny script before first paint, keeping it in
 localStorage so cached pages stay identical for everyone. *Here:*
 `custom.dark` in theme.json; `inc/color-scheme.php` repoints the preset
@@ -147,7 +142,7 @@ value. Inverted bands derive `muted`, `line` and `surface` with
 `color-mix()`, so the browser floor is Chrome 111, Safari 16.2 and Firefox
 113; older browsers show the light values inside a dark band. Accepted.
 
-**Contrast is checked, not eyeballed.** RedeemID and Vinny S. Green recomputed
+**Contrast is checked, not eyeballed.** Two sites recomputed
 contrast for approved pairings. *Here:* `custom.contrast` lists the pairs; the
 check fails below the floor in either scheme, and `/stylebook` shows the
 numbers.
@@ -155,40 +150,39 @@ numbers.
 ## Pages, sync and caches
 
 **Pages sync only on deploy.** Nothing syncs on a request, on cron, on theme
-activation or in wp-admin; a failed sync is a deploy problem (Word Ricochet).
+activation or in wp-admin; a failed sync is a deploy problem.
 *Here:* `scripts/post-deploy.sh` runs `wp bs pages sync` and fails the deploy
 on any page error. Pages that disappeared are trashed only after a clean pass.
 
 **A plain sync keeps editor changes in keyed blocks.** Use `--authoritative`
-when files must win, such as resetting staging or replacing placeholder copy
-(BmoreWatched).
+when files must win, such as resetting staging or replacing placeholder
+copy.
 
 **Prerendered HTML outlives a sync.** Static prerendering keys on the theme
 version, not page content, so a sync reported success while the old page was
-still served (RedeemID, Vinny S. Green). Purging only the current cache
+still served (on two sites). Purging only the current cache
 namespace also left the previous build up. *Here:* `inc/pages.php` purges the
 prerender and Tailwind caches across every namespace on each sync, and the
 post-deploy script purges and warms when prerendering is on.
 
 **Blockstudio stores absolute page paths.** On InstaWP, WP-CLI runs in a
 jailed shell that sees `/web/...` while PHP-FPM sees `/home/<user>/web/...`,
-so every stored path raised an open_basedir warning (Vinny S. Green). *Here:*
+so every stored path raised an open_basedir warning. *Here:*
 nothing to do. Since 7.7.15 Blockstudio stores theme-relative locations
 (`theme:pages/about`), so the rebasing filter that site needed is gone. If a
 stored path ever starts with `/` again, the bug is back.
 
 **Every page got the same lastmod.** Blockstudio rewrites a page when its
 fingerprint moves, the sync engine version included, so an update stamped one
-date on every page and the sitemap lost its meaning (RedeemID). *Here:* a page
+date on every page and the sitemap lost its meaning. *Here:* a page
 keeps its modified date unless its own source changed.
 
 **A fresh install shows posts at `/`.** *Here:* the first sync points the
 front page at `home` and the posts page at `blog`, and leaves a choice made in
-wp-admin alone (RedeemID, Vinny S. Green).
+wp-admin alone.
 
 **Pages have no excerpt.** The SEO plugin only reads excerpts from post types
-that support them, so a page.json `description` was stored and ignored
-(RedeemID). *Here:* pages support excerpts and the sync copies `description`
+that support them, so a page.json `description` was stored and ignored. *Here:* pages support excerpts and the sync copies `description`
 into it.
 
 **`blockstudio.json` overrides only the keys it declares.** A value saved
@@ -197,59 +191,56 @@ declares that key. When a setting behaves oddly, check `wp bs settings`.
 
 **Staging lies for a moment.** During an InstaWP deploy, pages can come back
 as empty 200s for about 20 seconds, and edge caches keep pages for minutes.
-Retry before calling something broken (On The Water).
+Retry before calling something broken.
 
 **Perfmatters' Remove Unused CSS keeps old rules.** Its used CSS must be
 cleared after a deploy that changes CSS, and selectors for markup built in
-JavaScript must be excluded, or they are deferred and look like a regression
-(On The Water).
+JavaScript must be excluded, or they are deferred and look like a
+regression.
 
 ## Behaviour and content
 
-**JavaScript only enhances.** Every page is readable and usable without it
-(RedeemID). *Here:* the phone menu is a `<details>` disclosure; the script
+**JavaScript only enhances.** Every page is readable and usable without
+it. *Here:* the phone menu is a `<details>` disclosure; the script
 only adds Escape. The colour scheme switch stays hidden until its script runs,
 because without it there is nothing it could do.
 
-**Navigation in code, links that cannot 404.** Word Ricochet, RedeemID and
-Vinny S. Green defined links in PHP and dropped any whose page was not
+**Navigation in code, links that cannot 404.** Three sites defined links in PHP and dropped any whose page was not
 published, so a page shows in the menu on the deploy that publishes it.
 *Here:* `inc/nav.php`. A site whose editors must manage menus swaps in
 `core/navigation`.
 
 **Blocks stay cache-safe.** No per-visitor output on ordinary pages; anything
 that reads the user or session is an island (`"island": "dynamic"`) so a
-cached page is the same for everyone (Word Ricochet).
+cached page is the same for everyone.
 
 **Remote data is fetched on the server, cached, with the last good copy.**
-GitHub releases, iubenda policies and domain prices were fetched on a
-schedule or with a transient, never on render, and a failed fetch kept the
-previous value (RedeemID, Vinny S. Green).
+Third-party data was fetched on a schedule or with a transient, never on
+render, and a failed fetch kept the previous value.
 
 **Plugins that build their UI once.** WS Form builds its forms when its script
 starts, so a form injected after load is never built; render it with the
-page, hidden, and reveal it (Vinny S. Green).
+page, hidden, and reveal it.
 
 **SEO belongs to the SEO plugin.** The theme prints no meta tags; it feeds the
-plugin (excerpts, social images through its filters) instead (RedeemID, Word
-Ricochet).
+plugin (excerpts, social images through its filters) instead.
 
 **Fonts are self-hosted and preloaded.** No Google Fonts. *Here:* fonts are
 `fontFace` entries in theme.json, and `inc/setup.php` preloads each family's
 upright face.
 
 **Motion can be stopped.** Anything that moves for more than five seconds
-gets a pause control, and reduced motion is respected (RedeemID, WCAG 2.2.2).
+gets a pause control, and reduced motion is respected (WCAG 2.2.2).
 *Here:* `blockstudio/global/global-styles.css` honours reduced motion.
 
 **Copy states facts.** No invented social proof, no player or customer counts
-until there is a source, no filler (Word Ricochet, RedeemID).
+until there is a source, no filler.
 
 ## Code structure
 
 **Hooks belong in one visible place.** Files that add hooks as they load
 make it impossible to tell what runs without reading every file, and a
-closure cannot be removed by a child theme or plugin. Word Ricochet moved to
+closure cannot be removed by a child theme or plugin. One site moved to
 namespaces; Human Made's Altis codebases put each feature in a namespace with
 a `bootstrap()` that adds its hooks. *Here:* every `inc/` file is
 its own `Starter\Feature` namespace; each one that hooks does it in a
@@ -293,14 +284,14 @@ enforces it.
 
 **One version, three places.** `Version:` in style.css, `STARTER_VERSION` and a
 CHANGELOG entry change together; deploy checks wait for the new style.css
-version and the release tag comes from it (On The Water, Word Ricochet).
+version and the release tag comes from it.
 *Here:* the check fails when they disagree.
 
 **The release zip is guarded.** `git archive` with `export-ignore`, then a
-check that runtime files are in and dev files are out (On The Water). *Here:*
+check that runtime files are in and dev files are out. *Here:*
 `.github/workflows/release.yml`, which also bundles Blockstudio in `vendor/`.
 
-**Test the deploy, not just the code.** RedeemID's CI installs WordPress from
+**Test the deploy, not just the code.** One site's CI installs WordPress from
 scratch, syncs pages and runs axe and Lighthouse on every page. *Here:* the
 browser job installs, runs `scripts/post-deploy.sh` exactly as a deploy does,
 then checks every template at two widths, light and dark.
@@ -308,9 +299,9 @@ then checks every template at two widths, light and dark.
 **Don't delete what looks unused.** Content, plugin settings (Perfmatters,
 Meta Box, menu items) and published block names reference theme classes and
 files. Check the database before removing a content-facing class or renaming
-a block that content uses (On The Water).
+a block that content uses.
 
 **Migrating a classic site** is its own project: hybrid mode, one page type
 per PR, the Classic Editor kept on, a legacy-content stylesheet only for
-classes published posts still carry. On The Water's AGENTS.md and CHANGELOG
-are the playbook.
+classes published posts still carry. Write the playbook in that project's
+AGENTS.md and CHANGELOG as you go.

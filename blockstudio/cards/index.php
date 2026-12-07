@@ -3,8 +3,7 @@
  * Starter/cards: a grid of cards, each optionally a link.
  *
  * The whole card is clickable without nesting it in an <a>: the title's link
- * stretches its ::after over the card (`relative` on the <li>), as On The
- * Water's card-link does. Screen readers hear one link per card, named by
+ * stretches its ::after over the card (`relative` on the <li>). Screen readers hear one link per card, named by
  * the title, and the focus ring is drawn inside the card's edge.
  *
  * Images go through wp_get_attachment_image(), so they get srcset, sizes,

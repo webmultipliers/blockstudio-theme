@@ -83,9 +83,8 @@ here.
 
 ## 0.1.0
 
-The first version of the boilerplate, built from what vinnysgreen-theme,
-wordricochet-theme, bmorewatched-theme, redeemid-theme and otw-bs-theme
-learned. `docs/lessons.md` maps each decision to the theme it came from.
+The first version of the boilerplate, built from what five production themes
+learned. `docs/lessons.md` gives the reason for each decision.
 
 - Block theme with one native `templates/index.html` and Blockstudio
   templates for the front page, pages, posts, the blog, archives, search and
