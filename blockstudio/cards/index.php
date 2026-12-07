@@ -32,8 +32,8 @@ $starter_cards_columns = in_array( $a['columns'], [ '2', '3', '4' ], true ) ? $a
 		<ul class="m-0 grid list-none gap-s p-0 md:grid-cols-2 lg:data-[columns=3]:grid-cols-3 lg:data-[columns=4]:grid-cols-4" data-columns="<?php echo esc_attr( $starter_cards_columns ); ?>">
 			<?php foreach ( $starter_cards_items as $starter_cards_item ) : ?>
 				<?php
-				$starter_cards_link  = \Starter\Blocks\link_value( $starter_cards_item['link'] );
-				$starter_cards_image = \Starter\Blocks\attachment_id( $starter_cards_item['image'] );
+				$starter_cards_link  = \Starter\Blocks\link_value( $starter_cards_item, 'link' );
+				$starter_cards_image = \Starter\Blocks\attachment_id( $starter_cards_item, 'image' );
 				?>
 				<li class="relative flex flex-col overflow-hidden rounded-lg border border-solid border-line bg-base">
 					<?php if ( $starter_cards_image ) : ?>

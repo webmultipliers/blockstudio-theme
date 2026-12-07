@@ -13,8 +13,8 @@ defined( 'ABSPATH' ) || exit;
 
 $starter_cta_links = array_filter(
 	[
-		'primary'   => \Starter\Blocks\link_value( $a['primary'] ),
-		'secondary' => \Starter\Blocks\link_value( $a['secondary'] ),
+		'primary'   => \Starter\Blocks\link_value( $a, 'primary' ),
+		'secondary' => \Starter\Blocks\link_value( $a, 'secondary' ),
 	]
 );
 ?>

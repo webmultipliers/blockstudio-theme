@@ -61,10 +61,18 @@ function band( array $a ): array {
  * `opensInNewTab`). Blocks that print links (hero, cta, cards) read it here
  * so an empty or half-filled link is left out the same way everywhere.
  *
- * @param mixed $link A link field value.
+ * Takes the fields and the key, not the value: a repeater row written in a
+ * page or pattern can leave a field out, and Blockstudio does not fill it
+ * from the default, so `$row['link']` would warn. PHPStan types the row as
+ * complete and rejects `??` at the call site, so the lookup happens here.
+ *
+ * @param array<mixed> $fields Block fields or a repeater row.
+ * @param string       $key    The link field's id.
  * @return array{url: string, label: string, blank: bool}|null The label falls back to the URL.
  */
-function link_value( mixed $link ): ?array {
+function link_value( array $fields, string $key ): ?array {
+	$link = $fields[ $key ] ?? null;
+
 	if ( ! is_array( $link ) || ! is_string( $link['url'] ?? null ) || '' === trim( $link['url'] ) ) {
 		return null;
 	}
@@ -86,9 +94,14 @@ function link_value( mixed $link ): ?array {
  * (`ID`) and its PHPStan types (`id`) describe. A removed attachment
  * (`false`) or an empty field gives 0.
  *
- * @param mixed $value A files field value with `"multiple": false`.
+ * Takes the fields and the key, for the reason link_value() gives.
+ *
+ * @param array<mixed> $fields Block fields or a repeater row.
+ * @param string       $key    The files field's id (`"multiple": false`).
  */
-function attachment_id( mixed $value ): int {
+function attachment_id( array $fields, string $key ): int {
+	$value = $fields[ $key ] ?? null;
+
 	if ( is_array( $value ) ) {
 		$value = $value['ID'] ?? $value['id'] ?? 0;
 	}

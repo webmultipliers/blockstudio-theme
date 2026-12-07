@@ -92,8 +92,10 @@ Existing blocks: `site-header`, `site-footer` (placed by the parts),
 `band` field group plus `classes`), `hero`, `features`, `cards` (linked
 cards, optional images), `faq` (`<details>`), `cta`, `stylebook`.
 Compose these before writing a new one. Read a `link` field through
-`Starter\Blocks\link_value()` and a `files` field through
-`Starter\Blocks\attachment_id()` (then `wp_get_attachment_image()`).
+`Starter\Blocks\link_value( $a, 'id' )` and a `files` field through
+`Starter\Blocks\attachment_id( $a, 'id' )` (then
+`wp_get_attachment_image()`). They take the row and key because a repeater
+row written in a page or pattern can leave a field out.
 
 ## Templates, parts, patterns, pages
 

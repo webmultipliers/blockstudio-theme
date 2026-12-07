@@ -13,8 +13,8 @@ defined( 'ABSPATH' ) || exit;
 $starter_hero_tag   = 'h2' === $a['level'] ? 'h2' : 'h1';
 $starter_hero_links = array_filter(
 	[
-		'primary'   => \Starter\Blocks\link_value( $a['primary'] ),
-		'secondary' => \Starter\Blocks\link_value( $a['secondary'] ),
+		'primary'   => \Starter\Blocks\link_value( $a, 'primary' ),
+		'secondary' => \Starter\Blocks\link_value( $a, 'secondary' ),
 	]
 );
 ?>
