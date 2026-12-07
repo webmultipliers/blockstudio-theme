@@ -216,4 +216,35 @@ final class DesignTest extends TestCase {
 	public function test_json_keeps_short_lists_on_one_line(): void {
 		$this->assertSame( "{\n\t\"a\": [ 1, 2 ],\n\t\"b\": {\n\t\t\"c\": \"d\"\n\t}\n}", Design\json( [ 'a' => [ 1, 2 ], 'b' => [ 'c' => 'd' ] ] ) );
 	}
+	public function test_a_dark_scheme_keeps_both_palettes_and_records_itself(): void {
+		$seed                      = self::seed( 'crafted', '#e0a24a' );
+		$seed['palette']['scheme'] = 'dark';
+		$tokens                    = Design\tokens( $seed, self::read( 'scripts/design/fonts.json' ) );
+
+		$this->assertSame( 'dark', $tokens['custom.scheme'] );
+		$this->assertIsArray( $tokens['custom.dark'], 'The dark palette is what the screen shows.' );
+		$this->assertNotEmpty( $tokens['color.palette'], 'The light palette is what prints.' );
+	}
+
+	public function test_a_dark_base_needs_the_dark_scheme(): void {
+		$directions = self::directions();
+		$catalogue  = self::read( 'scripts/design/fonts.json' );
+		$seed       = self::seed( 'crafted', '#e0a24a' );
+
+		$seed['palette']['scheme'] = 'light';
+		$seed['palette']['roles']  = [ 'base' => '#14110e', 'contrast' => '#efe5d4' ];
+		$this->assertStringContainsString( 'set palette.scheme to "dark"', implode( "\n", Design\problems( $seed, $directions, $catalogue ) ) );
+
+		$seed['palette']['scheme'] = 'dark';
+		$this->assertStringNotContainsString( 'palette.scheme', implode( "\n", Design\problems( $seed, $directions, $catalogue ) ) );
+	}
+
+	public function test_no_direction_keeps_the_boilerplates_type_sizes(): void {
+		$baseline = self::read( 'docs/baseline/boilerplate.json' );
+
+		foreach ( array_keys( self::directions() ) as $name ) {
+			$sizes = array_column( Design\font_sizes( self::seed( $name, '#2563eb' ) ), 'size' );
+			$this->assertNotSame( $baseline['sizes'], $sizes, "$name produces the boilerplate's sizes: a scale in the seed should change them." );
+		}
+	}
 }

@@ -2,10 +2,12 @@
 /**
  * Starter/faq: each question a native <details>.
  *
- * <details> opens and closes with no script, by mouse or keyboard, and the
- * browser opens one whose id is in the URL fragment, so an answer can be
- * linked to (#what-is-the-first-thing-people-ask); a repeated question
- * gets `-2` (Starter\Blocks\anchor()). The question is an h3
+ * <details> opens and closes with no script, by mouse or keyboard. A
+ * question can be linked to (#what-is-the-first-thing-people-ask; a repeated
+ * question gets `-2`, Starter\Blocks\anchor()): the id sits on the answer,
+ * not on <details>, because browsers open a closed <details> only when the
+ * fragment points inside its hidden content. The answer's scroll margin
+ * keeps the question in view above it. The question is an h3
  * inside the summary so the page outline keeps it. Answers allow links,
  * bold and italics only. Questions without text are skipped.
  *
@@ -32,12 +34,12 @@ $starter_faq_kses    = [
 	<?php if ( $starter_faq_items ) : ?>
 		<div class="border-0 border-t border-solid border-line">
 			<?php foreach ( $starter_faq_items as $starter_faq_item ) : ?>
-				<details id="<?php echo esc_attr( \Starter\Blocks\anchor( \Starter\Blocks\text( $starter_faq_item, 'question' ), 'question' ) ); ?>" class="group border-0 border-b border-solid border-line">
+				<details class="group border-0 border-b border-solid border-line">
 					<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-s py-s [&::-webkit-details-marker]:hidden">
 						<h3 class="m-0 text-large"><?php echo esc_html( \Starter\Blocks\text( $starter_faq_item, 'question' ) ); ?></h3>
 						<svg class="size-5 shrink-0 text-primary transition-transform group-open:rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
 					</summary>
-					<div class="flex flex-col gap-2 pb-m text-muted [&>p]:m-0"><?php echo wp_kses( wpautop( \Starter\Blocks\text( $starter_faq_item, 'answer' ) ), $starter_faq_kses + [ 'p' => [], 'br' => [] ] ); ?></div>
+					<div id="<?php echo esc_attr( \Starter\Blocks\anchor( \Starter\Blocks\text( $starter_faq_item, 'question' ), 'question' ) ); ?>" class="flex scroll-mt-24 flex-col gap-2 pb-m text-muted [&>p]:m-0"><?php echo wp_kses( wpautop( \Starter\Blocks\text( $starter_faq_item, 'answer' ) ), $starter_faq_kses + [ 'p' => [], 'br' => [] ] ); ?></div>
 				</details>
 			<?php endforeach; ?>
 		</div>

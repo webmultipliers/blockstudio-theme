@@ -20,16 +20,35 @@ for ( const entry of pages ) {
 test.describe( 'without JavaScript', () => {
 	test.use( { javaScriptEnabled: false } );
 
-	test( 'an FAQ answer opens, and a linked question opens itself', async ( { page } ) => {
+	test( 'an FAQ answer opens', async ( { page } ) => {
 		await page.goto( '/' );
 		const faq = page.locator( '.starter-faq details' ).first();
 		await faq.locator( 'summary' ).click();
 		await expect( faq ).toHaveAttribute( 'open', '' );
 
-		await page.goto( '/#do-i-need-a-build-step' );
-		await expect( page.locator( '#do-i-need-a-build-step' ) ).toHaveAttribute( 'open', '' );
+	} );
+
+	test( 'a link to a question opens it on a fresh load', async ( { page } ) => {
+		await linkedQuestionOpens( page );
 	} );
 } );
+
+test( 'a link to a question opens it, with JavaScript', async ( { page } ) => {
+	await linkedQuestionOpens( page );
+} );
+
+// A question that is not the first, loaded fresh from another page, so
+// nothing has opened it by hand first. Browsers open a closed <details> only
+// when the fragment points inside its hidden content (the FAQ block's
+// docblock), so this fails if the id moves back onto <details>.
+async function linkedQuestionOpens( page ) {
+	await page.goto( '/about/' );
+	await page.goto( '/#can-editors-change-pages' );
+	const answer = page.locator( '#can-editors-change-pages' );
+	await expect( answer.locator( 'xpath=ancestor::details[1]' ) ).toHaveAttribute( 'open', '' );
+	await expect( answer ).toBeInViewport();
+	await expect( answer.locator( 'xpath=preceding-sibling::summary' ) ).toBeInViewport();
+}
 
 test( 'printed, every FAQ answer shows, open or not', async ( { page } ) => {
 	await page.emulateMedia( { media: 'print' } );
@@ -43,7 +62,9 @@ test( 'a whole card is its link', async ( { page } ) => {
 	const card = page.locator( '.starter-cards li' ).first();
 	await card.scrollIntoViewIfNeeded();
 	const box = await card.boundingBox();
-	await page.mouse.click( box.x + 8, box.y + box.height - 8 );
+	// Halfway down the left edge: a corner point falls outside a large radius
+	// (the round shape is 28px), where nothing is clickable.
+	await page.mouse.click( box.x + 8, box.y + box.height / 2 );
 	await expect( page ).toHaveURL( /\/about\/$/ );
 } );
 

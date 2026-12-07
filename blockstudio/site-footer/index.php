@@ -4,7 +4,9 @@
  *
  * - compact: brand and tagline beside the footer links.
  * - columns: brand and tagline, then the header's links and the footer's
- *   links as two named groups, for sites with more pages.
+ *   links as two named groups, for sites with more pages. A footer link the
+ *   header already has is left out of the second group, and the group is
+ *   left out when nothing remains.
  * - statement: a closing line in the display face and the main action,
  *   above the brand and links; the last thing a visitor reads is the ask.
  *
@@ -27,6 +29,15 @@ $starter_footer_statement = '' !== $starter_footer_statement ? $starter_footer_s
 $starter_footer_action    = \Starter\Blocks\link_value( $a, 'action' );
 $starter_footer_label     = \Starter\Blocks\text( $a, 'label' );
 $starter_footer_label     = '' !== $starter_footer_label ? $starter_footer_label : __( 'Footer', 'blockstudio-theme' );
+// The columns layout shows the header's links as their own group, so the
+// footer group leaves out any link already there (most sites list the same
+// pages in both menus).
+$starter_footer_more      = array_values(
+	array_filter(
+		$starter_footer_items,
+		static fn ( array $item ): bool => ! in_array( $item['url'], array_column( $starter_footer_primary, 'url' ), true )
+	)
+);
 ?>
 <div useBlockProps class="starter-footer mt-auto border-0 border-t border-solid border-line bg-surface" data-layout="<?php echo esc_attr( $starter_footer_layout ); ?>">
 	<?php if ( 'statement' === $starter_footer_layout && '' !== $starter_footer_statement ) : ?>
@@ -56,11 +67,11 @@ $starter_footer_label     = '' !== $starter_footer_label ? $starter_footer_label
 					</ul>
 				</nav>
 			<?php endif; ?>
-			<?php if ( $starter_footer_items ) : ?>
+			<?php if ( $starter_footer_more ) : ?>
 				<nav class="flex flex-col gap-xs" aria-label="<?php echo esc_attr( $starter_footer_label ); ?>">
 					<p class="m-0 text-small font-semibold uppercase tracking-wider text-muted"><?php echo esc_html_x( 'More', 'footer link group', 'blockstudio-theme' ); ?></p>
 					<ul class="m-0 flex list-none flex-col gap-2 p-0">
-						<?php foreach ( $starter_footer_items as $starter_footer_item ) : ?>
+						<?php foreach ( $starter_footer_more as $starter_footer_item ) : ?>
 							<li><a class="font-semibold text-contrast" href="<?php echo esc_url( $starter_footer_item['url'] ); ?>"<?php echo $starter_footer_item['current'] ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $starter_footer_item['label'] ); ?></a></li>
 						<?php endforeach; ?>
 					</ul>

@@ -35,7 +35,7 @@ Don't revisit these without the owner asking.
 | Tokens | `theme.json` is the only place a value lives: palette, dark palette (`custom.dark`), fonts, sizes, spacing, radii, shadows, breakpoints, contrast pairs. Never a colour literal elsewhere. |
 | Tailwind | `tailwind.css` is generated from theme.json (`composer tokens`, drift fails `scripts/check.php`) and fed to Blockstudio by `inc/tailwind.php`. No Preflight, utilities unlayered, Tailwind's default palette and scales cleared. Optional prefix, decided once per project. |
 | CSS | Plain CSS beside the block (`style.css`), reading `var(--wp--preset--*)`. Site-wide CSS in `blockstudio/global/`. SCSS only with `@import`. |
-| Dark mode | `custom.dark` repoints WordPress's preset variables; no `dark:` variants. Choice kept in localStorage only. Delete `custom.dark` for a light-only site. |
+| Dark mode | `custom.dark` repoints WordPress's preset variables; no `dark:` variants. Choice kept in localStorage only. `custom.scheme` (from design.json) says how the palettes are used: `light-dark` (a switch), `light` (no `custom.dark`), `dark` (always dark on screen and in the editor, no switch, prints light). |
 | Pages | Files in `pages/`, synced only by `scripts/post-deploy.sh` on deploy. Never on a request, cron or activation. |
 | Navigation | `inc/nav.php`. A page link shows once its page is published. |
 | SEO | The SEO plugin's job. The theme prints no meta tags; page.json `description` becomes the excerpt. |

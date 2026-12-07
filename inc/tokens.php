@@ -210,6 +210,23 @@ function dark_palette( array $theme ): array {
 }
 
 /**
+ * How the site uses its palettes: `light-dark` (light, with a switch to
+ * dark), `light` (no dark palette) or `dark` (always dark on screen, no
+ * switch). From `custom.scheme`, which design.json sets.
+ *
+ * @param array<mixed> $theme Decoded theme.json.
+ */
+function scheme( array $theme ): string {
+	$scheme = setting( $theme, 'custom', 'scheme' );
+
+	if ( [] === dark_palette( $theme ) ) {
+		return 'light';
+	}
+
+	return 'dark' === $scheme ? 'dark' : 'light-dark';
+}
+
+/**
  * Self-hosted font files: theme-relative path and style.
  *
  * @param array<mixed> $theme Decoded theme.json.

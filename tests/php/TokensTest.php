@@ -189,6 +189,19 @@ final class TokensTest extends TestCase {
 		$this->assertLessThan( strpos( $css, '--breakpoint-lg' ), strpos( $css, '--breakpoint-sm' ) );
 	}
 
+	public function test_scheme_needs_a_dark_palette_to_be_anything_but_light(): void {
+		$theme = self::theme();
+		$theme['settings']['custom']['scheme'] = 'dark';
+		$this->assertSame( 'dark', Tokens\scheme( $theme ) );
+
+		$theme['settings']['custom']['scheme'] = 'something';
+		$this->assertSame( 'light-dark', Tokens\scheme( $theme ) );
+
+		unset( $theme['settings']['custom']['dark'] );
+		$theme['settings']['custom']['scheme'] = 'dark';
+		$this->assertSame( 'light', Tokens\scheme( $theme ), 'Dark with no dark palette would be the light colours.' );
+	}
+
 	public function test_luminance_reads_hex_and_rejects_anything_else(): void {
 		$this->assertEqualsWithDelta( 1.0, Tokens\luminance( '#ffffff' ), 1e-9 );
 		$this->assertEqualsWithDelta( 0.0, Tokens\luminance( '#000' ), 1e-9 );

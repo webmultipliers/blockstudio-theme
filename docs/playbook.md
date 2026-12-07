@@ -130,6 +130,21 @@ key in the answers to override one (`type.display`, `rhythm.density`,
 `shape.radius`, `motif`, `footer.layout`, ...). A person can run
 `composer design` with no arguments and answer the questions instead.
 
+The answers file is the input and `design.json` the output: the check
+reads only `design.json`, and re-running `--answers` rebuilds it. A
+relative path is read from the folder you typed the command in.
+
+- **Colour scheme.** `palette.scheme` is `light-dark` (light, with a
+  switch), `light` (no dark palette) or `dark` (always dark on screen and
+  in the editor, no switch; it prints light). For a dark site use `dark`,
+  and put hand-picked colours in `palette.dark_roles`, never dark colours
+  in `palette.roles` (the check fails on a dark `roles.base` unless the
+  scheme is `dark`).
+- **Choose every layout.** The header, footer and hero each get a reason in
+  your proposal, even when you keep the direction's default ("bar, because
+  the shop button must always be visible"). A default kept without a
+  reason is a layout nobody chose.
+
 `--apply`:
 
 - writes the owned theme.json paths (palette and dark palette with the
@@ -156,7 +171,15 @@ field declared with a `default`, classes written literally in `class`
 attributes, the structure of the nearest existing block. A restaurant's
 menu by course, a studio's project index, a practice's case list, a shop's
 range. **A site needs at least two of these on its home page** (the check
-fails with fewer): the kit alone builds the boilerplate again.
+fails with fewer): the kit alone builds the boilerplate again. Two
+restyled copies of kit blocks don't count in spirit even when they pass:
+in the pull request, name the block that carries the site's difference,
+and say plainly if another one is a variant of a kit block (a process
+list drawn differently from `steps`).
+
+Content shown on more than one page (a product range on the home page and
+its own page) lives once: a block whose items default to that content, or
+a pattern both pages place. Two hand-kept copies drift.
 
 Then compose the rest of each page, reaching for things in this order:
 
@@ -205,7 +228,9 @@ After adding blocks or pages: `composer agents`, and commit
 ### 7. Write the copy
 
 In the seed's `voice`, everywhere: short paragraphs, concrete words, the
-business name spelled the same way. Replace every `[write: ...]` (the
+business name spelled the same way. Specific advice the brief did not give
+(care instructions, timings, measurements) goes in the seed's
+`assumptions` for the owner to confirm, like prices and hours. Replace every `[write: ...]` (the
 check fails while one is left). Each home section does the `job` the seed
 gives it.
 
@@ -270,11 +295,17 @@ images.
   `inc/nav.php`; no `[write: ...]` is left.
 - The home page tells the story in `design.json`, with at least two
   sections of the site's own, and the inner pages carry the same direction.
-- The pull request has: the direction the owner picked and why; the
-  colour notes `--apply` printed; screenshots of the home page and one
-  inner page at desktop and phone width, light and dark (in the pull
-  request, not committed); the assumptions; and the gaps left for the
-  owner (real images from `imagery.owed`, hours, prices, contact details).
+- The pull request has: the direction the owner picked and why, with the
+  reason for each layout; the colour notes `--apply` printed; screenshots
+  of the home page and one inner page at desktop and phone width, light
+  and dark (in the pull request, not committed); the assumptions; and the
+  gaps left for the owner (real images from `imagery.owed`, hours, prices,
+  contact details).
+- The report matches the files: every link destination it names is the
+  one in the code, and test results are given as passed, expected
+  failures (each naming the issue it waits on) and failed, never one
+  "all pass". A build handed over as a zip or folder carries its evidence
+  (screenshots, the test output, where to log in) or says where it is.
 
 ## Two common shapes
 
