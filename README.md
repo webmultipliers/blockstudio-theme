@@ -135,6 +135,8 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | `tests/demo.spec.js` | Browser checks of the sample pages. Replace it in a new project. |
 | `tests/helpers.js` | `checkPage()`, axe and login, shared by both. |
 | `tests/php/`, `phpunit.xml.dist` | Unit tests for pure PHP (`composer test`): `inc/tokens.php` today. Keep them in a new project. |
+| `tests/lighthouse.mjs`, `tests/lighthouse-budget.json` | The Lighthouse budget CI holds the theme to: scores, Core Web Vitals, bytes per resource type. |
+| `tests/router.php` | Router for PHP's built-in server, so missing files reach WordPress as on a real server. |
 | `tests/fixtures.sh` | Test content the theme checks need (posts with comments, closed comments and a password, sticky and dated posts, a category, tag, author, image and full-width page) and `tests/fixtures.json`, the URLs they cannot guess. Idempotent. |
 | `docs/lessons.md` | What the five themes taught, and what this theme does about each. |
 | `docs/playbook.md` | How an agent turns a site brief into a site: the rails, the order of work, the blocks and patterns to reach for. |
@@ -182,7 +184,11 @@ The browser checks need a running site:
 ```bash
 npm ci
 SITE_URL=http://localhost:8080 npx playwright test
+SITE_URL=http://localhost:8080 npm run lighthouse   # the performance budget
 ```
+
+With PHP's built-in server, pass `tests/router.php` so missing files reach
+WordPress: `php -S localhost:8080 -t /path/to/wordpress tests/router.php`.
 
 CI runs all of it on every pull request; see
 [AGENTS.md](AGENTS.md#checks) for what each check covers.

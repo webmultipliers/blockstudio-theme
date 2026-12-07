@@ -13,6 +13,8 @@ name: CI
 #            Tailwind compiled, header/main/footer present, axe WCAG 2.2 AA
 #            clean, dark scheme, phone menu and keyboard working
 #            (tests/theme.spec.js on fixtures, tests/demo.spec.js on pages/).
+#            Then Lighthouse on a phone profile against tests/lighthouse-budget.json:
+#            scores, Core Web Vitals and bytes per resource type.
 
 on:
   pull_request:
@@ -154,10 +156,14 @@ jobs:
           wp eval-file "$scripts/rename-field.php" starter/cards heading title --path="$WP_PATH"
       - name: Serve
         run: |
-          PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t "$WP_PATH" > /tmp/php-server.log 2>&1 &
+          PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t "$WP_PATH" tests/router.php > /tmp/php-server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS -o /dev/null "$SITE_URL/" && break; sleep 1; done
       - name: Browser checks
         run: npx playwright test --trace off
+      - name: Lighthouse budget (tests/lighthouse-budget.json)
+        # Run even when a browser check fails, so one CI run reports both.
+        if: success() || failure()
+        run: node tests/lighthouse.mjs
       - name: PHP log is empty
         if: ${{ !cancelled() }}
         run: |
