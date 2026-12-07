@@ -17,7 +17,9 @@ const { state } = store( 'starter/theme-toggle', {
 	state: {
 		pref: 'system',
 		ready: false,
-		key: 'starter-scheme',
+		// state.key (the localStorage key) comes only from the server,
+		// Starter\Color_Scheme\STORAGE_KEY in index.php, so the head script
+		// and this store can never disagree.
 		get isChosen() {
 			return state.pref === getContext().value;
 		},

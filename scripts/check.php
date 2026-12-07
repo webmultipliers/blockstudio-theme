@@ -192,6 +192,15 @@ if ( [] !== $dark ) {
 	}
 }
 
+// contrast_report() leaves out a pair it cannot read, so a typo here would
+// otherwise pass without being checked.
+$pairs = $settings['custom']['contrast'] ?? [];
+foreach ( is_array( $pairs ) ? $pairs : [ $pairs ] as $i => $pair ) {
+	if ( ! is_array( $pair ) || ! is_string( $pair[0] ?? null ) || ! is_string( $pair[1] ?? null ) || ! is_numeric( $pair[2] ?? null ) ) {
+		$fail( "$root/theme.json", "custom.contrast entry $i is not [\"text-slug\", \"background-slug\", minimum ratio], so it is not checked." );
+	}
+}
+
 foreach ( Starter\Tokens\contrast_report( $theme ) as $row ) {
 	if ( ! $row['ok'] ) {
 		$ratio = null === $row['ratio'] ? 'not measurable (unknown slug or not #hex)' : number_format( $row['ratio'], 2 ) . ':1';

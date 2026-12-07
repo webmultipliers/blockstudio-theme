@@ -4,6 +4,5 @@
 	"slug": "about",
 	"postType": "page",
 	"postStatus": "publish",
-	"templateLock": false,
-	"description": "Replace this with the one sentence a search result should show for the about page."
+	"templateLock": false
 }

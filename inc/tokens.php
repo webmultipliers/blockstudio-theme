@@ -355,7 +355,8 @@ function contrast( string $a, string $b ): ?float {
  * Every pair in theme.json's `custom.contrast`, checked in both schemes.
  *
  * The stylebook shows this table and scripts/check.php fails the build on
- * it, so both read the same maths and the same pairs.
+ * it, so both read the same maths and the same pairs. A pair that is not
+ * [text, background, ratio] is left out here; scripts/check.php fails on it.
  *
  * @param array<mixed> $theme Decoded theme.json.
  * @return list<array{scheme: string, fg: string, bg: string, min: float, ratio: float|null, ok: bool}>

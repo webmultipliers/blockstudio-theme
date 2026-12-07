@@ -4,6 +4,5 @@
 	"slug": "home",
 	"postType": "page",
 	"postStatus": "publish",
-	"templateLock": "all",
-	"description": "Replace this with the one sentence a search result should show for the home page."
+	"templateLock": "all"
 }

@@ -4,6 +4,42 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.1.2
+
+Fixes from an outside review of 0.1.1. Each finding was checked against
+Blockstudio 7.7.15 on a live install first; only the ones that held up are
+here.
+
+- Every Tailwind class is now checked. Blockstudio's PHPStan reads utilities
+  only where they are written in a markup `class` attribute, so the classes
+  the header links and the section band kept in PHP strings went unchecked
+  (a made-up class there passed). The header writes its classes in place,
+  and `section` prints its tone and space as `data-tone`/`data-space` and
+  styles them with `data-[...]:` variants. `Starter\Blocks\band()` now
+  returns checked field values, not classes. No visual change.
+- `inc/page-paths.php` is gone. Blockstudio 7.7.15 stores theme-relative page
+  locations (`theme:pages/about`), so the filter that rebased absolute paths
+  never matched anything.
+- The Home and About pages no longer carry placeholder descriptions, which
+  were copied into the excerpt and so into a search result's description.
+  Add a real `description` to `page.json` when the copy is written. A site
+  that already synced the placeholders keeps them as excerpts until they are
+  cleared in the editor: a sync never empties an excerpt.
+- `scripts/check.php` fails on a `custom.contrast` entry it cannot read; it
+  used to be skipped without a word.
+- The theme switch reads its localStorage key only from the server
+  (`Starter\Color_Scheme\STORAGE_KEY`) instead of repeating it in
+  `script.js`.
+- The section's Extra classes field is a `classes` field with Tailwind
+  autocomplete in the editor.
+- CI's browser job installs WordPress 7.1.5 rather than whatever is newest,
+  so a WordPress release can't change the result without a commit.
+- Docs no longer claim every `inc/` file has a `bootstrap()`: helper files
+  (`tokens`, `blocks`, `nav`) have none.
+- Checked with `composer check` (PHPCS, Blockstudio PHPStan, the contract)
+  and the browser tests on WordPress 7.1.5; a made-up class in the header
+  and in `section` now fails PHPStan.
+
 ## 0.1.1
 
 - The Light/Dark/System switch no longer shows to visitors without

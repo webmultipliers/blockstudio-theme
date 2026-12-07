@@ -9,7 +9,9 @@
  * own, in the light and the dark scheme alike.
  *
  * Tone, width and space are the shared `band` field group
- * (blockstudio/fields/band), turned into classes by Starter\Blocks\band().
+ * (blockstudio/fields/band), checked by Starter\Blocks\band() and printed as
+ * `data-*` attributes. The classes they switch are written out below, so
+ * Blockstudio's PHPStan checks every one of them.
  *
  * Bands sit flush against each other (`my-0` beats the layout block gap)
  * and carry their own vertical space. Spacing between children is theirs:
@@ -20,9 +22,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$starter_section_band  = \Starter\Blocks\band( $a );
-$starter_section_inner = trim( 'starter-section__inner ' . $starter_section_band['inner'] . ' ' . $a['classes'] );
+$starter_section_band = \Starter\Blocks\band( $a );
 ?>
-<section useBlockProps class="starter-section alignfull my-0 px-m <?php echo esc_attr( $starter_section_band['outer'] ); ?>">
-	<InnerBlocks class="<?php echo esc_attr( $starter_section_inner ); ?>" />
+<section useBlockProps class="starter-section alignfull my-0 bg-base px-m py-xl data-[tone=surface]:bg-surface data-[space=m]:py-m data-[space=l]:py-l data-[space=xxl]:py-xxl" data-tone="<?php echo esc_attr( $starter_section_band['tone'] ); ?>" data-space="<?php echo esc_attr( $starter_section_band['space'] ); ?>">
+	<InnerBlocks class="starter-section__inner mx-auto w-full <?php echo 'content' === $starter_section_band['width'] ? 'max-w-content' : 'max-w-wide'; ?> <?php echo esc_attr( $a['classes'] ); ?>" />
 </section>
