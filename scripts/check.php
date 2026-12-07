@@ -302,6 +302,20 @@ foreach ( $files( '#^blockstudio/[^/]+/script\.js$#' ) as $path ) {
 	}
 }
 
+// 16. docs/playbook.md names every block and pattern, so an agent following it
+// reaches for what exists. A new block or pattern without a line there fails.
+$playbook = "$root/docs/playbook.md";
+if ( is_file( $playbook ) ) {
+	$playbook_text = (string) file_get_contents( $playbook );
+	$inventory     = array_merge( glob( "$root/blockstudio/*/block.json" ) ?: [], glob( "$root/bs-patterns/*/pattern.json" ) ?: [] );
+	foreach ( $inventory as $path ) {
+		$item = basename( dirname( $path ) );
+		if ( ! str_contains( $playbook_text, '`' . $item . '`' ) ) {
+			$fail( $path, "docs/playbook.md does not mention `$item`. Add it where an agent would reach for it." );
+		}
+	}
+}
+
 if ( $errors ) {
 	fwrite( STDERR, implode( "\n", $errors ) . "\n\n" . count( $errors ) . " problem(s).\n" );
 	exit( 1 );
