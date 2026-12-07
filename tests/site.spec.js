@@ -58,6 +58,15 @@ test( 'dark scheme: switch, persist, pass axe', async ( { page, isMobile } ) => 
 	expect( await axe( page ) ).toEqual( [] );
 } );
 
+test.describe( 'without JavaScript', () => {
+	test.use( { javaScriptEnabled: false } );
+
+	test( 'the scheme switch stays hidden', async ( { page } ) => {
+		await page.goto( '/' );
+		await expect( page.locator( '.starter-theme-toggle' ).first() ).toBeHidden();
+	} );
+} );
+
 test( 'phone menu opens, and Escape closes it', async ( { page, isMobile } ) => {
 	test.skip( ! isMobile, 'The menu folds only below the lg breakpoint.' );
 	await page.goto( '/', { waitUntil: 'networkidle' } );

@@ -5,6 +5,16 @@
  * Unlayered on purpose, like WordPress's own global styles.
  */
 
+/*
+ * `hidden` always hides. The browser's own rule is `[hidden] { display: none }`
+ * with no specificity, so any display utility on the same element (`flex`,
+ * `inline-flex`) beats it: the colour scheme switch, which renders hidden
+ * until its script runs, showed without JavaScript and did nothing.
+ */
+[hidden]:not([hidden="until-found"]) {
+	display: none !important;
+}
+
 /* The footer sits at the bottom of short pages. */
 .wp-site-blocks {
 	display: flex;
