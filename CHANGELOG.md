@@ -4,6 +4,16 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.7.5
+
+- The repository shows a Sponsor button that links to Buy Me a Coffee
+  (`.github/FUNDING.yml`). Nothing on a site changes; the file is left out
+  of the release zip with the rest of `.github/`.
+- `scripts/new-project.php` removes `.github/FUNDING.yml`, so a project
+  started from this theme doesn't carry the starter's sponsor link. Checked
+  with `--dry-run` on a copy, which lists the file it would remove, and a
+  real run on a copy, which removes it.
+
 ## 0.7.4
 
 Setting up the first real site from this theme, on a local WordPress, went
