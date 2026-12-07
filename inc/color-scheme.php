@@ -8,7 +8,9 @@
  * utilities (which all read `--wp--preset--color--*`) switch together, with no
  * `dark:` variants in the markup. A site without dark mode deletes
  * `custom.dark` from theme.json; this file then prints nothing and the
- * starter/theme-toggle block renders nothing.
+ * starter/theme-toggle block renders nothing. A dark-first site
+ * (`custom.scheme` "dark", set by design.json) is always dark on screen:
+ * no script, no switch, the dark palette on `:root`.
  *
  * The visitor's choice lives only in the browser (localStorage), so a cached
  * or prerendered page is the same document for everyone. A tiny script at
@@ -34,6 +36,7 @@ const STORAGE_KEY = 'starter-scheme';
 function bootstrap(): void {
 	add_action( 'wp_head', __NAMESPACE__ . '\\print_head_script', 0 );
 	add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\\enqueue', 20 );
+	add_action( 'enqueue_block_assets', __NAMESPACE__ . '\\enqueue_editor' );
 }
 
 /**
@@ -44,10 +47,24 @@ function has_dark(): bool {
 }
 
 /**
+ * Whether the visitor chooses: light first with a switch to dark. False for
+ * a light-only or an always-dark site.
+ */
+function offers_choice(): bool {
+	return 'light-dark' === Tokens\scheme( Tokens\theme_json() );
+}
+
+/**
  * Apply the saved choice before anything paints.
  */
 function print_head_script(): void {
-	if ( ! has_dark() ) {
+	if ( 'dark' === Tokens\scheme( Tokens\theme_json() ) ) {
+		// Native controls and scrollbars in their dark form.
+		echo '<meta name="color-scheme" content="dark">' . "\n";
+		return;
+	}
+
+	if ( ! offers_choice() ) {
 		return;
 	}
 
@@ -61,7 +78,9 @@ function print_head_script(): void {
 /**
  * The dark overrides: WordPress's preset properties pointed at the dark palette.
  *
- * `:root[data-theme=dark]` outranks the `:root` rule WordPress prints for the
+ * An always-dark site gets them on `:root:root`, which outranks WordPress's
+ * `:root` rule wherever the two print (the editor prints its own later).
+ * Otherwise `:root[data-theme=dark]` outranks the `:root` rule WordPress prints for the
  * presets. The media query covers visitors without JavaScript. Both apply to
  * screens only (global-styles.css has the print styles).
  */
@@ -81,6 +100,10 @@ function dark_css(): string {
 
 	// Screens only: paper is white, so a page printed from the dark scheme
 	// prints in the light palette.
+	if ( 'dark' === Tokens\scheme( Tokens\theme_json() ) ) {
+		return '@media screen{:root:root{' . $vars . '}}';
+	}
+
 	return '@media screen{:root[data-theme=dark]{' . $vars . '}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){' . $vars . '}}';
 }
 
@@ -95,4 +118,18 @@ function enqueue(): void {
 		wp_enqueue_style( 'starter-color-scheme' );
 		wp_add_inline_style( 'starter-color-scheme', $css );
 	}
+}
+
+/**
+ * An always-dark site is dark in the block editor too, so editors see what
+ * visitors see. A site with a switch keeps the editor light.
+ */
+function enqueue_editor(): void {
+	if ( ! is_admin() || 'dark' !== Tokens\scheme( Tokens\theme_json() ) ) {
+		return;
+	}
+
+	wp_register_style( 'starter-color-scheme-editor', false, [], \STARTER_VERSION );
+	wp_enqueue_style( 'starter-color-scheme-editor' );
+	wp_add_inline_style( 'starter-color-scheme-editor', dark_css() );
 }

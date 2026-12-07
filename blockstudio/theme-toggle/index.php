@@ -4,15 +4,16 @@
  *
  * Server-rendered hidden; script.js reads the choice the head script applied
  * (inc/color-scheme.php) and shows the switch. Without JavaScript there is
- * nothing it could do, so it never shows. Renders nothing at all when
- * theme.json has no dark palette.
+ * nothing it could do, so it never shows. Renders nothing at all unless the
+ * site offers both schemes (`custom.scheme` light-dark): a light-only or an
+ * always-dark site has nothing to switch.
  *
  * @package blockstudio-theme
  */
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! \Starter\Color_Scheme\has_dark() ) {
+if ( ! \Starter\Color_Scheme\offers_choice() ) {
 	return;
 }
 

@@ -64,7 +64,8 @@
 			},
 			"motif": {
 				"pattern": "dots"
-			}
+			},
+			"scheme": "light-dark"
 		},
 		"layout": {
 			"contentSize": "44rem",

@@ -4,6 +4,62 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.8.1
+
+The first site built on 0.8.0 (a candle maker, Crafted direction, always
+dark) passed every check and looked like its own site. Building it, and an
+outside review of the result, found five problems in the boilerplate and a
+few gaps in the playbook. This release fixes them.
+
+- **FAQ links open their question.** A link to a question
+  (`#can-editors-change-pages`) now opens it, with or without JavaScript.
+  Browsers open a closed `<details>` only when the fragment points inside
+  its hidden content, so the id moved from `<details>` to the answer, with
+  a scroll margin that keeps the question in view. The old test only
+  passed because it linked to a question it had just opened by clicking;
+  the new one loads a later question fresh, with and without JavaScript,
+  and failed before the fix.
+- **A dark-first scheme.** `composer design` offers `palette.scheme: dark`:
+  the site is always dark on screen and in the block editor, has no
+  switch, and prints in the light palette. Before, a dark site had to
+  hand-set dark colours as its light palette, which then printed and was
+  contrast-checked as "light". theme.json records the choice as
+  `custom.scheme` (owned by the seed; `Starter\Tokens\scheme()`), and the
+  check now fails a seed whose `roles.base` is dark unless its scheme is
+  `dark`.
+- **The columns footer lists each link once.** Its second group leaves out
+  links the header group already has, and disappears when nothing is
+  left; the sample menu puts every link in both.
+- **`--answers` with a relative path works from a symlinked theme
+  folder.** The path is read from the folder the command was typed in
+  (the shell's own path, not the link's target), and a missing file is
+  reported with the full path that was tried. `--help` now prints the
+  whole description, including that the answers file is the input and
+  design.json the output the check reads.
+- **Crafted no longer reproduces the boilerplate's type sizes.** Its scale
+  and base were the boilerplate's own (1.25, 1.0625), so a Crafted site
+  differed in type only by its fonts. Now 1.3 and 1.125, and a unit test
+  fails any direction that produces the boilerplate's sizes.
+- **The card test clicks halfway down the card's edge**, not near a
+  corner, which falls outside a large radius on Crafted's round shape.
+- **Playbook**: dark sites use `scheme: dark`; every layout gets a reason,
+  defaults included; name the custom block that carries the difference;
+  content shown on two pages lives once; unsourced specific advice goes in
+  the assumptions; a report gives passed, expected failures and failed
+  separately, matches the files on link destinations, and a handed-over
+  build carries its evidence.
+
+Visual changes: the FAQ on the home page scrolls a linked answer into
+view under its question; the columns footer (stylebook preview) shows one
+group when the menus match. Nothing else a visitor sees changes.
+
+Checked with `composer check` (theme rules, 57 unit tests, PHPCS,
+PHPStan), the browser suite on a fresh WordPress 7.1.5 at desktop and
+phone width, and the dark scheme by hand on that site: dark on screen and
+in the editor's canvas, white when printed, no switch, a dark
+`color-scheme` meta. The `--answers` fix was run from a symlinked folder
+with `../answers.json`, directly and through composer.
+
 ## 0.8.0
 
 Sites built from this theme by an agent came out as the theme in new

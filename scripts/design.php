@@ -11,6 +11,14 @@
  *     composer design -- --prune                    delete font files the theme no longer uses
  *     composer design -- --baseline                 freeze the boilerplate's fingerprint (boilerplate only)
  *
+ * An answers file is the input: what the owner chose, with anything left out
+ * taken from the direction. design.json is the output, the only file the
+ * check reads; re-running --answers rebuilds it. A relative --answers path is
+ * read from the folder the command was typed in, symlinks included.
+ *
+ * Colour schemes: light-dark (light, a switch to dark), light (no dark
+ * palette), dark (always dark on screen, no switch, light only in print).
+ *
  * The seed owns a fixed list of theme.json paths (scripts/design/lib.php,
  * OWNED), the `layout` of the header and footer parts, and the order of the
  * home page's sections. --apply overwrites the owned theme.json paths and the
@@ -39,7 +47,9 @@ $root = STARTER_PATH;
 $opts = getopt( '', [ 'answers:', 'apply', 'adopt', 'prune', 'directions', 'baseline', 'help' ] );
 
 if ( isset( $opts['help'] ) ) {
-	echo preg_replace( '/^ \* ?/m', '', (string) substr( (string) file_get_contents( __FILE__ ), 6, 1400 ) );
+	$doc = (string) file_get_contents( __FILE__ );
+	$doc = substr( $doc, 10, (int) strpos( $doc, ' * @package' ) - 10 );
+	echo preg_replace( '/^ \* ?/m', '', $doc );
 	exit( 0 );
 }
 
@@ -51,7 +61,7 @@ if ( isset( $opts['help'] ) ) {
 function starter_design_read( string $path ): array {
 	$data = is_readable( $path ) ? json_decode( (string) file_get_contents( $path ), true ) : null;
 	if ( ! is_array( $data ) ) {
-		fwrite( STDERR, "Could not read $path as JSON.\n" );
+		fwrite( STDERR, 'Could not read ' . ( str_starts_with( $path, '/' ) ? $path : getcwd() . '/' . $path ) . " as JSON.\n" );
 		exit( 1 );
 	}
 	return $data;
@@ -218,7 +228,7 @@ if ( isset( $opts['adopt'] ) ) {
 			[
 				'primary'    => $light['primary'] ?? null,
 				'accent'     => $light['accent'] ?? null,
-				'scheme'     => [] === $dark ? 'light' : 'light-dark',
+				'scheme'     => [] === $dark ? 'light' : ( 'dark' === Starter\Tokens\scheme( $theme ) ? 'dark' : 'light-dark' ),
 				'roles'      => array_intersect_key( $light, array_flip( Design\ROLES ) ),
 				'dark_roles' => [] === $dark ? null : array_intersect_key( $dark, array_flip( Design\ROLES ) ),
 				'extra'      => $extra ? $extra : null,
@@ -343,8 +353,36 @@ function starter_design_seed( array $answers, array $directions, array $arcs ): 
 	return $out + $seed;
 }
 
+/**
+ * Where an --answers path points. A relative path is read from the folder
+ * the command was typed in: the shell's PWD, which keeps a symlinked theme
+ * folder's own path, where PHP's working directory has the link resolved
+ * (so `../answers.json` would land beside the link's target instead).
+ */
+function starter_design_path( string $path ): string {
+	if ( '' === $path || str_starts_with( $path, '/' ) || preg_match( '#^[A-Za-z]:[\\\\/]#', $path ) ) {
+		return $path;
+	}
+	$typed = getenv( 'PWD' );
+	if ( ! is_string( $typed ) || ! str_starts_with( $typed, '/' ) ) {
+		return $path;
+	}
+	// `..` is taken off the typed path as text: the file system would climb
+	// out of the link's target instead.
+	$parts = [];
+	foreach ( explode( '/', $typed . '/' . $path ) as $part ) {
+		if ( '..' === $part ) {
+			array_pop( $parts );
+		} elseif ( '' !== $part && '.' !== $part ) {
+			$parts[] = $part;
+		}
+	}
+	$joined = '/' . implode( '/', $parts );
+	return is_readable( $joined ) ? $joined : $path;
+}
+
 if ( isset( $opts['answers'] ) ) {
-	$answers = starter_design_read( (string) $opts['answers'] );
+	$answers = starter_design_read( starter_design_path( (string) $opts['answers'] ) );
 	if ( '' === Design\str( $answers, 'direction.name' ) ) {
 		starter_design_fail( "The answers file names no direction.name. Run `composer design -- --directions`, propose two to the owner, and use the one they pick.\n" );
 	}
@@ -388,7 +426,7 @@ if ( isset( $opts['answers'] ) ) {
 		$answers['palette']['accent'] = $accent;
 	}
 	$answers['palette']['neutral'] = starter_design_ask( 'Neutral greys?', Design\str( $d, 'palette.neutral', 'neutral' ), Design\CHOICES['neutral'], $guessed );
-	$answers['palette']['scheme']  = starter_design_ask( 'Light and dark, or light only?', Design\str( $d, 'palette.scheme', 'light-dark' ), Design\CHOICES['scheme'], $guessed );
+	$answers['palette']['scheme']  = starter_design_ask( 'Colour scheme: light-dark (light, with a switch to dark), light (light only), dark (always dark)?', Design\str( $d, 'palette.scheme', 'light-dark' ), Design\CHOICES['scheme'], $guessed );
 
 	$fonts                    = array_map( 'strval', array_keys( $catalogue ) );
 	$answers['type']['display'] = starter_design_ask( 'Heading font?', Design\str( $d, 'type.display', 'archivo' ), $fonts, $guessed );

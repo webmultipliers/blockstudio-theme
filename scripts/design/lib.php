@@ -34,6 +34,7 @@ const OWNED = [
 	'shadow.presets',
 	'custom.heading',
 	'custom.motif',
+	'custom.scheme',
 ];
 
 /** The eight palette roles every block reads. */
@@ -54,7 +55,7 @@ const ROLE_NAMES = [
 /** Choices the theme can build. The command offers only these. */
 const CHOICES = [
 	'neutral' => [ 'neutral', 'warm', 'cool', 'tinted' ],
-	'scheme'  => [ 'light-dark', 'light' ],
+	'scheme'  => [ 'light-dark', 'light', 'dark' ],
 	'density' => [ 'airy', 'even', 'dense' ],
 	'radius'  => [ 'square', 'soft', 'round' ],
 	'shadow'  => [ 'none', 'soft', 'hard' ],
@@ -638,6 +639,10 @@ function tokens( array $seed, array $catalogue ): array {
 		'custom.motif'            => [
 			'pattern' => str( $seed, 'motif', 'none' ),
 		],
+		// light-dark: light first, a switch to dark. light: no dark palette.
+		// dark: always the dark palette on screen, no switch; the light one
+		// is kept for print and as the base theme.json palette.
+		'custom.scheme'           => str( $seed, 'palette.scheme', 'light-dark' ),
 	];
 }
 
@@ -859,6 +864,10 @@ function problems( array $seed, array $directions, array $catalogue ): array {
 	}
 	if ( null !== get( $seed, 'palette.accent' ) && null === hex( get( $seed, 'palette.accent' ) ) ) {
 		$out[] = 'palette.accent must be a #hex colour, or left out.';
+	}
+	$given_base = hex( get( $seed, 'palette.roles.base' ) );
+	if ( null !== $given_base && 'dark' !== str( $seed, 'palette.scheme', 'light-dark' ) && ( \Starter\Tokens\luminance( $given_base ) ?? 1.0 ) < 0.2 ) {
+		$out[] = 'palette.roles.base is a dark colour, but palette.scheme is "' . str( $seed, 'palette.scheme', 'light-dark' ) . '". For an always-dark site set palette.scheme to "dark" (and put hand-picked colours in palette.dark_roles): the light palette is what prints and what the contrast checks call light.';
 	}
 
 	$check = [
