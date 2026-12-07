@@ -30,6 +30,13 @@ if ( '' === $name || ! preg_match( '/^[a-z][a-z0-9-]*[a-z0-9]$/', $slug ) || ! p
 	exit( 2 );
 }
 
+// The name lands in a double-quoted shell argument in CI and in PHP and
+// JSON strings; these characters would need escaping in one of them.
+if ( preg_match( '/["$`\\\\]/', $name ) ) {
+	fwrite( STDERR, "--name must not contain \", $, ` or a backslash.\n" );
+	exit( 2 );
+}
+
 if ( 'starter' === $ns ) {
 	fwrite( STDERR, "--ns must not be starter: that is the placeholder being replaced.\n" );
 	exit( 2 );
@@ -61,7 +68,11 @@ foreach ( $it as $file ) {
 	}
 
 	$before = (string) file_get_contents( $file->getPathname() );
-	$after  = preg_replace( array_keys( $words ), array_values( $words ), strtr( $before, $pairs ) );
+	// XML needs `&` and `<` escaped (a name like "Hearth & Vine" broke phpcs.xml.dist).
+	$file_pairs = str_ends_with( $rel, '.xml' ) || str_ends_with( $rel, '.xml.dist' )
+		? array_map( fn( $v ) => htmlspecialchars( $v, ENT_XML1 ), $pairs )
+		: $pairs;
+	$after      = preg_replace( array_keys( $words ), array_values( $words ), strtr( $before, $file_pairs ) );
 
 	if ( null !== $after && $after !== $before ) {
 		++$changed;
@@ -77,6 +88,13 @@ if ( ! $dry ) {
 		$root . '/CHANGELOG.md',
 		"# Changelog\n\nEach version: what changed for the site and why, in plain words, and how it was checked.\n\n## 0.1.0\n\n- Started from webmultipliers/blockstudio-theme.\n"
 	);
+
+	// The fresh changelog starts at 0.1.0, so the other two places a version
+	// lives start there too; scripts/check.php fails when they disagree.
+	$style = (string) file_get_contents( $root . '/style.css' );
+	file_put_contents( $root . '/style.css', (string) preg_replace( '/^(\s*\*\s*Version:\s*).+$/m', '${1}0.1.0', $style, 1 ) );
+	$functions = (string) file_get_contents( $root . '/functions.php' );
+	file_put_contents( $root . '/functions.php', (string) preg_replace( "/(_VERSION',\s*')[^']+'/", "\${1}0.1.0'", $functions, 1 ) );
 }
 
 echo "\n$changed files " . ( $dry ? 'would change' : 'changed' ) . ".\n\nLeft to do by hand:\n";
