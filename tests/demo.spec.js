@@ -57,6 +57,17 @@ test( 'printed, every FAQ answer shows, open or not', async ( { page } ) => {
 	await expect( closed.locator( ':scope > :not(summary)' ).first() ).toBeVisible();
 } );
 
+test( 'the drawn art stands in for images and follows the palette', async ( { page } ) => {
+	// One drawing, no second version for dark: its colours are tokens.
+	const fill = () => page.locator( '[data-art="files"] .fill-primary' ).first().evaluate( ( el ) => getComputedStyle( el ).fill );
+	await page.goto( '/' );
+	await expect( page.locator( '[data-art]:visible' ) ).toHaveCount( 2 );
+	const light = await fill();
+	await page.evaluate( () => localStorage.setItem( 'starter-scheme', 'dark' ) );
+	await page.reload();
+	expect( await fill() ).not.toBe( light );
+} );
+
 test( 'a whole card is its link', async ( { page } ) => {
 	await page.goto( '/', { waitUntil: 'networkidle' } );
 	const card = page.locator( '.starter-cards li' ).first();

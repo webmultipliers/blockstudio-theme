@@ -121,7 +121,7 @@ foreach ( $it as $file ) {
 // The starter's worked examples. scripts/design/lib.php lists the same
 // blocks (REFERENCE, plus the component they render); tests/php/DesignTest.php
 // fails when the two lists differ.
-$reference = [ 'hero', 'section', 'features', 'cards', 'faq', 'cta', 'media', 'steps', 'quote', 'gallery', 'site-header', 'site-footer', 'placeholder' ];
+$reference = [ 'hero', 'section', 'features', 'cards', 'faq', 'cta', 'media', 'steps', 'quote', 'gallery', 'site-header', 'site-footer', 'placeholder', 'demo-art' ];
 $moves     = [];
 foreach ( $reference as $block ) {
 	if ( is_dir( "$root/blockstudio/$block" ) ) {

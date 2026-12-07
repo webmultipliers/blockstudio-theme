@@ -1,0 +1,23 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/demo-art",
+	"title": "Demo art",
+	"category": "starter",
+	"icon": "art",
+	"description": "The demo site's drawn art: what stands in for a photograph, drawn for this site as inline SVG that reads the palette. Two scenes in one hand (a folder tree becoming a page; one token feeding many surfaces). A component: media renders it with bs_render_block() for a row that names a scene. A worked example of the art method in docs/methods.md, not art for another site.",
+	"blockstudio": {
+		"component": true,
+		"attributes": [
+			{
+				"id": "scene",
+				"type": "select",
+				"label": "Scene",
+				"default": "files",
+				"options": [
+					{ "value": "files", "label": "Files become pages" },
+					{ "value": "tokens", "label": "One token source" }
+				]
+			}
+		]
+	}
+}

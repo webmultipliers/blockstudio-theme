@@ -5,7 +5,8 @@
  * One row per item; the image swaps sides each row from lg up (which side
  * comes first is the `start` field). On a phone each row stacks, image
  * first. Rows without a heading are skipped; rows without an image show
- * starter/placeholder at the same shape.
+ * the site's drawn art when the row names a scene (`art`, rendered by
+ * starter/demo-art), and starter/placeholder at the same shape otherwise.
  *
  * @package blockstudio-theme
  */
@@ -32,6 +33,15 @@ $starter_media_flip    = 'end' === \Starter\Blocks\text( $a, 'start' ) ? 1 : 0;
 					<figure class="<?php echo 1 === ( $starter_media_index + $starter_media_flip ) % 2 ? 'm-0 lg:order-last' : 'm-0'; ?>">
 						<?php if ( $starter_media_image ) : ?>
 							<?php echo wp_get_attachment_image( $starter_media_image, 'large', false, [ 'class' => 'block aspect-[3/2] h-auto w-full rounded-lg object-cover', 'sizes' => '(min-width: 64rem) 36rem, 100vw' ] ); ?>
+						<?php elseif ( '' !== \Starter\Blocks\text( $starter_media_item, 'art' ) ) : ?>
+							<?php
+							bs_render_block(
+								[
+									'name' => 'starter/demo-art',
+									'data' => [ 'scene' => \Starter\Blocks\text( $starter_media_item, 'art' ) ],
+								]
+							);
+							?>
 						<?php else : ?>
 							<?php
 							bs_render_block(

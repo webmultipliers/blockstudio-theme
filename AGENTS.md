@@ -91,8 +91,10 @@ Don't revisit these without the owner asking.
 
 Existing blocks: `site-header` (bar, centred, minimal), `site-footer`
 (compact, columns, statement), placed by the parts with the seed's layout;
-`brand`, `theme-toggle`, `placeholder` (components; the placeholder is the
-designed empty image slot, palette and motif, never a stock photo);
+`brand`, `theme-toggle`, `placeholder`, `demo-art` (components; the
+placeholder is the designed empty image slot, palette and motif, never a
+stock photo; `demo-art` is the demo site's drawn art, the worked example
+of the art method, which `media` renders for a row that names a scene);
 `section` (full-bleed band: the `band` field group, `classes`, a split
 layout with a rail, the motif), `hero` (stack, split, cover, statement),
 `features`, `cards` (linked cards, optional images), `media` (image and

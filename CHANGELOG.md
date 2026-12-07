@@ -4,6 +4,43 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.9.2
+
+The third of three from the plan behind 0.9.0: the art method. Sites built
+before it filled every image slot with the same hatched box, because that
+was the boilerplate's own answer and the only one it showed.
+
+- **A worked example of drawn art.** `demo-art` is a component with two
+  scenes about what this boilerplate does (a folder tree becoming a page;
+  one token feeding many surfaces), drawn as inline SVG whose every colour
+  is a token class (`fill-primary`, `stroke-contrast`). One drawing serves
+  the light palette, the dark palette and print. The `media` block gains
+  an `art` field per row and renders the scene where a row has no image;
+  rows without one still show the placeholder.
+- **The method is written down** in `docs/methods.md`, section 9: inline
+  SVG in a block, colours through token classes, one vocabulary of stroke
+  and shape, a small whole-number grid, decoration hidden from screen
+  readers, `data-art` on the frame. The playbook states the bar for a
+  site's art: it comes from one of the concept's moves, appears in at
+  least two places on the home page in different forms, reads the
+  palette, and is in the sketch the owner picks from. No check measures
+  it; the owner judges it at the sketch and at the finished page.
+- `scripts/new-project.php` moves `demo-art` to `reference/` with the
+  other examples. It is the demo's art and belongs to no other site.
+
+Visual change: on the demo home page, the two rows under "Two ideas carry
+the rest" show the drawn scenes where the placeholder was.
+
+Checked: `composer check`; the browser suite at desktop and phone width
+(98 passed, 2 skipped), with a new test that the home page shows both
+scenes and that the drawing's primary fill changes with the dark palette.
+`npm run lighthouse` with the art in place: all three pages within
+budget, home at performance 100, accessibility 100, layout shift 0. The
+two scenes add about 3 KB of markup to the home page, and no request.
+
+Not in this version: what the first proof build finds. The plan put it
+here; it follows once that site is built on 0.9.2.
+
 ## 0.9.1
 
 The second of three from the plan behind 0.9.0: the instructions. Nothing

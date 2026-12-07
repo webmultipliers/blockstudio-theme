@@ -58,6 +58,17 @@
 										"default": ""
 									},
 									{
+										"id": "art",
+										"type": "select",
+										"label": "Drawn art until the image arrives",
+										"default": "",
+										"options": [
+											{ "value": "", "label": "None (placeholder)" },
+											{ "value": "files", "label": "Files become pages" },
+											{ "value": "tokens", "label": "One token source" }
+										]
+									},
+									{
 										"id": "heading",
 										"type": "text",
 										"label": "Heading",

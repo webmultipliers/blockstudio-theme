@@ -157,12 +157,56 @@ translated. Text every site shows comes from a block, through `__()`.
 
 ## 9. Art is drawn, from the palette
 
-No stock photographs. What stands in until the owner's photographs
-arrive is drawn for the site, from `concept.stands_in`: inline SVG in
-the block, `stroke="currentColor"` or `var(--wp--preset--color--*)`,
-`aria-hidden="true"` when it is decoration and a `<title>` when it says
-something. The reference `placeholder` is the smallest case (the palette
-and the seed's motif); a site's art should be about the trade.
+No stock photographs, and no grey boxes. What stands in until the owner's
+photographs arrive is drawn for the site, from `concept.stands_in`.
+
+The demo site's art is the worked example: `demo-art`, a component the
+`media` block renders for a row that names a scene. Two scenes about what
+this boilerplate does (a folder tree becoming a page; one token feeding
+many surfaces):
+
+![The demo site's two scenes on the light palette](methods/drawn-art.png)
+
+![The same two scenes on the dark palette, with no second drawing](methods/drawn-art-dark.png)
+
+How it is made, which a site's own art follows:
+
+- **Inline SVG in a block.** No request, and no layout shift: the frame
+  has the slot's aspect ratio (`aspect-[3/2]`) before anything paints.
+- **Every colour is a token, through classes**: `fill-base`,
+  `fill-primary`, `stroke-contrast`, `stroke-line` on the shapes. Not
+  `fill="var(...)"`: a presentation attribute does not read a variable.
+  The drawing knows no colour, so the dark palette and print follow.
+- **One vocabulary.** The same stroke width, the same corner radius and
+  three or four shapes in every drawing. That, not the subject, is what
+  makes two drawings one site's.
+- **Drawn on a small grid**: a `viewBox` of 600 by 400, whole numbers in
+  steps of ten. A scene is a dozen elements and a person can edit it.
+- **Decoration is hidden** (`aria-hidden="true"` on the frame,
+  `focusable="false"` on the SVG). Art that says something a visitor
+  needs gets `role="img"` and an `aria-label` instead. `data-art` names
+  the scene, for tests and for the list of photographs still owed.
+
+```php
+<svg class="block size-full fill-none stroke-contrast" viewBox="0 0 600 400"
+	stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+	<rect class="fill-base" x="360" y="60" width="190" height="280" rx="6" />
+	<rect class="fill-primary stroke-primary" x="380" y="160" width="150" height="80" rx="6" />
+	<path class="stroke-line" d="M380 270H530M380 290H530M380 310H460" />
+</svg>
+```
+
+The bar for a site's art (the playbook repeats it): it comes from one of
+the concept's moves, so a pattern that would suit any business does not
+count; it appears in at least two places on the home page in different
+forms; every colour is a token; and it is in the sketch, so the owner
+sees it before the build. The demo's scenes are about this boilerplate
+and belong to no other site: a letterpress studio draws its press and
+its paper, not a folder tree.
+
+The reference `placeholder` (the palette and the seed's motif at the
+image's shape) is what a slot shows when nothing has been drawn for it
+yet. It is a fallback, not art.
 
 ## What the check compares
 

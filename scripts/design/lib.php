@@ -78,16 +78,16 @@ const REFERENCE = [ 'hero', 'section', 'features', 'cards', 'faq', 'cta', 'media
 /** Components a reference block renders; they move with it, both ways. */
 const NEEDS = [
 	'hero'    => [ 'placeholder' ],
-	'media'   => [ 'placeholder' ],
+	'media'   => [ 'placeholder', 'demo-art' ],
 	'gallery' => [ 'placeholder' ],
 ];
 
-/** Blocks every site keeps loaded: structure, not a site's look. */
 // A site block is a copy of a reference block when both are met (copy_of()).
 const COPY_STRUCTURE = 0.90;
 const COPY_CLASSES   = 0.70;
 
-const STRUCTURAL = [ 'list-intro', 'author-intro', 'category-intro', 'tag-intro', 'date-intro', 'post-meta', 'post-nav', 'empty-state', 'search-form', 'attachment', 'brand', 'theme-toggle', 'stylebook', 'placeholder' ];
+/** Blocks that are structure or the boilerplate's components, never a site's own. */
+const STRUCTURAL = [ 'list-intro', 'author-intro', 'category-intro', 'tag-intro', 'date-intro', 'post-meta', 'post-nav', 'empty-state', 'search-form', 'attachment', 'brand', 'theme-toggle', 'stylebook', 'placeholder', 'demo-art' ];
 
 /** Pages that are not judged as designed pages: the posts page and the private stylebook. */
 const UNJUDGED_PAGES = [ 'home', 'blog', 'stylebook' ];
