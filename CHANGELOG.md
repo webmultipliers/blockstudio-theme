@@ -4,6 +4,36 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.5.0
+
+What to do when a change meets content that already exists.
+
+- `docs/runbook.md`: who owns each kind of content (files, editors, the
+  database), and the steps for renaming a block field, renaming or removing
+  a page, getting back a page a sync trashed, fixing a page that drifted
+  from its file, resetting staging, and rolling back.
+- `scripts/post-deploy.sh --reset`: makes a staging or local site match the
+  files. It removes this theme's Site Editor customizations and saved global
+  styles, makes every page rewrite from its files, syncs authoritatively and
+  names the pages it put back. It refuses where the environment type is
+  production, which is also what WordPress reports when none is set.
+- Why the reset clears fingerprints: a sync skips any page whose files did
+  not change, even with `--authoritative --full`, so a file page edited in
+  the database kept the edit through every deploy.
+- `scripts/rename-field.php` (WP-CLI): moves stored values when a block field
+  is renamed, including inside repeater rows, in posts, editor-owned pages,
+  synced patterns and Site Editor customizations. Dry run by default; each
+  changed post gets a revision. Pages their files own are left to the sync.
+- No visual change.
+- CI now checks that the reset refuses on production, that a drifted page
+  comes back from its file, and that the rename dry run runs on a fresh
+  install.
+- Checked on WordPress 7.1.5 with Blockstudio 7.7.15: the reset (including
+  a removed Site Editor customization and a drifted page), the production
+  refusal, renames at the top level and in repeater rows, a page slug
+  change (same post, 301 from the old URL), and a removed page coming back
+  from the trash; `composer check` and the browser tests.
+
 ## 0.4.0
 
 The rest of WordPress's ordinary pages, and the blocks editors reach for.
