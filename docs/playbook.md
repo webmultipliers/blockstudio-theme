@@ -143,7 +143,11 @@ relative path is read from the folder you typed the command in.
 - **Choose every layout.** The header, footer and hero each get a reason in
   your proposal, even when you keep the direction's default ("bar, because
   the shop button must always be visible"). A default kept without a
-  reason is a layout nobody chose.
+  reason is a layout nobody chose. Read the footer with the end of the
+  home page: a `statement` footer is itself a closing ask, so a home
+  page whose last section is a `cta` band says the same thing twice in a
+  row. Pick a `compact` or `columns` footer, or end home on something
+  else (`--apply` warns about this pair).
 
 `--apply`:
 
@@ -171,11 +175,17 @@ field declared with a `default`, classes written literally in `class`
 attributes, the structure of the nearest existing block. A restaurant's
 menu by course, a studio's project index, a practice's case list, a shop's
 range. **A site needs at least two of these on its home page** (the check
-fails with fewer): the kit alone builds the boilerplate again. Two
-restyled copies of kit blocks don't count in spirit even when they pass:
-in the pull request, name the block that carries the site's difference,
-and say plainly if another one is a variant of a kit block (a process
-list drawn differently from `steps`).
+fails with fewer): the kit alone builds the boilerplate again. The check
+counts folder names; it cannot tell a new idea from a kit block drawn
+again. That part is judged in review, by this rule: a block counts when
+the kit has nothing that does its job (a repair ticket, a menu by course).
+A kit block with new styling or one extra line (a checklist that is
+`steps` with ticks, a card grid with a price) is a variant and does not
+count. In the pull request, name the block that carries the site's
+difference. If one of the two is a variant, list it under failed in the
+report ("second own block is a variant of `steps`"), and either replace
+it with a new idea or let the owner accept it; never report the build as
+passing on that rule.
 
 Content shown on more than one page (a product range on the home page and
 its own page, the booking steps on the home and Book pages) lives once:
@@ -188,7 +198,14 @@ its own page, the booking steps on the home and Book pages) lives once:
   check reads a placed pattern as the sections inside it, so the home
   page's story still matches the seed.
 
-Two hand-kept copies drift.
+Two hand-kept copies drift. Kit blocks keep their items inline, so kit
+content on two pages always goes in a pattern. Example: the direct arc
+puts the booking `steps` on home and the Book page needs them too. Write
+`bs-patterns/booking-steps/` (a `section` band holding the `steps`
+block) and place it in both pages; or, if home only needs the gist, make
+home's entry a short summary that links to the Book page. No check
+requires a section on home: the home story is the seed you wrote, so if
+it and "lives once" pull apart, change the seed or share the content.
 
 Then compose the rest of each page, reaching for things in this order:
 
@@ -315,6 +332,15 @@ images.
   failures (each naming the issue it waits on) and failed, never one
   "all pass". A build handed over as a zip or folder carries its evidence
   (screenshots, the test output, where to log in) or says where it is.
+- A field you set that does not show on the site is recorded when you see
+  it, in the assumptions and the report: the block, the field, the value
+  and the page (`hero` `secondary` "See what we fix" on `pages/home`), and
+  what you did instead. Without that, nobody can reproduce it.
+- A test in `tests/demo.spec.js` that works around starter behaviour
+  rather than checking the site (opening the menu to reach a button the
+  starter hides) carries a comment starting `// Starter:` that says what
+  it works around and the starter version, so it changes when the
+  starter does.
 
 ## Two common shapes
 

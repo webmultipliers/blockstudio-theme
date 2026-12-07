@@ -26,16 +26,29 @@ more things in the boilerplate.
   (`<block name="core/pattern" slug="blockstudio/starter-x" />`) now
   counts, for the design check, as the sections inside it. Steps shown on
   the home page and an inner page go in one pattern both pages place,
-  instead of two copies the "content lives once" rule forbade and the home
-  story required. The playbook and AGENTS.md say how.
+  instead of two copies. The clash was between the seed's home story and
+  the "content lives once" rule, not between two checks: no check asks
+  for a section on home. The playbook and AGENTS.md say how, with the
+  steps as the example.
+- **`composer design -- --apply` warns when home ends on a cta band above
+  a statement footer.** The statement footer is a closing ask itself, so
+  the page asked twice in a row. It is a warning, not a failure; the
+  playbook says to pick a compact or columns footer instead.
+- **The playbook says what counts as a site's own block.** The check
+  counts folder names; review judges the rest. A block counts when the kit
+  has nothing that does its job; a kit block drawn again is a variant,
+  reported as failed on that rule until replaced or accepted by the owner.
+  It also asks agents to record a field that did not show on the site
+  (block, field, value, page) when they see it, and to mark tests that
+  work around starter behaviour with a `// Starter:` comment.
 
 Visual changes: the header on phones shows the action button beside
 Menu when the site sets one (none in the boilerplate's own header; the
 stylebook's centred preview shows it); a statement hero with a second link
 shows it.
 
-Checked with `composer check` (58 unit tests, one new for placed
-patterns, PHPCS, PHPStan), the browser suite at desktop and phone width,
+Checked with `composer check` (59 unit tests, new ones for placed
+patterns and the footer warning, PHPCS, PHPStan), the browser suite at desktop and phone width,
 a page placing `blockstudio/starter-cta` rendered on a local WordPress
 and passing the check, and the three header layouts screenshotted at
 360px with no horizontal scroll.

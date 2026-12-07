@@ -257,6 +257,21 @@ final class DesignTest extends TestCase {
 		$this->assertStringNotContainsString( 'palette.scheme', implode( "\n", Design\problems( $seed, $directions, $catalogue ) ) );
 	}
 
+	public function test_a_closing_cta_above_a_statement_footer_is_a_caution(): void {
+		$seed                    = self::seed( 'bold', '#111111' );
+		$seed['home']['entries'] = [ [ 'block' => 'hero', 'job' => 'a' ], [ 'block' => 'cta', 'job' => 'b' ] ];
+
+		$seed['footer']['layout'] = 'statement';
+		$this->assertCount( 1, Design\cautions( $seed ) );
+
+		$seed['footer']['layout'] = 'compact';
+		$this->assertSame( [], Design\cautions( $seed ) );
+
+		$seed['footer']['layout']  = 'statement';
+		$seed['home']['entries'][] = [ 'block' => 'faq', 'job' => 'c' ];
+		$this->assertSame( [], Design\cautions( $seed ) );
+	}
+
 	public function test_no_direction_keeps_the_boilerplates_type_sizes(): void {
 		$baseline = self::read( 'docs/baseline/boilerplate.json' );
 

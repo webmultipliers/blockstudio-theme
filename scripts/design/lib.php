@@ -938,6 +938,23 @@ function problems( array $seed, array $directions, array $catalogue ): array {
 }
 
 /**
+ * Choices that pass but read badly together, as sentences. `composer design
+ * -- --apply` prints them; nothing fails on them.
+ *
+ * @param array<mixed> $seed Resolved seed.
+ * @return list<string>
+ */
+function cautions( array $seed ): array {
+	$out     = [];
+	$entries = get( $seed, 'home.entries' );
+	$last    = is_array( $entries ) && [] !== $entries ? end( $entries ) : null;
+	if ( is_array( $last ) && 'cta' === str( $last, 'block' ) && 'statement' === str( $seed, 'footer.layout' ) ) {
+		$out[] = 'The home page ends on a cta band and the footer is "statement", which is a closing ask of its own: the page asks twice in a row. Use a compact or columns footer, or end home on another section.';
+	}
+	return $out;
+}
+
+/**
  * Format JSON the way theme.json is written: tabs, each preset on one line,
  * and short leaf objects inline.
  *

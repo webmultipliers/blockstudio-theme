@@ -501,6 +501,9 @@ echo "Applied the seed to theme.json.\n";
 foreach ( Design\palette( $seed )['notes'] as $note ) {
 	echo "  note: $note\n";
 }
+foreach ( Design\cautions( $seed ) as $caution ) {
+	echo "  warning: $caution\n";
+}
 
 // 2. Fonts: copy the chosen families from the library.
 foreach ( array_unique( Design\fonts( $seed ) ) as $font ) {
