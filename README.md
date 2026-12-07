@@ -101,19 +101,18 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | Path | Holds |
 | --- | --- |
 | `style.css` | The theme header and version. No styles. |
-| `functions.php` | Constants, includes and one `bootstrap()` call per `inc/` file: the whole map of what the theme hooks into. |
+| `functions.php` | Constants, includes and the `bootstrap()` of each `inc/` file that hooks: the whole map of what the theme hooks into. |
 | `theme.json` | Every token, element default and core block style. `custom.dark` is the dark palette, `custom.contrast` the pairs CI measures, `custom.breakpoint` Tailwind's breakpoints. |
 | `tailwind.css` | Generated from theme.json by `composer tokens`: the `@theme` block Blockstudio compiles and PHPStan validates utilities against. Never edited by hand. |
 | `blockstudio.json` | Blockstudio settings: Tailwind, block tags (`starter/*`, `core/*`), assets compiled into the cache directory, editor policy, the PHPStan preset. |
 | `inc/tokens.php` | `Starter\Tokens`: typed reads of theme.json (palette, sizes, spacing, radii, shadows, breakpoints, dark palette, fonts), the Tailwind `@theme` block and WCAG contrast maths. No WordPress calls, so the scripts share it. |
 | `inc/blockstudio.php` | The wp-admin notice when Blockstudio is missing or too old; moves Blockstudio's cache to the temp directory on read-only hosts (WordPress VIP). |
-| `inc/blocks.php` | Markup helpers block templates share, beside the field groups in `blockstudio/fields/`. |
+| `inc/blocks.php` | Helpers block templates share (values, never classes), beside the field groups in `blockstudio/fields/`. |
 | `inc/setup.php` | Theme supports, the block category, font preloading. |
 | `inc/tailwind.php` | Feeds `tailwind.css` to Blockstudio without Preflight, utilities unlayered, optional prefix. |
 | `inc/color-scheme.php` | Light, dark, system: the pre-paint script and the preset overrides. |
 | `inc/nav.php` | The site's links; a page link shows once the page is published. |
 | `inc/pages.php` | Page sync hooks: description to excerpt, front and posts pages, cache purge, stable lastmod. |
-| `inc/page-paths.php` | Rebases the absolute page paths Blockstudio stores (InstaWP's jailed WP-CLI). |
 | `blockstudio/<block>/` | The `starter/*` blocks: `block.json`, `index.php`, optional `style.css`, `script.js`. |
 | `blockstudio/fields/<name>/` | Field groups more than one block uses (`band`: tone, width, space), placed with `{"type": "custom/<name>"}`. |
 | `blockstudio/global/` | Site-wide CSS (`init.php` must stay: it is what makes Blockstudio load the folder). |

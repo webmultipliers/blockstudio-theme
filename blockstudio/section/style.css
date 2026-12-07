@@ -15,17 +15,17 @@
 	--starter-on-brand: var(--wp--preset--color--on-primary);
 }
 
-.starter-band--contrast {
+.starter-section[data-tone="contrast"] {
 	--band-bg: var(--starter-ink);
 	--band-fg: var(--starter-paper);
 }
 
-.starter-band--primary {
+.starter-section[data-tone="primary"] {
 	--band-bg: var(--starter-brand);
 	--band-fg: var(--starter-on-brand);
 }
 
-.starter-band {
+.starter-section:is([data-tone="contrast"], [data-tone="primary"]) {
 	--wp--preset--color--base: var(--band-bg);
 	--wp--preset--color--contrast: var(--band-fg);
 	--wp--preset--color--primary: var(--band-fg);

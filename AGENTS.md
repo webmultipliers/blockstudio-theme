@@ -39,7 +39,7 @@ Don't revisit these without the owner asking.
 | Navigation | `inc/nav.php`. A page link shows once its page is published. |
 | SEO | The SEO plugin's job. The theme prints no meta tags; page.json `description` becomes the excerpt. |
 | JavaScript | Only enhances. Interactivity API for behaviour; every page works without JS. A block's store is named after the block (`starter/site-header`). |
-| PHP structure | Human Made's bootstrap pattern: each `inc/` file is one namespace under `Starter\` whose `bootstrap()` adds its hooks; `functions.php` calls them all. Loading a file never hooks anything. |
+| PHP structure | Human Made's bootstrap pattern: each `inc/` file is one namespace under `Starter\`; a file that hooks does it in its `bootstrap()`, and `functions.php` calls them all. Helper files (`tokens`, `blocks`, `nav`) have no hooks and no `bootstrap()`. Loading a file never hooks anything. |
 | Hosting | Code that runs on WordPress VIP: VIP coding standards, no writes outside the temp and uploads directories, no uncached queries on the front end. |
 
 ## How rendering works
@@ -73,12 +73,16 @@ Don't revisit these without the owner asking.
 - Containers render `<InnerBlocks class="..." />`; never inspect
   `$innerBlocks`.
 - Assets are files beside the block; never `wp_enqueue_*` from a block.
+- Tailwind classes go literally in a markup `class` attribute (a ternary of
+  literals is fine), never in a PHP variable or helper: Blockstudio's
+  PHPStan only checks the attribute. Switch styles on values with `data-*`
+  attributes and `data-[...]:` variants, as `section` does.
 - Escape on output. Core block styles come from theme.json: use
   `.wp-element-button` for a button-looking link.
 - A field group more than one block needs lives once in
   `blockstudio/fields/<name>/field.json` and is placed with
-  `{"type": "custom/<name>"}`; its markup logic is one function in
-  `inc/blocks.php`. Group a block's settings with `tabs` (Content, Links,
+  `{"type": "custom/<name>"}`; the function that checks its values is
+  in `inc/blocks.php`. Group a block's settings with `tabs` (Content, Links,
   Layout) once it has more than a handful.
 - Call theme code from a template by its full name
   (`\\Starter\\Nav\\menu( 'primary' )`), never through `use`.
@@ -107,7 +111,7 @@ Compose these before writing a new one.
    `## x.y.z` entry at the top of `CHANGELOG.md`. Docs-only changes need none.
 3. Changelog entries say what changed for the site and why, in plain words,
    and how it was checked. File-level "why" goes in the file's docblock.
-4. PHP: namespaces under `Starter\` (one per `inc/` file, with `bootstrap()`),
+4. PHP: namespaces under `Starter\` (one per `inc/` file, hooks only in its `bootstrap()`),
    global constants `STARTER_`, hook names `starter_`; files start with
    `defined( 'ABSPATH' ) || exit;`; short arrays. Read theme.json through
    `Starter\Tokens`, never by decoding it again.

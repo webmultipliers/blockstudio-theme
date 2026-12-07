@@ -171,7 +171,9 @@ post-deploy script purges and warms when prerendering is on.
 **Blockstudio stores absolute page paths.** On InstaWP, WP-CLI runs in a
 jailed shell that sees `/web/...` while PHP-FPM sees `/home/<user>/web/...`,
 so every stored path raised an open_basedir warning (Vinny S. Green). *Here:*
-`inc/page-paths.php` rebases them on read.
+nothing to do. Since 7.7.15 Blockstudio stores theme-relative locations
+(`theme:pages/about`), so the rebasing filter that site needed is gone. If a
+stored path ever starts with `/` again, the bug is back.
 
 **Every page got the same lastmod.** Blockstudio rewrites a page when its
 fingerprint moves, the sync engine version included, so an update stamped one
@@ -248,8 +250,10 @@ make it impossible to tell what runs without reading every file, and a
 closure cannot be removed by a child theme or plugin. Word Ricochet moved to
 namespaces; Human Made's Altis codebases put each feature in a namespace with
 a `bootstrap()` that adds its hooks. *Here:* every `inc/` file is
-`Starter\Feature` with a `bootstrap()`, called from `functions.php`, with
-named callbacks; the check fails on a top-level `add_action`/`add_filter`.
+its own `Starter\Feature` namespace; each one that hooks does it in a
+`bootstrap()` called from `functions.php`, with named callbacks, and helper
+files (`tokens`, `blocks`, `nav`) have none. The check fails on a top-level
+`add_action`/`add_filter`.
 
 **Untyped JSON spreads `mixed` everywhere.** Reading theme.json with
 `wp_get_global_settings()` in four places gave PHPStan's strictest level 100

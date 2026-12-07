@@ -21,7 +21,8 @@
 			},
 			{
 				"id": "classes",
-				"type": "text",
+				"type": "classes",
+				"tailwind": true,
 				"label": "Extra classes",
 				"description": "Utilities for the inner column, such as a grid. Block tags drop an undeclared class attribute, which is why this field exists.",
 				"default": ""
