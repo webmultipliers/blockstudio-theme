@@ -1,0 +1,9 @@
+{
+	"name": "stylebook",
+	"title": "Stylebook",
+	"slug": "stylebook",
+	"postType": "page",
+	"postStatus": "private",
+	"templateLock": "all",
+	"description": "The design system read back from theme.json. Private: visible to logged-in editors only."
+}

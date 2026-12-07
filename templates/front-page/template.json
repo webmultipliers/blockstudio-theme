@@ -1,0 +1,5 @@
+{
+	"slug": "front-page",
+	"title": "Front page",
+	"description": "The static front page: the page content only, edge to edge, no title. Sections inside the content set their own widths."
+}

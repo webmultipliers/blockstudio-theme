@@ -1,0 +1,49 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/features",
+	"title": "Features",
+	"category": "starter",
+	"icon": "grid-view",
+	"description": "A heading and up to six short items in a grid: what something does, one fact each.",
+	"supports": {
+		"html": false
+	},
+	"blockstudio": {
+		"attributes": [
+			{
+				"id": "heading",
+				"type": "text",
+				"label": "Heading",
+				"default": "What it does"
+			},
+			{
+				"id": "items",
+				"type": "repeater",
+				"label": "Items",
+				"min": 1,
+				"max": 6,
+				"textButton": "Add item",
+				"default": [
+					{ "title": "First thing", "text": "One sentence on what it does and for whom." },
+					{ "title": "Second thing", "text": "One sentence on what it does and for whom." },
+					{ "title": "Third thing", "text": "One sentence on what it does and for whom." }
+				],
+				"attributes": [
+					{
+						"id": "title",
+						"type": "text",
+						"label": "Title",
+						"default": ""
+					},
+					{
+						"id": "text",
+						"type": "textarea",
+						"label": "Text",
+						"rows": 2,
+						"default": ""
+					}
+				]
+			}
+		]
+	}
+}

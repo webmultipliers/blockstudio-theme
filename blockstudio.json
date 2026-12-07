@@ -1,0 +1,91 @@
+{
+	"$schema": "https://blockstudio.dev/schema/blockstudio",
+	"users": {
+		"ids": [],
+		"roles": [
+			"administrator"
+		]
+	},
+	"themeDefaults": {
+		"titleTag": true,
+		"suppressDirectoryUpdates": true
+	},
+	"assets": {
+		"enqueue": true,
+		"output": "cache",
+		"reset": {
+			"enabled": false
+		},
+		"minify": {
+			"css": true,
+			"js": true
+		},
+		"process": {
+			"scss": false
+		},
+		"inlineLimit": 20000
+	},
+	"cache": {
+		"enabled": true,
+		"path": "blockstudio/cache"
+	},
+	"tailwind": {
+		"enabled": true
+	},
+	"blockTags": {
+		"enabled": true,
+		"allow": [
+			"starter/*",
+			"core/*"
+		]
+	},
+	"blockEditor": {
+		"blocks": {
+			"deny": [
+				"core/freeform",
+				"core/legacy-widget",
+				"core/widget-group"
+			],
+			"directory": false,
+			"categories": {
+				"order": [
+					"starter",
+					"text",
+					"media",
+					"design",
+					"theme"
+				]
+			}
+		},
+		"patterns": {
+			"core": false,
+			"remote": false,
+			"theme": true,
+			"blockstudio": true
+		},
+		"media": {
+			"openverse": false
+		}
+	},
+	"editor": {
+		"formatOnSave": false,
+		"markup": false
+	},
+	"ai": {
+		"enableContextGeneration": false
+	},
+	"phpstan": {
+		"preset": "extreme-theme",
+		"configuration": "phpstan.neon.dist",
+		"roots": [
+			"."
+		],
+		"excludePaths": [
+			"vendor/**",
+			"node_modules/**",
+			"scripts/**",
+			"tests/**",
+			"_dist/**"
+		]
+	}
+}

@@ -1,0 +1,13 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/theme-toggle",
+	"title": "Colour scheme switch",
+	"category": "starter",
+	"icon": "admin-appearance",
+	"description": "Light, dark or system. Every switch on a page shares one store. Renders nothing when theme.json has no dark palette, and stays hidden until its script runs. A component: rendered by the header with bs_render_block().",
+	"blockstudio": {
+		"component": true,
+		"interactivity": true,
+		"attributes": []
+	}
+}

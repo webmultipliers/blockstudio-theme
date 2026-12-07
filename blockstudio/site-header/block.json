@@ -1,0 +1,17 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/site-header",
+	"title": "Site header",
+	"category": "starter",
+	"icon": "table-row-before",
+	"description": "Brand, primary navigation and the colour scheme switch. Under the lg breakpoint the links fold into a menu that works without JavaScript. Placed once, by the header template part.",
+	"supports": {
+		"html": false,
+		"inserter": false,
+		"multiple": false
+	},
+	"blockstudio": {
+		"interactivity": true,
+		"attributes": []
+	}
+}

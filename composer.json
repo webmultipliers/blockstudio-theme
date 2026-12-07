@@ -1,0 +1,45 @@
+{
+	"name": "webmultipliers/blockstudio-theme",
+	"description": "File-first Blockstudio 7 block theme. Starting point for new projects.",
+	"type": "wordpress-theme",
+	"license": "GPL-2.0-or-later",
+	"require": {
+		"php": ">=8.2",
+		"blockstudio/blockstudio": "^7.7.15"
+	},
+	"require-dev": {
+		"automattic/vipwpcs": "^3.0",
+		"blockstudio/phpstan": "^0.1.16",
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0"
+	},
+	"config": {
+		"sort-packages": true,
+		"platform": {
+			"php": "8.2.0"
+		},
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	},
+	"scripts": {
+		"build-prod": "@composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist",
+		"lint": "phpcs",
+		"analyse": "blockstudio-phpstan -- --no-progress",
+		"repo-check": "@php scripts/check.php",
+		"agents": "blockstudio-agents --output docs/blockstudio-contract.md",
+		"check": [
+			"@repo-check",
+			"@lint",
+			"@analyse",
+			"blockstudio-agents --output docs/blockstudio-contract.md --check"
+		]
+	},
+	"scripts-descriptions": {
+		"build-prod": "Install Blockstudio into vendor/ without dev tools (deploys and the release zip).",
+		"lint": "WordPress VIP coding standards (phpcs.xml.dist).",
+		"analyse": "Blockstudio PHPStan, extreme-theme preset (blockstudio.json).",
+		"repo-check": "Theme rules no other tool knows (scripts/check.php).",
+		"agents": "Regenerate docs/blockstudio-contract.md, the Blockstudio contract for this project.",
+		"check": "Everything that needs no WordPress. CI runs this."
+	}
+}

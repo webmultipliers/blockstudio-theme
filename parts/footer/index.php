@@ -1,0 +1,1 @@
+<bs:starter-site-footer />

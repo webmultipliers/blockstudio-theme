@@ -1,0 +1,15 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/stylebook",
+	"title": "Stylebook",
+	"category": "starter",
+	"icon": "art",
+	"description": "Reads the design system back from theme.json: palette with measured contrast in both schemes, type scale, spacing, radii and shadows, buttons and prose. Lives on the private /stylebook page; check it after changing a token.",
+	"supports": {
+		"html": false,
+		"multiple": false
+	},
+	"blockstudio": {
+		"attributes": []
+	}
+}

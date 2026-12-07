@@ -1,0 +1,20 @@
+# Left out of `git archive`, and so out of the release zip.
+# A new top-level dev file belongs here; a file the theme needs at runtime must not be.
+/.github            export-ignore
+/.gitattributes     export-ignore
+/.gitignore         export-ignore
+/.editorconfig      export-ignore
+/tests              export-ignore
+/docs               export-ignore
+/scripts/new-project.php export-ignore
+/scripts/check.php  export-ignore
+/AGENTS.md          export-ignore
+/CLAUDE.md          export-ignore
+/CHANGELOG.md       export-ignore
+/README.md          export-ignore
+/package.json       export-ignore
+/package-lock.json  export-ignore
+/playwright.config.js export-ignore
+/phpcs.xml.dist     export-ignore
+/phpstan.neon.dist  export-ignore
+/phpstan-bootstrap.php export-ignore

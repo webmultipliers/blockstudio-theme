@@ -1,0 +1,132 @@
+name: CI
+
+# Every pull request and every push to development. All jobs are required for development.
+#
+# - checks:  PHP syntax on the lowest and highest supported PHP, JavaScript
+#            syntax, and the theme's own rules (scripts/check.php).
+# - analyse: WordPress VIP PHPCS, Blockstudio PHPStan (extreme-theme preset),
+#            the generated Blockstudio contract, dependency advisories.
+# - browser: a fresh WordPress with the theme and its bundled Blockstudio,
+#            pages synced by scripts/post-deploy.sh exactly as a deploy does,
+#            then every template at desktop and phone width: no PHP errors,
+#            Tailwind compiled, header/main/footer present, axe WCAG 2.2 AA
+#            clean, dark scheme and phone menu working (tests/site.spec.js).
+
+on:
+  pull_request:
+  push:
+    branches: [development]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.2', '8.4']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: PHP syntax
+        # Template, part and page sources are block markup that Blockstudio parses, not PHP it runs.
+        run: |
+          find . -name '*.php' -not -path './.git/*' -not -path './vendor/*' -not -path './node_modules/*' \
+            -not -path './templates/*' -not -path './parts/*' -not -path './pages/*' -print0 \
+            | xargs -0 -n1 php -l > /dev/null
+      - name: JavaScript syntax
+        run: find blockstudio -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Theme rules (scripts/check.php)
+        run: php scripts/check.php
+
+  analyse:
+    name: PHPCS, PHPStan, contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Dependency advisories
+        run: composer audit --locked
+      - name: WordPress VIP coding standards
+        run: composer lint
+      - name: Blockstudio PHPStan (extreme-theme)
+        # --debug skips the result cache, so block.json, CSS and JS edits are re-checked.
+        run: vendor/bin/blockstudio-phpstan -- --no-progress --debug
+      - name: Blockstudio contract is current (docs/blockstudio-contract.md)
+        run: |
+          if ! vendor/bin/blockstudio-agents --output docs/blockstudio-contract.md --check; then
+            echo "::error::Run 'composer agents' and commit docs/blockstudio-contract.md. Current output:"
+            vendor/bin/blockstudio-agents --output docs/blockstudio-contract.md --stdout
+            exit 1
+          fi
+
+  browser:
+    name: Fresh install, smoke and accessibility
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      WP_PATH: /tmp/wordpress
+      SITE_URL: http://127.0.0.1:8080
+      THEME: blockstudio-theme
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: mysqli, curl
+          coverage: none
+          tools: composer:v2, wp-cli
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Bundle Blockstudio (as the release zip does)
+        run: composer build-prod
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Install WordPress and the theme
+        run: |
+          wp core download --path="$WP_PATH"
+          wp config create --path="$WP_PATH" --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --skip-check
+          wp config set WP_DEBUG true --raw --path="$WP_PATH"
+          wp config set WP_DEBUG_LOG /tmp/debug.log --path="$WP_PATH"
+          wp config set WP_DEBUG_DISPLAY true --raw --path="$WP_PATH"
+          wp core install --path="$WP_PATH" --url="$SITE_URL" --title="Blockstudio Theme" --admin_user=admin --admin_password=admin --admin_email=admin@example.test --skip-email
+          rsync -a --exclude node_modules --exclude .git "$GITHUB_WORKSPACE/" "$WP_PATH/wp-content/themes/$THEME/"
+          wp theme activate "$THEME" --path="$WP_PATH"
+          wp rewrite structure '/%postname%/' --path="$WP_PATH"
+      - name: Post-deploy (scripts/post-deploy.sh)
+        run: bash "$WP_PATH/wp-content/themes/$THEME/scripts/post-deploy.sh" --path="$WP_PATH"
+      - name: Serve
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t "$WP_PATH" > /tmp/php-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null "$SITE_URL/" && break; sleep 1; done
+      - name: Browser checks
+        run: npx playwright test --trace off
+      - name: PHP log is empty
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -s /tmp/debug.log ]; then cat /tmp/debug.log; echo "::error::PHP logged notices, warnings or errors (above)."; exit 1; fi

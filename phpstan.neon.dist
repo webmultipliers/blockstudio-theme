@@ -1,0 +1,11 @@
+# Blockstudio's PHPStan (blockstudio/phpstan), run through the canonical
+# command: `composer analyse`, or vendor/bin/blockstudio-phpstan -- --no-progress.
+# blockstudio.json selects the extreme-theme preset (level max, escaping,
+# Tailwind, JavaScript and Interactivity API checks) and points here.
+#
+# There is no baseline. Fix a finding; if it is a real false positive,
+# ignore it here by identifier and path with a comment saying why.
+parameters:
+    level: max
+    bootstrapFiles:
+        - phpstan-bootstrap.php

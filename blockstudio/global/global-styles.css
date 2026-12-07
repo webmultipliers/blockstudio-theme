@@ -1,0 +1,66 @@
+/*
+ * Site-wide CSS for what neither theme.json nor a block owns: the page
+ * frame, focus, motion, and the outline button variant. Everything reads
+ * WordPress's preset properties, so the dark scheme and inverted bands apply.
+ * Unlayered on purpose, like WordPress's own global styles.
+ */
+
+/* The footer sits at the bottom of short pages. */
+.wp-site-blocks {
+	display: flex;
+	flex-direction: column;
+	min-block-size: 100dvh;
+}
+
+.wp-site-blocks > main,
+.wp-site-blocks > .starter-main {
+	flex: 1 0 auto;
+}
+
+/* One visible focus style for everything, keyboard only. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+	outline: 2px solid var(--wp--preset--color--primary);
+	outline-offset: 2px;
+}
+
+::selection {
+	background: var(--wp--preset--color--primary);
+	color: var(--wp--preset--color--on-primary);
+}
+
+/* The skip link WordPress adds to block themes, on brand. */
+.skip-link.screen-reader-text:focus {
+	background: var(--wp--preset--color--base);
+	color: var(--wp--preset--color--contrast);
+}
+
+/* Outline variant of theme.json's button element. */
+.wp-element-button.starter-button--outline,
+.wp-block-button.is-style-outline > .wp-block-button__link {
+	background: transparent;
+	color: var(--wp--preset--color--contrast);
+	box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.wp-element-button.starter-button--outline:hover,
+.wp-element-button.starter-button--outline:focus,
+.wp-block-button.is-style-outline > .wp-block-button__link:hover {
+	background: var(--wp--preset--color--contrast);
+	color: var(--wp--preset--color--base);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}

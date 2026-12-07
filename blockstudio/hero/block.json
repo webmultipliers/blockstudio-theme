@@ -1,0 +1,51 @@
+{
+	"$schema": "https://blockstudio.dev/schema/block",
+	"name": "starter/hero",
+	"title": "Hero",
+	"category": "starter",
+	"icon": "cover-image",
+	"description": "The page's opening: one heading, one paragraph, up to two links. Use it once per page, first.",
+	"supports": {
+		"html": false
+	},
+	"blockstudio": {
+		"attributes": [
+			{
+				"id": "heading",
+				"type": "text",
+				"label": "Heading",
+				"default": "Say what this is, in one line."
+			},
+			{
+				"id": "text",
+				"type": "textarea",
+				"label": "Text",
+				"rows": 3,
+				"default": "Then the one fact that makes someone keep reading."
+			},
+			{
+				"id": "level",
+				"type": "select",
+				"label": "Heading level",
+				"description": "h1 when the hero opens the page, which is what it is for.",
+				"default": "h1",
+				"options": [
+					{ "value": "h1", "label": "Heading 1" },
+					{ "value": "h2", "label": "Heading 2" }
+				]
+			},
+			{
+				"id": "primary",
+				"type": "link",
+				"label": "Main link",
+				"default": {}
+			},
+			{
+				"id": "secondary",
+				"type": "link",
+				"label": "Second link",
+				"default": {}
+			}
+		]
+	}
+}
