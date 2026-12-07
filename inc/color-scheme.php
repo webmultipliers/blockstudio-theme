@@ -19,47 +19,44 @@
  * @package blockstudio-theme
  */
 
+namespace Starter\Color_Scheme;
+
+use Starter\Tokens;
+
 defined( 'ABSPATH' ) || exit;
 
 /** localStorage key for the visitor's choice. */
-const STARTER_SCHEME_KEY = 'starter-scheme';
+const STORAGE_KEY = 'starter-scheme';
 
 /**
- * The dark palette, slug => colour, or an empty array when the site has none.
- *
- * @return array<string, string>
+ * Hook in.
  */
-function starter_dark_palette(): array {
-	$dark = wp_get_global_settings( [ 'custom', 'dark' ] );
-
-	return is_array( $dark ) ? array_filter( $dark, 'is_string' ) : [];
+function bootstrap(): void {
+	add_action( 'wp_head', __NAMESPACE__ . '\\print_head_script', 0 );
+	add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\\enqueue', 20 );
 }
 
 /**
  * Whether the site offers a dark scheme.
  */
-function starter_has_dark_scheme(): bool {
-	return [] !== starter_dark_palette();
+function has_dark(): bool {
+	return [] !== Tokens\dark_palette( Tokens\theme_json() );
 }
 
 /**
  * Apply the saved choice before anything paints.
  */
-add_action(
-	'wp_head',
-	static function (): void {
-		if ( ! starter_has_dark_scheme() ) {
-			return;
-		}
+function print_head_script(): void {
+	if ( ! has_dark() ) {
+		return;
+	}
 
-		echo '<meta name="color-scheme" content="light dark">' . "\n";
+	echo '<meta name="color-scheme" content="light dark">' . "\n";
 
-		$script = '(function(d,k){var p="system";try{p=localStorage.getItem(k)||p}catch(e){}if(p!=="light"&&p!=="dark")p="system";var r=d.documentElement;r.setAttribute("data-theme-pref",p);r.setAttribute("data-theme",p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light")})(document,%s);';
+	$script = '(function(d,k){var p="system";try{p=localStorage.getItem(k)||p}catch(e){}if(p!=="light"&&p!=="dark")p="system";var r=d.documentElement;r.setAttribute("data-theme-pref",p);r.setAttribute("data-theme",p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light")})(document,%s);';
 
-		wp_print_inline_script_tag( sprintf( $script, (string) wp_json_encode( STARTER_SCHEME_KEY ) ), [ 'id' => 'starter-color-scheme' ] );
-	},
-	0
-);
+	wp_print_inline_script_tag( sprintf( $script, (string) wp_json_encode( STORAGE_KEY ) ), [ 'id' => 'starter-color-scheme' ] );
+}
 
 /**
  * The dark overrides: WordPress's preset properties pointed at the dark palette.
@@ -67,11 +64,11 @@ add_action(
  * `:root[data-theme=dark]` outranks the `:root` rule WordPress prints for the
  * presets. The media query covers visitors without JavaScript.
  */
-function starter_dark_css(): string {
+function dark_css(): string {
 	$vars = '';
 
-	foreach ( array_keys( starter_dark_palette() ) as $slug ) {
-		$slug  = sanitize_key( (string) $slug );
+	foreach ( array_keys( Tokens\dark_palette( Tokens\theme_json() ) ) as $slug ) {
+		$slug  = Tokens\kebab( $slug );
 		$vars .= sprintf( '--wp--preset--color--%1$s:var(--wp--custom--dark--%1$s);', $slug );
 	}
 
@@ -84,16 +81,15 @@ function starter_dark_css(): string {
 	return ':root[data-theme=dark]{' . $vars . '}@media (prefers-color-scheme:dark){:root:not([data-theme]){' . $vars . '}}';
 }
 
-add_action(
-	'wp_enqueue_scripts',
-	static function (): void {
-		$css = starter_dark_css();
+/**
+ * Print the overrides after WordPress's global styles.
+ */
+function enqueue(): void {
+	$css = dark_css();
 
-		if ( '' !== $css ) {
-			wp_register_style( 'starter-color-scheme', false, [ 'global-styles' ], STARTER_VERSION );
-			wp_enqueue_style( 'starter-color-scheme' );
-			wp_add_inline_style( 'starter-color-scheme', $css );
-		}
-	},
-	20
-);
+	if ( '' !== $css ) {
+		wp_register_style( 'starter-color-scheme', false, [ 'global-styles' ], \STARTER_VERSION );
+		wp_enqueue_style( 'starter-color-scheme' );
+		wp_add_inline_style( 'starter-color-scheme', $css );
+	}
+}

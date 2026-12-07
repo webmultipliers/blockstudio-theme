@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$starter_footer_items   = starter_nav_menu( 'footer' );
+$starter_footer_items   = \Starter\Nav\menu( 'footer' );
 $starter_footer_tagline = get_bloginfo( 'description' );
 $starter_footer_privacy = get_the_privacy_policy_link( '', '' );
 ?>

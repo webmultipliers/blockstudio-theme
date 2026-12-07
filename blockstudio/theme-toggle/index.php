@@ -12,16 +12,16 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! starter_has_dark_scheme() ) {
+if ( ! \Starter\Color_Scheme\has_dark() ) {
 	return;
 }
 
 wp_interactivity_state(
-	'starter/scheme',
+	'starter/theme-toggle',
 	[
 		'pref'  => 'system',
 		'ready' => false,
-		'key'   => STARTER_SCHEME_KEY,
+		'key'   => \Starter\Color_Scheme\STORAGE_KEY,
 	]
 );
 
@@ -31,7 +31,7 @@ $starter_toggle_options = [
 	'system' => __( 'System', 'blockstudio-theme' ),
 ];
 ?>
-<div useBlockProps class="starter-theme-toggle inline-flex rounded-full border border-solid border-line p-0.5" role="group" aria-label="<?php esc_attr_e( 'Colour scheme', 'blockstudio-theme' ); ?>" data-wp-interactive="starter/scheme" data-wp-init="callbacks.init" data-wp-bind--hidden="!state.ready" hidden>
+<div useBlockProps class="starter-theme-toggle inline-flex rounded-full border border-solid border-line p-0.5" role="group" aria-label="<?php esc_attr_e( 'Colour scheme', 'blockstudio-theme' ); ?>" data-wp-interactive="starter/theme-toggle" data-wp-init="callbacks.init" data-wp-bind--hidden="!state.ready" hidden>
 	<?php foreach ( $starter_toggle_options as $starter_toggle_value => $starter_toggle_label ) : ?>
 		<button type="button" class="min-h-9 cursor-pointer rounded-full border-0 bg-transparent px-3 text-small font-semibold text-muted hover:text-contrast aria-pressed:bg-contrast aria-pressed:text-base" data-wp-context='<?php echo esc_attr( (string) wp_json_encode( [ 'value' => $starter_toggle_value ] ) ); ?>' data-wp-on--click="actions.choose" data-wp-bind--aria-pressed="state.isChosen"><?php echo esc_html( $starter_toggle_label ); ?></button>
 	<?php endforeach; ?>

@@ -13,8 +13,11 @@ const apply = ( pref ) => {
 	root.setAttribute( 'data-theme', dark ? 'dark' : 'light' );
 };
 
-const { state } = store( 'starter/scheme', {
+const { state } = store( 'starter/theme-toggle', {
 	state: {
+		pref: 'system',
+		ready: false,
+		key: 'starter-scheme',
 		get isChosen() {
 			return state.pref === getContext().value;
 		},
@@ -36,13 +39,16 @@ const { state } = store( 'starter/scheme', {
 		init() {
 			state.pref = root.getAttribute( 'data-theme-pref' ) || 'system';
 			state.ready = true;
+
+			// Follow the operating system while the choice is System.
+			const follow = () => {
+				if ( state.pref === 'system' ) {
+					apply( 'system' );
+				}
+			};
+			media.addEventListener( 'change', follow );
+
+			return () => media.removeEventListener( 'change', follow );
 		},
 	},
-} );
-
-// Follow the operating system while the choice is System.
-media.addEventListener( 'change', () => {
-	if ( state.pref === 'system' ) {
-		apply( 'system' );
-	}
 } );

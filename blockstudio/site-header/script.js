@@ -3,7 +3,7 @@
 // closes the open menu and puts focus back on its button.
 import { store, getElement } from '@wordpress/interactivity';
 
-store( 'starter/header', {
+store( 'starter/site-header', {
 	actions: {
 		closeOnEscape( event ) {
 			const { ref } = getElement();

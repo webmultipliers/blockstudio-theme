@@ -86,10 +86,24 @@ them in `theme.json`, then needed a drift check (RedeemID's
 `check-tokens.php`, Vinny S. Green's stylebook) or a rule that a literal lives
 in exactly three places (Word Ricochet). BmoreWatched and On The Water pointed
 Tailwind at WordPress's preset variables instead, and the drift disappeared.
-*Here:* `theme.json` is the only place a value lives; `inc/tailwind.php`
-builds `@theme` from it on every compile, so `bg-primary` is
-`var(--wp--preset--color--primary)`. The check fails on a colour literal
-anywhere else.
+*Here:* `theme.json` is the only place a value lives. `composer tokens`
+writes `@theme` from it to `tailwind.css`, so `bg-primary` is
+`var(--wp--preset--color--primary)`. The file is generated, not edited, and
+the check fails when it drifts from theme.json or when a colour literal
+appears anywhere else.
+
+**Static analysis can only check utilities it can see.** Building `@theme`
+in PHP on every request (the first version of this theme) left Blockstudio's
+PHPStan blind: it reported every token utility as unknown, 40 of them. Word
+Ricochet's committed `tailwind.css` did not have the problem. *Here:* the
+generated file gives the analyser the real theme, and the request never
+parses theme.json to compile CSS.
+
+**WordPress rewrites some slugs.** Preset custom properties take the slug
+through `_wp_to_kebab_case()`, so a spacing step `2xl` is printed as
+`--wp--preset--spacing--2-xl` while the utility points at `--2xl`, which does
+not exist: the padding silently vanished. *Here:* the step is `xxl`, and the
+check fails on any slug that would change.
 
 **Blockstudio's asset reset removes WordPress's global styles.** With
 `assets.reset.enabled`, `var(--wp--preset--*)` resolves to nothing on the
@@ -106,7 +120,7 @@ heading sizes from post content). Higher-specificity selectors still need `!`.
 **Prefix utilities when content is not yours.** Every class in the final HTML
 is a Tailwind candidate. On a site with years of Bootstrap-era post content,
 `container`, `row` and `hidden` would match. On The Water used a `tw:` prefix.
-*Here:* `STARTER_TAILWIND_PREFIX` in `inc/tailwind.php`, empty by default;
+*Here:* `PREFIX` in `inc/tailwind.php`, empty by default;
 decide at the start of a project.
 
 **Name tokens so utilities are unambiguous.** A colour and a font size both
@@ -226,6 +240,32 @@ gets a pause control, and reduced motion is respected (RedeemID, WCAG 2.2.2).
 
 **Copy states facts.** No invented social proof, no player or customer counts
 until there is a source, no filler (Word Ricochet, RedeemID).
+
+## Code structure
+
+**Hooks belong in one visible place.** Files that add hooks as they load
+make it impossible to tell what runs without reading every file, and a
+closure cannot be removed by a child theme or plugin. Word Ricochet moved to
+namespaces; Human Made's Altis codebases put each feature in a namespace with
+a `bootstrap()` that adds its hooks. *Here:* every `inc/` file is
+`Starter\Feature` with a `bootstrap()`, called from `functions.php`, with
+named callbacks; the check fails on a top-level `add_action`/`add_filter`.
+
+**Untyped JSON spreads `mixed` everywhere.** Reading theme.json with
+`wp_get_global_settings()` in four places gave PHPStan's strictest level 100
+findings, one per array access. *Here:* `Starter\Tokens` narrows the JSON
+once into typed maps (`palette()`, `spacing()`, `dark_palette()`...), and
+everything else reads those.
+
+**A shared field group is a file, not a copy.** Blockstudio Plus's blocks all
+take the same section options from one `fields/section/field.json`.
+*Here:* `blockstudio/fields/band/` (tone, width, space) with its class logic
+in `Starter\Blocks\band()`; a new full-bleed block reuses both.
+
+**Store names follow block names.** Blockstudio's analysis expects a block's
+Interactivity store to carry the block's name, and it makes the store easy to
+find. *Here:* `starter/site-header`, `starter/theme-toggle`; the check
+enforces it.
 
 ## Process
 

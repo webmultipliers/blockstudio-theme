@@ -8,8 +8,8 @@
  * --slug  Theme folder, text domain and Composer package name.
  * --ns    Block namespace and PHP prefix: lowercase letters and digits only,
  *         no dash, written out in full (`acme`, never an abbreviation of it).
- *         Blocks become acme/*, tags <bs:acme-section>, functions acme_*,
- *         constants ACME_*, classes Acme_*, CSS classes acme-*.
+ *         Blocks become acme/*, tags <bs:acme-section>, PHP namespace Acme\*,
+ *         constants ACME_*, hooks acme_*, CSS classes acme-*.
  *
  * It rewrites every text file except vendor/, node_modules/ and .git/, starts
  * a fresh CHANGELOG.md at 0.1.0, and prints what is left to do by hand.

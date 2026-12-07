@@ -12,11 +12,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$starter_header_items  = starter_nav_menu( 'primary' );
+$starter_header_items  = \Starter\Nav\menu( 'primary' );
 $starter_header_toggle = $starter_header_items ? 'hidden lg:block' : 'ml-auto';
 $starter_header_link   = 'rounded-md px-3 py-2 font-semibold text-contrast no-underline hover:bg-surface aria-[current=page]:text-primary';
 ?>
-<div useBlockProps class="starter-header relative border-0 border-b border-solid border-line bg-base" data-wp-interactive="starter/header">
+<div useBlockProps class="starter-header relative border-0 border-b border-solid border-line bg-base" data-wp-interactive="starter/site-header">
 	<div class="mx-auto flex min-h-16 max-w-wide items-center gap-s px-m">
 		<?php bs_render_block( [ 'name' => 'starter/brand' ] ); ?>
 

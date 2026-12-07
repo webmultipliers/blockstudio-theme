@@ -1,5 +1,5 @@
 <block name="core/template-part" slug="header" tagName="header" />
-<main class="starter-main pt-xl pb-2xl" layout='{"type":"constrained"}'>
+<main class="starter-main pt-xl pb-xxl" layout='{"type":"constrained"}'>
   <block name="core/query-title" type="archive" level="1" showPrefix="false" />
   <block name="core/term-description" />
   <block name="core/query" queryId="1" query='{"inherit":true}' layout='{"type":"constrained"}'>

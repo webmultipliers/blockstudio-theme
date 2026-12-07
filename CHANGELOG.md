@@ -13,9 +13,18 @@ learned. `docs/lessons.md` maps each decision to the theme it came from.
 - Block theme with one native `templates/index.html` and Blockstudio
   templates for the front page, pages, posts, the blog, archives, search and
   404, plus header and footer parts.
-- `theme.json` is the only token source. Tailwind v4's theme is built from it
-  (`inc/tailwind.php`), without Preflight and with utilities unlayered, so
-  utilities beat WordPress's own styles and post content keeps its defaults.
+- `theme.json` is the only token source. `composer tokens` writes Tailwind
+  v4's theme from it to `tailwind.css` (checked for drift), fed to
+  Blockstudio without Preflight and with utilities unlayered, so utilities
+  beat WordPress's own styles and post content keeps its defaults.
+- PHP in `inc/` follows Human Made's pattern: one namespace per file under
+  `Starter\`, hooks added only in its `bootstrap()`, called from
+  `functions.php`. theme.json is read through typed helpers
+  (`Starter\Tokens`), so the strictest PHPStan level passes with no baseline.
+- WordPress VIP: VIP coding standards in CI, and Blockstudio's cache moves to
+  the temp directory on read-only hosts.
+- Shared field groups (`blockstudio/fields/band`, from Blockstudio Plus) and
+  tabbed block settings.
 - Dark scheme from a second palette in theme.json, applied before first
   paint, with a Light/Dark/System switch that stays hidden without JavaScript.
 - Blocks: site header (phone menu as a `<details>` disclosure), site footer,
@@ -32,10 +41,11 @@ learned. `docs/lessons.md` maps each decision to the theme it came from.
   Blockstudio PHPStan (extreme-theme), the generated contract, Composer
   advisories, and a fresh WordPress install with the bundled Blockstudio
   running every template through Playwright and axe at two widths.
-- Release workflow: each new version on `main` becomes a GitHub release with
+- Release workflow: each new version on `development` becomes a GitHub release with
   an installable zip that bundles Blockstudio.
 
 Checked locally on WordPress 7.1.5 and Blockstudio 7.7.15 (bundled through
 Composer): pages sync, every template renders without PHP notices, and the
 browser checks pass at desktop and phone width (17 of 17, axe clean in light
-and dark).
+and dark). PHPCS (VIP) and Blockstudio PHPStan (extreme-theme) report no
+errors, and the contract is current.

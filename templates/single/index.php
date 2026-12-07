@@ -1,5 +1,5 @@
 <block name="core/template-part" slug="header" tagName="header" />
-<main class="starter-main pt-xl pb-2xl" layout='{"type":"constrained"}'>
+<main class="starter-main pt-xl pb-xxl" layout='{"type":"constrained"}'>
   <block name="core/post-title" level="1" />
   <block name="core/post-date" />
   <block name="core/post-featured-image" align="wide" />

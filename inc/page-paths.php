@@ -19,7 +19,25 @@
  * @package blockstudio-theme
  */
 
+namespace Starter\Page_Paths;
+
 defined( 'ABSPATH' ) || exit;
+
+/** Meta keys where Blockstudio stores absolute paths. */
+const KEYS = [
+	'_blockstudio_page_source',
+	'_blockstudio_page_template_path',
+	'_blockstudio_page_content_path',
+	'_blockstudio_page_layout',
+	'_blockstudio_page_directory',
+];
+
+/**
+ * Hook in.
+ */
+function bootstrap(): void {
+	add_filter( 'get_post_metadata', __NAMESPACE__ . '\\rebase', 10, 4 );
+}
 
 /**
  * Rebase a stored page path onto the theme's current location.
@@ -30,22 +48,17 @@ defined( 'ABSPATH' ) || exit;
  * @param bool   $single    Whether one value was asked for.
  * @return mixed
  */
-function starter_rebase_page_path( $value, $object_id, $meta_key, $single ) {
-	static $keys    = [
-		'_blockstudio_page_source',
-		'_blockstudio_page_template_path',
-		'_blockstudio_page_content_path',
-		'_blockstudio_page_layout',
-		'_blockstudio_page_directory',
-	];
+function rebase( mixed $value, int $object_id, string $meta_key, bool $single ): mixed {
 	static $reading = false;
 
-	if ( null !== $value || $reading || ! in_array( $meta_key, $keys, true ) ) {
+	unset( $single ); // Every key here holds one value; see the return below.
+
+	if ( null !== $value || $reading || ! in_array( $meta_key, KEYS, true ) ) {
 		return $value;
 	}
 
 	$reading = true;
-	$stored  = get_post_meta( (int) $object_id, $meta_key, true );
+	$stored  = get_post_meta( $object_id, $meta_key, true );
 	$reading = false;
 
 	if ( ! is_string( $stored ) || '' === $stored ) {
@@ -72,5 +85,3 @@ function starter_rebase_page_path( $value, $object_id, $meta_key, $single ) {
 	// and these keys only ever hold one.
 	return [ $rebased ];
 }
-
-add_filter( 'get_post_metadata', 'starter_rebase_page_path', 10, 4 );

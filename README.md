@@ -41,13 +41,14 @@ came from.
    php scripts/new-project.php --name="Acme" --slug=acme-theme --ns=acme
    ```
 
-   Blocks become `acme/*`, tags `<bs:acme-section>`, functions `acme_*`,
+   Blocks become `acme/*`, tags `<bs:acme-section>`, PHP namespace `Acme\`,
    constants `ACME_*`. `--dry-run` lists the files first.
 3. Set the brand in `theme.json`: palette, `custom.dark` (or delete it for a
    light-only site), `custom.contrast` pairs, fonts (put the woff2 files in
-   `assets/fonts/`), sizes, spacing.
+   `assets/fonts/`), sizes, spacing. Then `composer tokens` rewrites
+   `tailwind.css` from it.
 4. Decide on a Tailwind prefix now, if the site has content or plugins you do
-   not control (`STARTER_TAILWIND_PREFIX` in `inc/tailwind.php`).
+   not control (`PREFIX` in `inc/tailwind.php`).
 5. Replace the pages in `pages/`, the links in `inc/nav.php`, and
    `screenshot.png`.
 6. `composer install && composer check`, then `composer agents` to regenerate
@@ -100,18 +101,21 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | Path | Holds |
 | --- | --- |
 | `style.css` | The theme header and version. No styles. |
-| `functions.php` | Constants and includes only. |
+| `functions.php` | Constants, includes and one `bootstrap()` call per `inc/` file: the whole map of what the theme hooks into. |
 | `theme.json` | Every token, element default and core block style. `custom.dark` is the dark palette, `custom.contrast` the pairs CI measures, `custom.breakpoint` Tailwind's breakpoints. |
+| `tailwind.css` | Generated from theme.json by `composer tokens`: the `@theme` block Blockstudio compiles and PHPStan validates utilities against. Never edited by hand. |
 | `blockstudio.json` | Blockstudio settings: Tailwind, block tags (`starter/*`, `core/*`), assets compiled into the cache directory, editor policy, the PHPStan preset. |
-| `inc/blockstudio.php` | The wp-admin notice when Blockstudio is missing or too old. |
+| `inc/tokens.php` | `Starter\Tokens`: typed reads of theme.json (palette, sizes, spacing, radii, shadows, breakpoints, dark palette, fonts), the Tailwind `@theme` block and WCAG contrast maths. No WordPress calls, so the scripts share it. |
+| `inc/blockstudio.php` | The wp-admin notice when Blockstudio is missing or too old; moves Blockstudio's cache to the temp directory on read-only hosts (WordPress VIP). |
+| `inc/blocks.php` | Markup helpers block templates share, beside the field groups in `blockstudio/fields/`. |
 | `inc/setup.php` | Theme supports, the block category, font preloading. |
-| `inc/tailwind.php` | Tailwind's `@theme` from theme.json, without Preflight, utilities unlayered, optional prefix. |
+| `inc/tailwind.php` | Feeds `tailwind.css` to Blockstudio without Preflight, utilities unlayered, optional prefix. |
 | `inc/color-scheme.php` | Light, dark, system: the pre-paint script and the preset overrides. |
 | `inc/nav.php` | The site's links; a page link shows once the page is published. |
 | `inc/pages.php` | Page sync hooks: description to excerpt, front and posts pages, cache purge, stable lastmod. |
 | `inc/page-paths.php` | Rebases the absolute page paths Blockstudio stores (InstaWP's jailed WP-CLI). |
-| `inc/contrast.php` | WCAG contrast maths shared by the stylebook and `scripts/check.php`. |
 | `blockstudio/<block>/` | The `starter/*` blocks: `block.json`, `index.php`, optional `style.css`, `script.js`. |
+| `blockstudio/fields/<name>/` | Field groups more than one block uses (`band`: tone, width, space), placed with `{"type": "custom/<name>"}`. |
 | `blockstudio/global/` | Site-wide CSS (`init.php` must stay: it is what makes Blockstudio load the folder). |
 | `templates/` | `index.html` (native, the block-theme flag) and Blockstudio templates: front-page, page, single, home, archive, search, 404. |
 | `parts/` | Header and footer parts, each placing its block. |
@@ -119,6 +123,7 @@ uploads in Appearance > Themes > Add New. Versions with a suffix
 | `assets/fonts/` | Self-hosted Archivo variable (SIL OFL 1.1). |
 | `scripts/post-deploy.sh` | Page sync and cache refresh after a deploy. Ships with the theme. |
 | `scripts/check.php` | The theme's own rules. |
+| `scripts/tokens.php` | Writes `tailwind.css` from theme.json (`composer tokens`). |
 | `scripts/new-project.php` | Renames the boilerplate for a new project. |
 | `tests/site.spec.js` | Browser checks (Playwright + axe). |
 | `docs/lessons.md` | What the five themes taught, and what this theme does about each. |
@@ -138,7 +143,7 @@ markup (or `index.md`). Sections are bands:
 
 `tone` is `base`, `surface`, `contrast` or `primary` (the last two invert
 everything inside, in both schemes), `width` is `content` or `wide`, `space`
-is `m` to `2xl`. Utilities read the tokens: `bg-surface`, `text-muted`,
+is `m` to `xxl`. Utilities read the tokens: `bg-surface`, `text-muted`,
 `p-m`, `gap-s`, `text-x-large`, `rounded-md`, `shadow-md`, `max-w-content`,
 `lg:grid-cols-3`. Tailwind's own palette and scales are switched off, so a
 stray `bg-red-500` produces nothing.

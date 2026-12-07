@@ -13,6 +13,10 @@
  * @package blockstudio-theme
  */
 
+namespace Starter\Nav;
+
+use WP_Post;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -24,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return array<string, array{label: string, slug?: string, url?: string, menus: list<string>}>
  */
-function starter_nav_links(): array {
+function links(): array {
 	$links = [
 		'about' => [
 			'label' => __( 'About', 'blockstudio-theme' ),
@@ -43,7 +47,42 @@ function starter_nav_links(): array {
 	 *
 	 * @param array<string, array{label: string, slug?: string, url?: string, menus: list<string>}> $links Links by key.
 	 */
-	return (array) apply_filters( 'starter_nav_links', $links );
+	$filtered = apply_filters( 'starter_nav_links', $links );
+
+	return is_array( $filtered ) ? normalize( $filtered ) : $links;
+}
+
+/**
+ * Drop malformed links a filter may have added.
+ *
+ * @param array<mixed> $links Links by key.
+ * @return array<string, array{label: string, slug?: string, url?: string, menus: list<string>}>
+ */
+function normalize( array $links ): array {
+	$out = [];
+
+	foreach ( $links as $key => $link ) {
+		if ( ! is_array( $link ) || ! is_string( $link['label'] ?? null ) || ! is_array( $link['menus'] ?? null ) ) {
+			continue;
+		}
+
+		$clean = [
+			'label' => $link['label'],
+			'menus' => array_values( array_filter( $link['menus'], 'is_string' ) ),
+		];
+
+		if ( is_string( $link['slug'] ?? null ) ) {
+			$clean['slug'] = $link['slug'];
+		}
+
+		if ( is_string( $link['url'] ?? null ) ) {
+			$clean['url'] = $link['url'];
+		}
+
+		$out[ (string) $key ] = $clean;
+	}
+
+	return $out;
 }
 
 /**
@@ -52,10 +91,10 @@ function starter_nav_links(): array {
  * @param string $menu `primary` or `footer`.
  * @return list<array{key: string, label: string, url: string, current: bool}>
  */
-function starter_nav_menu( string $menu ): array {
+function menu( string $menu ): array {
 	$items = [];
 
-	foreach ( starter_nav_links() as $key => $link ) {
+	foreach ( links() as $key => $link ) {
 		if ( ! in_array( $menu, $link['menus'], true ) ) {
 			continue;
 		}
@@ -76,7 +115,7 @@ function starter_nav_menu( string $menu ): array {
 			'key'     => (string) $key,
 			'label'   => $link['label'],
 			'url'     => $url,
-			'current' => $page instanceof WP_Post && starter_nav_is_current( $page ),
+			'current' => $page instanceof WP_Post && is_current( $page ),
 		];
 	}
 
@@ -89,10 +128,12 @@ function starter_nav_menu( string $menu ): array {
  *
  * @param WP_Post $page Page the link points at.
  */
-function starter_nav_is_current( WP_Post $page ): bool {
+function is_current( WP_Post $page ): bool {
 	if ( is_page( $page->ID ) ) {
 		return true;
 	}
 
-	return (int) get_option( 'page_for_posts' ) === $page->ID && ( is_home() || is_singular( 'post' ) || is_category() || is_tag() || is_date() );
+	$posts_page = get_option( 'page_for_posts' );
+
+	return is_numeric( $posts_page ) && (int) $posts_page === $page->ID && ( is_home() || is_singular( 'post' ) || is_category() || is_tag() || is_date() );
 }

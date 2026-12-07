@@ -11,40 +11,61 @@
 	"blockstudio": {
 		"attributes": [
 			{
-				"id": "heading",
-				"type": "text",
-				"label": "Heading",
-				"default": "Say what this is, in one line."
-			},
-			{
-				"id": "text",
-				"type": "textarea",
-				"label": "Text",
-				"rows": 3,
-				"default": "Then the one fact that makes someone keep reading."
-			},
-			{
-				"id": "level",
-				"type": "select",
-				"label": "Heading level",
-				"description": "h1 when the hero opens the page, which is what it is for.",
-				"default": "h1",
-				"options": [
-					{ "value": "h1", "label": "Heading 1" },
-					{ "value": "h2", "label": "Heading 2" }
+				"type": "tabs",
+				"tabs": [
+					{
+						"title": "Content",
+						"attributes": [
+							{
+								"id": "heading",
+								"type": "text",
+								"label": "Heading",
+								"default": "Say what this is, in one line."
+							},
+							{
+								"id": "text",
+								"type": "textarea",
+								"label": "Text",
+								"rows": 3,
+								"default": "Then the one fact that makes someone keep reading."
+							},
+							{
+								"id": "level",
+								"type": "select",
+								"label": "Heading level",
+								"description": "h1 when the hero opens the page, which is what it is for.",
+								"default": "h1",
+								"options": [
+									{
+										"value": "h1",
+										"label": "Heading 1"
+									},
+									{
+										"value": "h2",
+										"label": "Heading 2"
+									}
+								]
+							}
+						]
+					},
+					{
+						"title": "Links",
+						"attributes": [
+							{
+								"id": "primary",
+								"type": "link",
+								"label": "Main link",
+								"default": {}
+							},
+							{
+								"id": "secondary",
+								"type": "link",
+								"label": "Second link",
+								"default": {}
+							}
+						]
+					}
 				]
-			},
-			{
-				"id": "primary",
-				"type": "link",
-				"label": "Main link",
-				"default": {}
-			},
-			{
-				"id": "secondary",
-				"type": "link",
-				"label": "Second link",
-				"default": {}
 			}
 		]
 	}

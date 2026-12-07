@@ -13,8 +13,15 @@ projects. Blocks, templates, parts and pages live in files; `theme.json` holds
 every design token; Tailwind v4 is compiled by Blockstudio on the server from
 the classes in each page. There is no build step.
 
-The block namespace and PHP prefix are `starter`, a placeholder that
-`scripts/new-project.php` replaces in a new project.
+The block namespace is `starter` and the PHP namespace `Starter\`,
+placeholders that `scripts/new-project.php` replaces in a new project.
+
+Where sources disagree, this order wins: what the owner's own themes proved
+in production (`docs/lessons.md`, most recently otw-bs-theme and
+wordricochet-theme), then WordPress VIP and Human Made/Altis practice, then
+Blockstudio's docs and Blockstudio Plus. Blockstudio's docs are the reference
+for what Blockstudio does; its opinions on how to structure a theme are
+weighed like any other.
 
 ## Settled decisions
 
@@ -25,13 +32,15 @@ Don't revisit these without the owner asking.
 | Blockstudio | 7.7.15 or later (`STARTER_BLOCKSTUDIO_MIN`). Composer bundles it in `vendor/` (release zip, CI); the plugin works too, and the bundled copy steps aside when it is active. Write to the current docs: https://blockstudio.dev/llms-full.txt |
 | Theme mode | A real block theme: one native `templates/index.html` (core blocks only), every other template and part a Blockstudio folder (`template.json`/`part.json` + `index.php`). |
 | Tokens | `theme.json` is the only place a value lives: palette, dark palette (`custom.dark`), fonts, sizes, spacing, radii, shadows, breakpoints, contrast pairs. Never a colour literal elsewhere. |
-| Tailwind | Built from theme.json in `inc/tailwind.php`. No Preflight, utilities unlayered, Tailwind's default palette and scales cleared. Optional prefix, decided once per project. |
+| Tailwind | `tailwind.css` is generated from theme.json (`composer tokens`, drift fails `scripts/check.php`) and fed to Blockstudio by `inc/tailwind.php`. No Preflight, utilities unlayered, Tailwind's default palette and scales cleared. Optional prefix, decided once per project. |
 | CSS | Plain CSS beside the block (`style.css`), reading `var(--wp--preset--*)`. Site-wide CSS in `blockstudio/global/`. SCSS only with `@import`. |
 | Dark mode | `custom.dark` repoints WordPress's preset variables; no `dark:` variants. Choice kept in localStorage only. Delete `custom.dark` for a light-only site. |
 | Pages | Files in `pages/`, synced only by `scripts/post-deploy.sh` on deploy. Never on a request, cron or activation. |
 | Navigation | `inc/nav.php`. A page link shows once its page is published. |
 | SEO | The SEO plugin's job. The theme prints no meta tags; page.json `description` becomes the excerpt. |
-| JavaScript | Only enhances. Interactivity API for behaviour; every page works without JS. |
+| JavaScript | Only enhances. Interactivity API for behaviour; every page works without JS. A block's store is named after the block (`starter/site-header`). |
+| PHP structure | Human Made's bootstrap pattern: each `inc/` file is one namespace under `Starter\` whose `bootstrap()` adds its hooks; `functions.php` calls them all. Loading a file never hooks anything. |
+| Hosting | Code that runs on WordPress VIP: VIP coding standards, no writes outside the temp and uploads directories, no uncached queries on the front end. |
 
 ## How rendering works
 
@@ -66,10 +75,17 @@ Don't revisit these without the owner asking.
 - Assets are files beside the block; never `wp_enqueue_*` from a block.
 - Escape on output. Core block styles come from theme.json: use
   `.wp-element-button` for a button-looking link.
+- A field group more than one block needs lives once in
+  `blockstudio/fields/<name>/field.json` and is placed with
+  `{"type": "custom/<name>"}`; its markup logic is one function in
+  `inc/blocks.php`. Group a block's settings with `tabs` (Content, Links,
+  Layout) once it has more than a handful.
+- Call theme code from a template by its full name
+  (`\\Starter\\Nav\\menu( 'primary' )`), never through `use`.
 
 Existing blocks: `site-header`, `site-footer` (placed by the parts),
-`brand`, `theme-toggle` (components), `section` (full-bleed band with
-`tone`, `width`, `space`, `classes`), `hero`, `features`, `stylebook`.
+`brand`, `theme-toggle` (components), `section` (full-bleed band: the
+`band` field group plus `classes`), `hero`, `features`, `stylebook`.
 Compose these before writing a new one.
 
 ## Templates, parts, pages
@@ -91,14 +107,48 @@ Compose these before writing a new one.
    `## x.y.z` entry at the top of `CHANGELOG.md`. Docs-only changes need none.
 3. Changelog entries say what changed for the site and why, in plain words,
    and how it was checked. File-level "why" goes in the file's docblock.
-4. PHP: functions `starter_`, constants `STARTER_`, classes `Starter_`; files
-   start with `defined( 'ABSPATH' ) || exit;`; short arrays.
+4. PHP: namespaces under `Starter\` (one per `inc/` file, with `bootstrap()`),
+   global constants `STARTER_`, hook names `starter_`; files start with
+   `defined( 'ABSPATH' ) || exit;`; short arrays. Read theme.json through
+   `Starter\Tokens`, never by decoding it again.
 5. Don't delete something because it looks unused: check templates, parts,
    pages, `bs_render_block` calls, published content and plugin settings.
-6. After adding a block, page, template or `blockstudio.json` setting, run
-   `composer agents` and commit `docs/blockstudio-contract.md`.
+6. After adding a block, field group, page, template or `blockstudio.json`
+   setting, run `composer agents` and commit `docs/blockstudio-contract.md`.
+   After changing a token in theme.json, run `composer tokens` and commit
+   `tailwind.css`.
 7. A visual change is called out in the pull request with the pages it
    affects.
+
+## WordPress VIP and Human Made practice
+
+What the theme takes from them, and where it shows:
+
+- **Standards.** PHPCS runs `WordPress-VIP-Go` (`phpcs.xml.dist`). A
+  `phpcs:ignore` names the sniff and says why.
+- **Bootstrap pattern** (Human Made/Altis). Namespaced files, hooks only in
+  `bootstrap()`, `__NAMESPACE__ . '\\fn'` callbacks rather than closures, so
+  a hook can be found and removed.
+- **Escape late, sanitise early.** Escape at the `echo`, with the function
+  for the context (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`).
+  Sanitise input where it arrives; never trust `$_GET`/`$_POST` unsanitised.
+- **Read-only code.** Nothing at runtime writes inside the theme. Generated
+  files (`tailwind.css`, the contract) are built by scripts and committed.
+  Blockstudio's cache goes to the temp directory on VIP (`inc/blockstudio.php`).
+- **Queries.** No direct SQL. `WP_Query` with `no_found_rows` when there is no
+  pagination, a bounded `posts_per_page` (never `-1`), and
+  `update_post_meta_cache`/`update_post_term_cache` off when the loop does
+  not read them. No `meta_query` on a value for a front-end list: use a
+  taxonomy. Wrap repeated expensive work in `wp_cache_*` with a group.
+- **Remote requests.** `wp_safe_remote_get()` with an explicit timeout (3 s
+  or less on the front end), cached, and never on every request.
+- **Page cache friendly.** The HTML is the same for every anonymous visitor:
+  no cookies, sessions or per-user output in templates (the colour scheme
+  lives in localStorage for this reason). Per-user bits load from JavaScript
+  or the REST API.
+- **Configuration in code.** Settings the site depends on (reading settings,
+  pages, navigation) come from files and the deploy, not from clicks in
+  wp-admin that a fresh environment would miss.
 
 ## Checks
 
@@ -108,7 +158,9 @@ Compose these before writing a new one.
   (blockstudio objects, init files, components and unknown blocks in
   sources, block name prefixes, the native index template, versions, token
   collisions, dark palette completeness, contrast, colour literals, `@use`,
-  enqueues in blocks, ABSPATH guards, PHP in markup sources).
+  enqueues in blocks, ABSPATH guards, PHP in markup sources, `tailwind.css`
+  drift, slugs WordPress would rewrite, the bootstrap pattern in `inc/`,
+  store names).
 - `composer lint`: WordPress VIP coding standards.
 - `composer analyse`: Blockstudio PHPStan, `extreme-theme` preset (fields,
   block tags, schemas, escaping, Tailwind, JavaScript, Interactivity API).

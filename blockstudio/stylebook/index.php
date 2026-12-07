@@ -10,26 +10,25 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$starter_book_json     = wp_json_file_decode( STARTER_PATH . '/theme.json', [ 'associative' => true ] );
-$starter_book_json     = is_array( $starter_book_json ) ? $starter_book_json : [];
-$starter_book_settings = wp_get_global_settings();
-$starter_book_palette  = $starter_book_settings['color']['palette']['theme'] ?? [];
-$starter_book_dark     = starter_dark_palette();
-$starter_book_sizes    = $starter_book_settings['typography']['fontSizes']['theme'] ?? [];
-$starter_book_spacing  = $starter_book_settings['spacing']['spacingSizes']['theme'] ?? [];
-$starter_book_radii    = $starter_book_settings['custom']['radius'] ?? [];
-$starter_book_shadows  = $starter_book_settings['shadow']['presets']['theme'] ?? [];
-$starter_book_report   = starter_contrast_report( $starter_book_json );
+$starter_book_theme   = \Starter\Tokens\theme_json();
+$starter_book_palette = \Starter\Tokens\palette( $starter_book_theme );
+$starter_book_names   = \Starter\Tokens\names( $starter_book_theme, 'color', 'palette' );
+$starter_book_dark    = \Starter\Tokens\dark_palette( $starter_book_theme );
+$starter_book_sizes   = \Starter\Tokens\names( $starter_book_theme, 'typography', 'fontSizes' );
+$starter_book_spacing = \Starter\Tokens\spacing( $starter_book_theme );
+$starter_book_radii   = \Starter\Tokens\radii( $starter_book_theme );
+$starter_book_shadows = \Starter\Tokens\shadows( $starter_book_theme );
+$starter_book_report  = \Starter\Tokens\contrast_report( $starter_book_theme );
 ?>
 <div useBlockProps class="starter-stylebook flex flex-col gap-xl">
 	<section class="flex flex-col gap-s" aria-labelledby="stylebook-colour">
 		<h2 id="stylebook-colour" class="m-0"><?php esc_html_e( 'Colour', 'blockstudio-theme' ); ?></h2>
 		<ul class="m-0 grid list-none gap-s p-0 sm:grid-cols-2 lg:grid-cols-4">
-			<?php foreach ( $starter_book_palette as $starter_book_color ) : ?>
+			<?php foreach ( $starter_book_palette as $starter_book_slug => $starter_book_color ) : ?>
 				<li class="flex flex-col gap-1">
-					<span class="block h-16 rounded-md border border-solid border-line" style="background: var(--wp--preset--color--<?php echo esc_attr( sanitize_key( $starter_book_color['slug'] ) ); ?>)"></span>
-					<strong><?php echo esc_html( $starter_book_color['name'] ); ?></strong>
-					<code class="text-small"><?php echo esc_html( $starter_book_color['slug'] . ' ' . $starter_book_color['color'] . ( isset( $starter_book_dark[ $starter_book_color['slug'] ] ) ? ' / ' . $starter_book_dark[ $starter_book_color['slug'] ] : '' ) ); ?></code>
+					<span class="block h-16 rounded-md border border-solid border-line" style="background: var(--wp--preset--color--<?php echo esc_attr( \Starter\Tokens\kebab( $starter_book_slug ) ); ?>)"></span>
+					<strong><?php echo esc_html( $starter_book_names[ $starter_book_slug ] ?? $starter_book_slug ); ?></strong>
+					<code class="text-small"><?php echo esc_html( $starter_book_slug . ' ' . $starter_book_color . ( isset( $starter_book_dark[ $starter_book_slug ] ) ? ' / ' . $starter_book_dark[ $starter_book_slug ] : '' ) ); ?></code>
 				</li>
 			<?php endforeach; ?>
 		</ul>
@@ -63,10 +62,10 @@ $starter_book_report   = starter_contrast_report( $starter_book_json );
 
 	<section class="flex flex-col gap-s" aria-labelledby="stylebook-type">
 		<h2 id="stylebook-type" class="m-0"><?php esc_html_e( 'Type scale', 'blockstudio-theme' ); ?></h2>
-		<?php foreach ( array_reverse( $starter_book_sizes ) as $starter_book_size ) : ?>
-			<p class="m-0 leading-tight" style="font-size: var(--wp--preset--font-size--<?php echo esc_attr( sanitize_key( $starter_book_size['slug'] ) ); ?>)">
-				<?php echo esc_html( $starter_book_size['name'] ); ?>
-				<code class="text-small text-muted"><?php echo esc_html( 'text-' . $starter_book_size['slug'] ); ?></code>
+		<?php foreach ( array_reverse( $starter_book_sizes, true ) as $starter_book_slug => $starter_book_name ) : ?>
+			<p class="m-0 leading-tight" style="font-size: var(--wp--preset--font-size--<?php echo esc_attr( \Starter\Tokens\kebab( $starter_book_slug ) ); ?>)">
+				<?php echo esc_html( $starter_book_name ); ?>
+				<code class="text-small text-muted"><?php echo esc_html( 'text-' . $starter_book_slug ); ?></code>
 			</p>
 		<?php endforeach; ?>
 	</section>
@@ -74,19 +73,19 @@ $starter_book_report   = starter_contrast_report( $starter_book_json );
 	<section class="flex flex-col gap-s" aria-labelledby="stylebook-space">
 		<h2 id="stylebook-space" class="m-0"><?php esc_html_e( 'Spacing, radii and shadows', 'blockstudio-theme' ); ?></h2>
 		<ul class="m-0 flex list-none flex-col gap-2 p-0">
-			<?php foreach ( $starter_book_spacing as $starter_book_step ) : ?>
+			<?php foreach ( array_keys( $starter_book_spacing ) as $starter_book_slug ) : ?>
 				<li class="flex items-center gap-s">
-					<code class="w-24 text-small"><?php echo esc_html( 'p-' . $starter_book_step['slug'] ); ?></code>
-					<span class="block h-4 bg-primary" style="width: var(--wp--preset--spacing--<?php echo esc_attr( sanitize_key( $starter_book_step['slug'] ) ); ?>)"></span>
+					<code class="w-24 text-small"><?php echo esc_html( 'p-' . $starter_book_slug ); ?></code>
+					<span class="block h-4 bg-primary" style="width: var(--wp--preset--spacing--<?php echo esc_attr( \Starter\Tokens\kebab( $starter_book_slug ) ); ?>)"></span>
 				</li>
 			<?php endforeach; ?>
 		</ul>
 		<ul class="m-0 flex list-none flex-wrap gap-m p-0">
 			<?php foreach ( array_keys( $starter_book_radii ) as $starter_book_radius ) : ?>
-				<li class="flex size-24 items-center justify-center border border-solid border-line bg-surface text-small" style="border-radius: var(--wp--custom--radius--<?php echo esc_attr( sanitize_key( (string) $starter_book_radius ) ); ?>)"><code><?php echo esc_html( 'rounded-' . $starter_book_radius ); ?></code></li>
+				<li class="flex size-24 items-center justify-center border border-solid border-line bg-surface text-small" style="border-radius: var(--wp--custom--radius--<?php echo esc_attr( \Starter\Tokens\kebab( $starter_book_radius ) ); ?>)"><code><?php echo esc_html( 'rounded-' . $starter_book_radius ); ?></code></li>
 			<?php endforeach; ?>
-			<?php foreach ( $starter_book_shadows as $starter_book_shadow ) : ?>
-				<li class="flex size-24 items-center justify-center rounded-md bg-base text-small" style="box-shadow: var(--wp--preset--shadow--<?php echo esc_attr( sanitize_key( $starter_book_shadow['slug'] ) ); ?>)"><code><?php echo esc_html( 'shadow-' . $starter_book_shadow['slug'] ); ?></code></li>
+			<?php foreach ( array_keys( $starter_book_shadows ) as $starter_book_slug ) : ?>
+				<li class="flex size-24 items-center justify-center rounded-md bg-base text-small" style="box-shadow: var(--wp--preset--shadow--<?php echo esc_attr( \Starter\Tokens\kebab( $starter_book_slug ) ); ?>)"><code><?php echo esc_html( 'shadow-' . $starter_book_slug ); ?></code></li>
 			<?php endforeach; ?>
 		</ul>
 	</section>

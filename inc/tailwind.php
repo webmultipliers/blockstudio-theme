@@ -2,18 +2,12 @@
 /**
  * Tailwind CSS v4, compiled by Blockstudio on the server, fed from theme.json.
  *
- * theme.json is the only token source. The @theme block below is built from
- * WordPress's global settings and points at WordPress's own CSS custom
- * properties, so `bg-primary` compiles to `var(--wp--preset--color--primary)`.
- * A palette change in theme.json needs no change here, the Site Editor's
- * pickers and the utilities can never drift apart, and the dark scheme
- * (inc/color-scheme.php) switches utilities and core blocks alike because it
- * only overrides those custom properties.
- *
- * Tailwind's own colours, text sizes, radii, shadows and breakpoints are
- * cleared, so `bg-red-500` or `text-4xl` produce nothing and everything stays
- * on the brand. The numeric spacing scale (`p-4`, `gap-6`) stays for one-off
- * layout; named steps (`gap-m`, `py-xl`) are theme.json's spacing sizes.
+ * theme.json is the only token source. scripts/tokens.php writes its tokens
+ * to tailwind.css as an `@theme` block (Tokens\tailwind_theme()), and
+ * scripts/check.php fails the build when that file is stale. The file is
+ * committed rather than built per request for two reasons: Blockstudio's
+ * PHPStan reads it to validate every utility in the markup, and a request
+ * never parses theme.json to compile CSS.
  *
  * Two deliberate departures from Blockstudio's default `@import "tailwindcss"`:
  *
@@ -29,36 +23,45 @@
  *
  * Every class in the final HTML is a candidate, post content and plugin markup
  * included. If content or plugins on a site carry class names that collide
- * with utilities (`container`, `hidden`, `table`, `block`), set
- * STARTER_TAILWIND_PREFIX to `tw` before writing markup: every utility then
- * needs `tw:` (`tw:flex`), and nothing else can match one by accident.
+ * with utilities (`container`, `hidden`, `table`, `block`), set PREFIX to `tw`
+ * before writing markup: every utility then needs `tw:` (`tw:flex`), and
+ * nothing else can match one by accident.
  *
  * @package blockstudio-theme
  */
 
+namespace Starter\Tailwind;
+
 defined( 'ABSPATH' ) || exit;
 
 /** Utility prefix, without the colon. Empty for none. Decide once, at the start of a project. */
-const STARTER_TAILWIND_PREFIX = '';
+const PREFIX = '';
+
+/**
+ * Hook in.
+ */
+function bootstrap(): void {
+	add_filter( 'blockstudio/tailwind/css', __NAMESPACE__ . '\\css' );
+}
 
 /**
  * Swap Blockstudio's `@import "tailwindcss";` for theme and utilities
- * without Preflight, then append the theme.json tokens.
+ * without Preflight, then add the theme.json tokens.
+ *
+ * @param string $css Tailwind source Blockstudio is about to compile.
  */
-add_filter(
-	'blockstudio/tailwind/css',
-	static function ( string $css ): string {
-		$css = (string) preg_replace( '/@import\s+[\'"]tailwindcss[\'"]\s*;/', '', $css );
+function css( string $css ): string {
+	$css = (string) preg_replace( '/@import\s+[\'"]tailwindcss[\'"]\s*;/', '', $css );
 
-		return starter_tailwind_imports() . "\n" . starter_tailwind_theme() . "\n" . $css;
-	}
-);
+	return imports() . "\n" . tokens() . "\n" . $css;
+}
 
 /**
  * The Tailwind imports: theme variables layered, utilities unlayered.
  */
-function starter_tailwind_imports(): string {
-	$prefix = '' === STARTER_TAILWIND_PREFIX ? '' : ' prefix(' . STARTER_TAILWIND_PREFIX . ')';
+function imports(): string {
+	$prefix = prefix();
+	$prefix = '' === $prefix ? '' : ' prefix(' . $prefix . ')';
 
 	return implode(
 		"\n",
@@ -71,64 +74,27 @@ function starter_tailwind_imports(): string {
 }
 
 /**
- * WordPress's CSS custom property for a theme.json `settings.custom` value.
- *
- * Mirrors WP_Theme_JSON: camelCase keys become kebab-case.
- *
- * @param string ...$path Keys under settings.custom.
+ * The utility prefix: PREFIX, or what a `starter_tailwind_prefix` filter
+ * (a child theme, a site plugin) returns. Letters only.
  */
-function starter_custom_var( string ...$path ): string {
-	return 'var(--wp--custom--' . implode( '--', array_map( '_wp_to_kebab_case', $path ) ) . ')';
+function prefix(): string {
+	$prefix = apply_filters( 'starter_tailwind_prefix', PREFIX );
+
+	return is_string( $prefix ) ? (string) preg_replace( '/[^a-z]/', '', strtolower( $prefix ) ) : '';
 }
 
 /**
- * The @theme block, built from theme.json.
+ * The committed `@theme` block (tailwind.css), read once per request.
  */
-function starter_tailwind_theme(): string {
-	$settings = wp_get_global_settings();
-	$custom   = $settings['custom'] ?? [];
-	$lines    = [
-		'--color-*: initial;',
-		'--text-*: initial;',
-		'--breakpoint-*: initial;',
-		'--radius-*: initial;',
-		'--shadow-*: initial;',
-		'--container-content: var(--wp--style--global--content-size);',
-		'--container-wide: var(--wp--style--global--wide-size);',
-	];
+function tokens(): string {
+	/** @var string|null $css */
+	static $css = null;
 
-	foreach ( $settings['color']['palette']['theme'] ?? [] as $color ) {
-		$lines[] = sprintf( '--color-%1$s: var(--wp--preset--color--%1$s);', sanitize_key( $color['slug'] ) );
+	if ( null === $css ) {
+		$path = \STARTER_PATH . '/tailwind.css';
+		// phpcs:ignore WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- a file in this theme, not a URL.
+		$css = is_readable( $path ) ? (string) file_get_contents( $path ) : '';
 	}
 
-	// Added, not cleared: clearing `--font-*` would also clear font weights.
-	foreach ( $settings['typography']['fontFamilies']['theme'] ?? [] as $family ) {
-		$lines[] = sprintf( '--font-%1$s: var(--wp--preset--font-family--%1$s);', sanitize_key( $family['slug'] ) );
-	}
-
-	foreach ( $settings['typography']['fontSizes']['theme'] ?? [] as $size ) {
-		$lines[] = sprintf( '--text-%1$s: var(--wp--preset--font-size--%1$s);', sanitize_key( $size['slug'] ) );
-	}
-
-	foreach ( $settings['spacing']['spacingSizes']['theme'] ?? [] as $step ) {
-		$lines[] = sprintf( '--spacing-%1$s: var(--wp--preset--spacing--%1$s);', sanitize_key( $step['slug'] ) );
-	}
-
-	foreach ( array_keys( $custom['radius'] ?? [] ) as $name ) {
-		$lines[] = sprintf( '--radius-%s: %s;', sanitize_key( (string) $name ), starter_custom_var( 'radius', (string) $name ) );
-	}
-
-	foreach ( $settings['shadow']['presets']['theme'] ?? [] as $shadow ) {
-		$lines[] = sprintf( '--shadow-%1$s: var(--wp--preset--shadow--%1$s);', sanitize_key( $shadow['slug'] ) );
-	}
-
-	// Media queries cannot read custom properties, so breakpoints are copied
-	// as literal values, in ascending order as Tailwind needs them.
-	$breakpoints = array_filter( $custom['breakpoint'] ?? [], 'is_string' );
-	uasort( $breakpoints, static fn ( string $a, string $b ): int => (float) $a <=> (float) $b );
-	foreach ( $breakpoints as $name => $value ) {
-		$lines[] = sprintf( '--breakpoint-%s: %s;', sanitize_key( (string) $name ), $value );
-	}
-
-	return "@theme inline {\n\t" . implode( "\n\t", $lines ) . "\n}";
+	return $css;
 }

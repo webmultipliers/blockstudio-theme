@@ -12,9 +12,10 @@
  * @package blockstudio-theme
  */
 
-// Not loaded by WordPress; inc/contrast.php only needs the guard satisfied.
+// Not loaded by WordPress; inc/tokens.php only needs the guard satisfied.
 define( 'ABSPATH', __DIR__ . '/' );
-require dirname( __DIR__ ) . '/inc/contrast.php';
+define( 'STARTER_PATH', dirname( __DIR__ ) );
+require STARTER_PATH . '/inc/tokens.php';
 
 $root   = dirname( __DIR__ );
 $errors = [];
@@ -191,7 +192,7 @@ if ( [] !== $dark ) {
 	}
 }
 
-foreach ( starter_contrast_report( $theme ) as $row ) {
+foreach ( Starter\Tokens\contrast_report( $theme ) as $row ) {
 	if ( ! $row['ok'] ) {
 		$ratio = null === $row['ratio'] ? 'not measurable (unknown slug or not #hex)' : number_format( $row['ratio'], 2 ) . ':1';
 		$fail( "$root/theme.json", "{$row['scheme']} scheme: {$row['fg']} on {$row['bg']} is $ratio, needs {$row['min']}:1." );
@@ -231,6 +232,51 @@ foreach ( $files( '#^(inc/.+|blockstudio/.+/index|blockstudio/.+/init[^/]*|funct
 foreach ( $sources as $path ) {
 	if ( str_ends_with( $path, '.php' ) && str_contains( (string) file_get_contents( $path ), '<?php' ) ) {
 		$fail( $path, 'holds PHP code. Template, part and page sources are parsed as markup and never executed; put runtime logic in a block.' );
+	}
+}
+
+// 12. tailwind.css is generated from theme.json. A stale file means utilities
+// that compile differently from what PHPStan checked, or not at all.
+if ( (string) @file_get_contents( "$root/tailwind.css" ) !== Starter\Tokens\stylesheet( $theme ) ) {
+	$fail( "$root/tailwind.css", 'out of date with theme.json. Run `composer tokens` and commit tailwind.css.' );
+}
+
+// 13. Slugs WordPress would rewrite. WordPress kebab-cases preset slugs for
+// custom properties (`2xl` becomes `--wp--preset--spacing--2-xl`), so the
+// utility, the slug and the property would read differently.
+foreach ( [ 'color.palette', 'typography.fontSizes', 'typography.fontFamilies', 'spacing.spacingSizes', 'shadow.presets' ] as $preset_path ) {
+	$preset_list = Starter\Tokens\setting( $theme, ...explode( '.', $preset_path ) );
+	foreach ( is_array( $preset_list ) ? $preset_list : [] as $preset ) {
+		$slug = is_array( $preset ) && is_string( $preset['slug'] ?? null ) ? $preset['slug'] : '';
+		if ( '' === $slug || Starter\Tokens\kebab( $slug ) !== $slug ) {
+			$fail( "$root/theme.json", "$preset_path slug \"$slug\" is not lowercase words joined by dashes (WordPress would print it as \"" . Starter\Tokens\kebab( $slug ) . '"). Rename it.' );
+		}
+	}
+}
+
+// 14. inc/ follows the bootstrap pattern: one namespace per file under the
+// theme's root namespace, and nothing hooked while the file loads, so
+// functions.php is the whole map of what runs.
+foreach ( $files( '#^inc/.+\.php$#' ) as $path ) {
+	$code = (string) file_get_contents( $path );
+	if ( ! preg_match( '/^namespace Starter\\\\[A-Za-z_\\\\]+;$/m', $code ) ) {
+		$fail( $path, 'declares no namespace under Starter\\. Each inc/ file is one namespace (Starter\Feature).' );
+	}
+	if ( preg_match( '/^(add_action|add_filter|remove_action|remove_filter)\s*\(/m', $code ) ) {
+		$fail( $path, 'hooks into WordPress while loading. Add hooks inside its bootstrap() and call that from functions.php.' );
+	}
+}
+
+// 15. Interactivity stores take the block's own name, so a store and the
+// block that owns it can always be found from each other.
+foreach ( $files( '#^blockstudio/[^/]+/script\.js$#' ) as $path ) {
+	$block = $ns . '/' . basename( dirname( $path ) );
+	if ( preg_match_all( "/\bstore\(\s*'([^']+)'/", (string) file_get_contents( $path ), $stores ) ) {
+		foreach ( $stores[1] as $store ) {
+			if ( $store !== $block ) {
+				$fail( $path, "store \"$store\" should be named \"$block\", after its block." );
+			}
+		}
 	}
 }
 

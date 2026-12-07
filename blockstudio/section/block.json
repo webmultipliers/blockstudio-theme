@@ -5,7 +5,11 @@
 	"category": "starter",
 	"icon": "align-wide",
 	"description": "A full-width band with a background tone and vertical space, holding any blocks at content or wide width. The building unit of a page.",
-	"keywords": [ "band", "container", "group" ],
+	"keywords": [
+		"band",
+		"container",
+		"group"
+	],
 	"supports": {
 		"anchor": true,
 		"html": false
@@ -13,38 +17,7 @@
 	"blockstudio": {
 		"attributes": [
 			{
-				"id": "tone",
-				"type": "select",
-				"label": "Background",
-				"default": "base",
-				"options": [
-					{ "value": "base", "label": "Base" },
-					{ "value": "surface", "label": "Surface" },
-					{ "value": "contrast", "label": "Contrast (inverted)" },
-					{ "value": "primary", "label": "Primary (inverted)" }
-				]
-			},
-			{
-				"id": "width",
-				"type": "select",
-				"label": "Content width",
-				"default": "wide",
-				"options": [
-					{ "value": "content", "label": "Reading column" },
-					{ "value": "wide", "label": "Wide" }
-				]
-			},
-			{
-				"id": "space",
-				"type": "select",
-				"label": "Vertical space",
-				"default": "xl",
-				"options": [
-					{ "value": "m", "label": "M" },
-					{ "value": "l", "label": "L" },
-					{ "value": "xl", "label": "XL" },
-					{ "value": "2xl", "label": "2XL" }
-				]
+				"type": "custom/band"
 			},
 			{
 				"id": "classes",
