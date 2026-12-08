@@ -397,7 +397,7 @@ that still matches the boilerplate's frozen fingerprint on two of palette,
 type and home (0.8.0).
 
 **Blocks to place become the site.** Three sites built after the design
-step (a candle maker, a bike co-op, a letterpress studio) each passed
+step each passed
 every check, wrote two blocks of their own, and still read as one theme in
 three skins. Each had the same header, the same opening (eyebrow, heading,
 line of text, two links beside an empty image slot), the same full-width
@@ -431,7 +431,7 @@ calibration cases are unit tests, and its docblock says what it does not
 judge (0.9.1).
 
 **What every page carries is the frame, not the design.** The first site
-built with its own blocks throughout (the letterpress studio again, eight
+built with its own blocks throughout (eight
 blocks and none of the boilerplate's) showed what the boilerplate still
 put on every site. The design step scaffolded each inner page as a bare
 heading and a paragraph, so the build invented a title block and a text

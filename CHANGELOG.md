@@ -4,6 +4,18 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.9.5
+
+- **The stylebook list leaves out the home page's opening.** 0.9.3 listed
+  every block the seed names on `pages/stylebook`. The opening carries
+  the home page's `<h1>`, so the stylebook had two and
+  `tests/theme.spec.js` failed on it. `--apply` no longer lists it.
+- The stories in `docs/lessons.md` and this file no longer name the kind
+  of business a test build was for.
+
+Checked: `composer check`; on a scratch project the stylebook test failed
+with the opening listed and passed with it off the list.
+
 ## 0.9.4
 
 Three small things from an outside review that two rounds of proposals
@@ -79,7 +91,7 @@ for the page frame and the contact field, PHPCS, PHPStan). Browser suite
 on a local WordPress: 96 passed, 2 skipped, and the 2 About page tests
 that failed on a page template left behind by the scratch project passed
 once it was cleared. A scratch project from `scripts/new-project.php`
-with the letterpress answers: `--apply` wrote `page-title` and
+with a sample answers file: `--apply` wrote `page-title` and
 `page-body`, scaffolded four pages inside them and listed four blocks on
 the stylebook; the pages rendered with one `<h1>` each; the first deploy
 set the title and the second left it alone; lint and PHPStan passed on
@@ -274,7 +286,7 @@ and passing the check, and the three header layouts screenshotted at
 
 ## 0.8.1
 
-The first site built on 0.8.0 (a candle maker, Crafted direction, always
+The first site built on 0.8.0 (Crafted direction, always
 dark) passed every check and looked like its own site. Building it, and an
 outside review of the result, found five problems in the boilerplate and a
 few gaps in the playbook. This release fixes them.

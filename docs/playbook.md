@@ -223,7 +223,8 @@ relative path is read from the folder you typed the command in.
   and text column blocks, with `[write: ...]` markers where copy goes. It
   never rewrites a page after that; to change the story later, edit the
   page and the seed together;
-- lists the site's blocks on `pages/stylebook`, under the tokens, once. A
+- lists the site's blocks on `pages/stylebook`, under the tokens, once
+  (not the home page's opening, which carries that page's `<h1>`). A
   block written later is added there by hand.
 
 Read what it prints: the colour notes, and the list of what is left.
