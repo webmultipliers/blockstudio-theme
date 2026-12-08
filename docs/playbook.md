@@ -97,11 +97,14 @@ Write **two** proposals for the owner, each with:
 - the direction and brand colour, and where the colour came from;
 - the home page as jobs, with the block you would write for each;
 - a **sketch**: `composer design -- --answers=a.json --sketch=a` writes
-  `docs/design/a.css` (this proposal's tokens and fonts) and an empty
-  `docs/design/a.html`. Draw the header, the opening and one home section
-  in it as plain HTML, with the art, and look at it at desktop and phone
-  width. It changes nothing else, so two sketches sit side by side. Send
-  the owner screenshots of both.
+  `docs/design/a.css` (this proposal's tokens and fonts) and
+  `docs/design/a.html`, which starts with short names for the tokens, a
+  reset and the concept's moves as comments. Draw the header, the opening
+  and one home section in it as plain HTML, with the art; every move that
+  is in the header or on the home page is drawn, so the owner judges what
+  the concept says and not a description of it. It changes nothing else,
+  so two sketches sit side by side. Send the owner screenshots of both,
+  taken at the same two widths (desktop and phone).
 
 Then **wait for the owner's pick.** Never choose for them, even when one
 looks obvious. If they reject both, ask what they disliked and propose two
@@ -394,7 +397,9 @@ opening, and the owner's look at the sketches are for.
   and the inner pages carry the same concept.
 - The pull request has: the proposal the owner picked and why, with both
   sketches; each reused block and its reason; the colour notes `--apply`
-  printed; screenshots
+  printed; what was hard (the moves that were difficult to build, and
+  anything the boilerplate made the build work around, so it can be fixed
+  there); screenshots
   of the home page and one inner page at desktop and phone width, light
   and dark (in the pull request, not committed); the assumptions; and the
   gaps left for the owner (real images from `imagery.owed`, hours, prices,

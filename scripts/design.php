@@ -427,11 +427,18 @@ if ( isset( $opts['sketch'] ) ) {
 	}
 	if ( ! is_file( "$root/docs/design/$sketch.html" ) ) {
 		$title = htmlspecialchars( trim( 'Proposal ' . strtoupper( $sketch ) . ': ' . Design\str( $seed, 'site.name' ) ), ENT_QUOTES );
+		// The file starts with what every sketch needs and nothing that decides
+		// a look: short names for the tokens, a reset, and the concept's moves
+		// as comments where each is drawn.
+		$moves = '';
+		foreach ( (array) Design\get( $seed, 'concept.moves' ) as $move ) {
+			$moves .= '<!-- Move (' . Design\str( (array) $move, 'where' ) . '): ' . str_replace( '--', '-', Design\str( (array) $move, 'what' ) ) . " -->\n";
+		}
 		file_put_contents(
 			"$root/docs/design/$sketch.html",
-			"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>$title</title>\n<link rel=\"stylesheet\" href=\"$sketch.css\">\n<style>\n/* This proposal's own CSS. Every value comes from $sketch.css: var(--wp--preset--color--primary), var(--wp--preset--font-family--display), var(--wp--preset--spacing--l), ... */\n</style>\n</head>\n<body>\n<!-- The header, the opening and one home section, with the art, as this proposal would build them. Static HTML: none of it is the theme. -->\n</body>\n</html>\n"
+			"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>$title</title>\n<link rel=\"stylesheet\" href=\"$sketch.css\">\n<style>\n/* This proposal's own CSS. Every value comes from $sketch.css. */\n:root {\n\t--base: var(--wp--preset--color--base);\n\t--surface: var(--wp--preset--color--surface);\n\t--ink: var(--wp--preset--color--contrast);\n\t--muted: var(--wp--preset--color--muted);\n\t--line: var(--wp--preset--color--line);\n\t--primary: var(--wp--preset--color--primary);\n\t--on-primary: var(--wp--preset--color--on-primary);\n\t--accent: var(--wp--preset--color--accent);\n\t--display: var(--wp--preset--font-family--display);\n\t--sans: var(--wp--preset--font-family--sans);\n\t--mono: var(--wp--preset--font-family--mono);\n\t--s: var(--wp--preset--spacing--s);\n\t--m: var(--wp--preset--spacing--m);\n\t--l: var(--wp--preset--spacing--l);\n\t--xl: var(--wp--preset--spacing--xl);\n}\n* { box-sizing: border-box; }\nhtml { overflow-x: clip; }\nbody { margin: 0; background: var(--base); color: var(--ink); font-family: var(--sans); font-size: var(--wp--preset--font-size--medium); line-height: 1.6; }\na { color: inherit; }\n</style>\n</head>\n<body>\n<!-- The header, the opening and one home section, with the art, as this proposal would build them. Static HTML: none of it is the theme. Draw each move below that is in the header or on the home page. -->\n$moves</body>\n</html>\n"
 		);
-		echo "Wrote docs/design/$sketch.html, empty: draw the header, the opening and one home section in it, with the art, and look at it at desktop and phone width.\n";
+		echo "Wrote docs/design/$sketch.html with the token names, a reset and the concept's moves as comments: draw the header, the opening and one home section in it, with the art, and look at it at desktop and phone width.\n";
 	}
 	exit( 0 );
 }
