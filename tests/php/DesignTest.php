@@ -259,9 +259,53 @@ final class DesignTest extends TestCase {
 		$this->assertStringNotContainsString( 'palette.scheme', implode( "\n", Design\problems( $seed, $directions, $catalogue ) ) );
 	}
 
+	public function test_the_inner_page_frame_is_the_sites_own_and_is_not_a_pages_section(): void {
+		$seed          = self::designed();
+		$seed['inner'] = Design\FRAME;
+		$site          = self::site();
+		$this->assertStringContainsString( 'inner names "page-title", but blockstudio/page-title/ does not exist', implode( "\n", Design\site_problems( $seed, $site ) ) );
+
+		$site['blocks']         = array_merge( $site['blocks'], [ 'page-title', 'page-body' ] );
+		$site['pages']['paper'] = [ 'page-title', 'page-body', 'paper-swatches' ];
+		$site['pages']['order'] = [ 'page-title', 'page-body' ];
+		$this->assertSame( [], Design\site_problems( $seed, $site ), 'A plain page inside the frame passes with its reason.' );
+
+		$site['pages']['about'] = [ 'page-title', 'page-body' ];
+		$problems               = implode( "\n", Design\site_problems( $seed, $site ) );
+		$this->assertStringContainsString( 'pages/about has no section from a block of this site\'s (its title and text column are on every page', $problems );
+
+		unset( $seed['inner'] );
+		$this->assertStringNotContainsString( 'pages/about', implode( "\n", Design\site_problems( $seed, $site ) ), 'A seed without inner is checked as before.' );
+
+		$seed['inner'] = [ 'title' => 'hero', 'body' => 'masthead' ];
+		$problems      = implode( "\n", Design\concept_problems( $seed ) );
+		$this->assertStringContainsString( 'inner.title is "hero", one of the boilerplate\'s blocks', $problems );
+		$this->assertStringContainsString( 'inner.body is "masthead", which is the header or footer block', $problems );
+	}
+
+	public function test_contact_is_a_known_method_with_a_value_and_missing_is_a_caution(): void {
+		$seed       = self::designed();
+		$directions = [ 'editorial' => self::read( 'scripts/design/directions/editorial.json' ) ];
+		$catalogue  = self::read( 'scripts/design/fonts.json' );
+		$about      = static fn ( array $seed ): string => implode( "\n", array_filter( Design\problems( Design\resolve( $seed, $directions ), $directions, $catalogue ), static fn ( string $p ): bool => str_contains( $p, 'site.contact' ) ) );
+
+		$this->assertCount( 1, array_filter( Design\cautions( $seed ), static fn ( string $c ): bool => str_contains( $c, 'site.contact is not set' ) ) );
+
+		$seed['site']['contact'] = [ 'method' => 'pigeon' ];
+		$this->assertStringContainsString( 'site.contact.method is "pigeon"', $about( $seed ) );
+		$seed['site']['contact'] = [ 'method' => 'email' ];
+		$this->assertStringContainsString( 'site.contact.value is missing', $about( $seed ) );
+		$seed['site']['contact'] = [ 'method' => 'none' ];
+		$this->assertSame( '', $about( $seed ) );
+		$seed['site']['contact'] = [ 'method' => 'email', 'value' => 'studio@example.com' ];
+		$this->assertSame( '', $about( $seed ) );
+		$this->assertSame( [], array_filter( Design\cautions( $seed ), static fn ( string $c ): bool => str_contains( $c, 'site.contact' ) ) );
+	}
+
 	public function test_a_closing_cta_above_a_statement_footer_is_a_caution(): void {
 		$seed                    = self::seed( 'bold', '#111111' );
 		$seed['home']['entries'] = [ [ 'block' => 'hero', 'job' => 'a' ], [ 'block' => 'cta', 'job' => 'b' ] ];
+		$seed['site']['contact'] = [ 'method' => 'none' ];
 
 		$seed['footer']['layout'] = 'statement';
 		$this->assertCount( 1, Design\cautions( $seed ) );

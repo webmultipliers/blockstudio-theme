@@ -114,7 +114,7 @@ Write an answers file with what the owner chose, then apply it:
 
 ```json
 {
-	"site": { "name": "Hearth & Vine", "business": "A farm-to-table restaurant in Portland.", "action": { "label": "Book a table", "url": "/visit/" } },
+	"site": { "name": "Hearth & Vine", "business": "A farm-to-table restaurant in Portland.", "action": { "label": "Book a table", "url": "/visit/" }, "contact": { "method": "phone", "value": "503 555 0142" } },
 	"direction": { "name": "crafted", "why": "A warm serif suits a place sold on care and sourcing." },
 	"concept": {
 		"idea": "Tonight's menu card, propped on the table.",
@@ -130,6 +130,7 @@ Write an answers file with what the owner chose, then apply it:
 	"palette": { "primary": "#7a3b1d", "accent": "#5f7a3a" },
 	"header": { "block": "card-header", "action": true },
 	"footer": { "block": "card-foot" },
+	"inner": { "title": "card-title", "body": "card-text" },
 	"reuse": { "faq": "Plain questions about booking; the disclosure is exactly right as it is." },
 	"home": {
 		"arc": "showcase",
@@ -167,7 +168,18 @@ The rules the check holds a designed site to (`status: "set"`):
   that block with a new name.
 - **Every other page** has a section from a block of this site's (one
   written for it, or one shared from the home page with `shares` and the
-  reason), or is `plain` with the reason.
+  reason), or is `plain` with the reason. The two blocks that frame every
+  inner page (`inner.title`, `inner.body`) are not such a section.
+
+Two things the seed carries that no check can supply:
+
+- **`site.contact`**: how people reach the business (`method`: `email`,
+  `phone`, `form`, `address` or `none`; `value`: the address, the number,
+  or the page the form is on). The page the main action leads to needs
+  it. If the brief does not say, ask (see "When to ask"); `--apply` warns
+  while it is missing.
+- **`site.name`** becomes the site's title on deploy
+  (`scripts/post-deploy.sh`), so spell it the way the header should.
 
 Anything the answers leave out comes from the direction's defaults; put a
 key in the answers to override one (`type.display`, `rhythm.density`,
@@ -199,11 +211,17 @@ relative path is read from the folder you typed the command in.
 - points `parts/header` and `parts/footer` at the seed's blocks;
 - writes a stub in `blockstudio/` for every block the seed names that
   does not exist yet. A stub holds a `[design: ...]` line with the block's
-  job, and the check fails while one is left;
+  job, and the check fails while one is left. The two that frame the
+  inner pages (`inner.title`, `inner.body`; `page-title` and `page-body`
+  unless the answers name them) already work as stubs: one prints the
+  page's title as its `<h1>`, the other holds the page's words;
 - scaffolds `pages/home/index.php` from `home.entries` while the home page
-  is still the boilerplate's, and creates missing pages, with
-  `[write: ...]` markers where copy goes. It never rewrites a page after
-  that; to change the story later, edit the page and the seed together.
+  is still the boilerplate's, and creates missing pages inside the title
+  and text column blocks, with `[write: ...]` markers where copy goes. It
+  never rewrites a page after that; to change the story later, edit the
+  page and the seed together;
+- lists the site's blocks on `pages/stylebook`, under the tokens, once. A
+  block written later is added there by hand.
 
 Read what it prints: the colour notes, and the list of what is left.
 Commit `design.json`, `theme.json`, `tailwind.css` and the fonts together.
@@ -237,7 +255,8 @@ its own:
    browser tests hold any header to.
 2. **The home page's opening.** The move a visitor sees first.
 3. **The other blocks the moves name**, then the rest of `home.entries`,
-   then the footer.
+   then the footer, then the inner pages' title and text column
+   (methods, section 7).
 4. Look at the home page beside the sketch the owner picked, at desktop
    and phone width. Where they differ, the page is wrong or the owner
    hears why.
@@ -280,8 +299,9 @@ Blocks the templates already place, so a page never needs them:
 `search-form`, `attachment`, `stylebook`.
 
 After adding blocks or pages: `composer agents`, and commit
-`docs/blockstudio-contract.md`. Add each block of the site's to
-`pages/stylebook/index.php`, so the owner sees it beside the tokens.
+`docs/blockstudio-contract.md`. `--apply` listed the seed's blocks on
+`pages/stylebook/index.php`; add any block written since, so the owner
+sees each one beside the tokens.
 
 ### 6. Pages and navigation
 
@@ -418,6 +438,10 @@ where a wrong guess is expensive to undo:
 - the kind of business or the site's main goal is unclear;
 - brand colours or light-only versus dark matter to them and aren't given;
 - a page they clearly need can't be inferred;
+- how people get in touch is not in the brief (an email address, a phone
+  number, a form, a street address): the page the main action leads to
+  is empty without it, and an invented one is worse than none. It goes in
+  `site.contact`;
 - the brief asks for something the theme leaves to plugins (forms, shop,
   booking engine, SEO, analytics, consent).
 

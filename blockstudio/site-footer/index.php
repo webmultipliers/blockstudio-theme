@@ -52,7 +52,7 @@ $starter_footer_more      = array_values(
 	<?php if ( 'columns' === $starter_footer_layout ) : ?>
 		<div class="mx-auto grid max-w-wide gap-l px-m py-xl md:grid-cols-[2fr_1fr_1fr]">
 			<div class="flex flex-col gap-2">
-				<?php bs_render_block( [ 'name' => 'starter/brand' ] ); ?>
+				<div class="text-large font-bold text-contrast"><?php bs_render_block( [ 'name' => 'starter/brand' ] ); ?></div>
 				<?php if ( '' !== $starter_footer_tagline ) : ?>
 					<p class="m-0 max-w-[32rem] text-muted"><?php echo esc_html( $starter_footer_tagline ); ?></p>
 				<?php endif; ?>
@@ -81,7 +81,7 @@ $starter_footer_more      = array_values(
 	<?php else : ?>
 		<div class="mx-auto flex max-w-wide flex-col gap-m px-m py-xl md:flex-row md:items-start md:justify-between">
 			<div class="flex flex-col gap-2">
-				<?php bs_render_block( [ 'name' => 'starter/brand' ] ); ?>
+				<div class="text-large font-bold text-contrast"><?php bs_render_block( [ 'name' => 'starter/brand' ] ); ?></div>
 				<?php if ( '' !== $starter_footer_tagline && 'statement' !== $starter_footer_layout ) : ?>
 					<p class="m-0 max-w-[32rem] text-muted"><?php echo esc_html( $starter_footer_tagline ); ?></p>
 				<?php endif; ?>

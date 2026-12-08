@@ -29,8 +29,11 @@
  * home page's sections. --apply overwrites the owned theme.json paths and
  * the parts; it brings back from reference/ the reference blocks the seed's
  * `reuse` names; it writes a stub for each block the seed names that does
- * not exist yet; it scaffolds the home page and missing pages only while
- * they are still the boilerplate's, and never rewrites a page after that.
+ * not exist yet, the two that frame every inner page (`inner.title`,
+ * `inner.body`) included; it scaffolds the home page and missing pages only
+ * while they are still the boilerplate's, and never rewrites a page after
+ * that; it lists the site's blocks on the stylebook page, once.
+ * scripts/post-deploy.sh sets the site's title from `site.name`.
  * scripts/check.php fails when the theme and the seed disagree; the fix is to
  * change the seed and apply it again.
  *
@@ -345,10 +348,16 @@ function starter_design_seed( array $answers, array $directions, array $arcs ): 
 			unset( $seed[ $part ]['layout'] );
 		}
 	}
+	// Inner pages stand in two blocks of the site's own: the title and the
+	// column the words sit in. Named here so --apply can stub and place them.
+	$inner_pages = array_filter( (array) Design\get( $seed, 'pages' ), static fn ( $page ): bool => is_array( $page ) && ! in_array( Design\str( $page, 'slug' ), Design\UNJUDGED_PAGES, true ) );
+	if ( $inner_pages && ! array_key_exists( 'inner', $answers ) ) {
+		$seed['inner'] = Design\FRAME;
+	}
 	$seed['cta_tone'] = Design\str( $seed, 'cta_tone', Design\str( $direction, 'cta_tone', 'contrast' ) );
 	unset( $seed['hero'] );
 
-	$order = [ 'status', 'site', 'direction', 'concept', 'voice', 'palette', 'type', 'rhythm', 'shape', 'motif', 'header', 'footer', 'reuse', 'cta_tone', 'home', 'pages', 'imagery', 'assumptions' ];
+	$order = [ 'status', 'site', 'direction', 'concept', 'voice', 'palette', 'type', 'rhythm', 'shape', 'motif', 'header', 'footer', 'inner', 'reuse', 'cta_tone', 'home', 'pages', 'imagery', 'assumptions' ];
 	$out   = [];
 	foreach ( $order as $key ) {
 		if ( array_key_exists( $key, $seed ) ) {
@@ -456,6 +465,11 @@ if ( isset( $opts['answers'] ) ) {
 		'label' => starter_design_ask( 'The one thing a visitor should do (button words)?', 'Get in touch', null, $guessed ),
 		'url'   => starter_design_ask( 'Where that button goes?', '/contact/', null, $guessed ),
 	];
+	$contact                        = starter_design_ask( 'How do people get in touch?', 'email', Design\CHOICES['contact'], $guessed );
+	$answers['site']['contact']     = 'none' === $contact ? [ 'method' => 'none' ] : [
+		'method' => $contact,
+		'value'  => starter_design_ask( 'form' === $contact ? 'The page the form is on?' : "The $contact?", 'form' === $contact ? '/contact/' : '', null, $guessed ),
+	];
 	$dir                            = starter_design_ask( 'Direction?', '', array_keys( $directions ), $guessed );
 	$answers['direction']           = [
 		'name' => $dir,
@@ -523,6 +537,12 @@ if ( isset( $opts['answers'] ) ) {
 			'slug'    => trim( (string) preg_replace( '/[^a-z0-9]+/', '-', strtolower( $title ) ), '-' ),
 			'title'   => $title,
 			'purpose' => starter_design_ask( "What is the $title page for?", '', null, $guessed ),
+		];
+	}
+	if ( $answers['pages'] ) {
+		$answers['inner'] = [
+			'title' => $name_of( starter_design_ask( 'The block for the title at the top of every inner page (folder name)?', Design\FRAME['title'], null, $guessed ) ),
+			'body'  => $name_of( starter_design_ask( 'The block for the column an inner page\'s words sit in (folder name)?', Design\FRAME['body'], null, $guessed ) ),
 		];
 	}
 	$answers['imagery']['kind'] = starter_design_ask( 'Imagery?', 'photography', Design\CHOICES['imagery'], $guessed );
@@ -663,6 +683,17 @@ if ( $designed ) {
 		$named[ $block ] = rtrim( $named[ $block ] ?? '', ' ' ) . ( isset( $named[ $block ] ) ? ' ' : '' ) . 'Carries the move: ' . Design\str( (array) $move, 'what' ) . '.';
 	}
 }
+// The frame of the inner pages. Their stubs already do their job (print the
+// title as the h1, hold the page's words), so a scaffolded page reads as a
+// page from the first run.
+$inner_title = $designed ? Design\str( $seed, 'inner.title' ) : '';
+$inner_body  = $designed ? Design\str( $seed, 'inner.body' ) : '';
+if ( '' !== $inner_title ) {
+	$named[ $inner_title ] = rtrim( 'The top of every inner page: the page\'s title as its h1, set the way this site sets a title. ' . ( $named[ $inner_title ] ?? '' ) );
+}
+if ( '' !== $inner_body ) {
+	$named[ $inner_body ] = rtrim( 'The column an inner page\'s words sit in: the measure, the margins and the type of running text on this site. ' . ( $named[ $inner_body ] ?? '' ) );
+}
 foreach ( $named as $block => $job ) {
 	if ( in_array( $block, Design\REFERENCE, true ) || in_array( $block, Design\STRUCTURAL, true ) || is_dir( "$root/blockstudio/$block" ) ) {
 		continue;
@@ -679,14 +710,30 @@ foreach ( $named as $block => $job ) {
 				'icon'        => 'block-default',
 				'description' => $job,
 				'supports'    => [ 'html' => false ],
-				'blockstudio' => [ 'attributes' => [] ],
+				'blockstudio' => [
+					'attributes' => $block === $inner_title ? [
+						[
+							'id'      => 'title',
+							'type'    => 'text',
+							'label'   => 'Title',
+							'help'    => 'Left empty, the page\'s own title.',
+							'default' => '',
+						],
+					] : [],
+				],
 			]
 		) . "\n"
 	);
 	$words = '[design: ' . str_replace( [ '*/', "'" ], [ '', '’' ], $job ) . ']';
+	$body  = "\t<p><?php echo esc_html( '$words' ); ?></p>\n";
+	if ( $block === $inner_title ) {
+		$body = "\t<h1><?php echo esc_html( '' !== \\" . ucfirst( $ns ) . "\\Blocks\\text( \$a, 'title' ) ? \\" . ucfirst( $ns ) . "\\Blocks\\text( \$a, 'title' ) : get_the_title() ); ?></h1>\n$body";
+	} elseif ( $block === $inner_body ) {
+		$body .= "\t<InnerBlocks />\n";
+	}
 	file_put_contents(
 		"$root/blockstudio/$block/index.php",
-		"<?php\n/**\n * " . ucfirst( $ns ) . "/$block: a stub from `composer design`.\n *\n * " . wordwrap( str_replace( '*/', '', $job ), 72, "\n * " ) . "\n *\n * Design this block for this site, from the concept in design.json. Read\n * docs/methods.md; the blocks in reference/ show the methods at work. The\n * look is this site's own.\n * The check fails while the [design: ...] line below is still here.\n *\n * @package blockstudio-theme\n */\n\ndefined( 'ABSPATH' ) || exit;\n?>\n<div useBlockProps class=\"$ns-$block\">\n\t<p><?php echo esc_html( '$words' ); ?></p>\n</div>\n"
+		"<?php\n/**\n * " . ucfirst( $ns ) . "/$block: a stub from `composer design`.\n *\n * " . wordwrap( str_replace( '*/', '', $job ), 72, "\n * " ) . "\n *\n * Design this block for this site, from the concept in design.json. Read\n * docs/methods.md; the blocks in reference/ show the methods at work. The\n * look is this site's own.\n * The check fails while the [design: ...] line below is still here.\n *\n * @package blockstudio-theme\n */\n\ndefined( 'ABSPATH' ) || exit;\n?>\n<div useBlockProps class=\"$ns-$block\">\n$body</div>\n"
 	);
 	echo "Wrote a stub: blockstudio/$block/.\n";
 	$todo[] = "Design blockstudio/$block/: $job";
@@ -833,17 +880,45 @@ foreach ( (array) Design\get( $seed, 'pages' ) as $page ) {
 			]
 		) . "\n"
 	);
+	$purpose = htmlspecialchars( rtrim( Design\str( (array) $page, 'purpose', 'what this page is for' ), '.' ), ENT_NOQUOTES );
+	$framed  = '' !== $inner_title && '' !== $inner_body
+		? "<bs:$ns-$inner_title title=\"" . starter_design_attr( $title ) . "\" />\n<bs:$ns-$inner_body>\n  <p>[write: $purpose.]</p>\n</bs:$ns-$inner_body>\n<p>[write: a section designed for this page, or one shared from the home page, in place of this line; or mark the page plain in design.json and delete it.]</p>\n"
+		: '';
 	file_put_contents(
 		"$root/pages/$slug/index.php",
-		$designed
+		'' !== $framed ? $framed : ( $designed
 			? '<h1>' . htmlspecialchars( $title, ENT_NOQUOTES ) . "</h1>\n<p>[write: " . htmlspecialchars( rtrim( Design\str( (array) $page, 'purpose', 'what this page is for' ), '.' ), ENT_NOQUOTES ) . ". Open it with a block of this site's, then at least one section designed for this page or shared from the home page; or mark the page plain in design.json.]</p>\n"
-			: "<bs:$ns-section tone=\"base\" space=\"l\">\n  <bs:$ns-hero heading=\"" . starter_design_attr( $title ) . '" text="' . starter_design_attr( '[write: ' . Design\str( (array) $page, 'purpose', 'what this page is for' ) . ']' ) . "\" />\n</bs:$ns-section>\n<bs:$ns-section tone=\"surface\">\n  <p>[write: the page]</p>\n</bs:$ns-section>\n"
+			: "<bs:$ns-section tone=\"base\" space=\"l\">\n  <bs:$ns-hero heading=\"" . starter_design_attr( $title ) . '" text="' . starter_design_attr( '[write: ' . Design\str( (array) $page, 'purpose', 'what this page is for' ) . ']' ) . "\" />\n</bs:$ns-section>\n<bs:$ns-section tone=\"surface\">\n  <p>[write: the page]</p>\n</bs:$ns-section>\n" )
 	);
 	echo "Scaffolded pages/$slug.\n";
 	$todo[] = "Link /$slug/ in inc/nav.php if it belongs in the header or footer.";
 }
 
-// 9. What is left by hand.
+// 9. The stylebook shows the site's blocks under the tokens, added once: a
+// section the site then keeps by hand.
+$stylebook_file = "$root/pages/stylebook/index.php";
+$stylebook      = $designed && is_file( $stylebook_file ) ? (string) file_get_contents( $stylebook_file ) : '';
+if ( '' !== $stylebook && ! str_contains( $stylebook, "$ns-stylebook-site" ) ) {
+	$shown = [];
+	foreach ( array_keys( $named ) as $block ) {
+		$block = (string) $block;
+		if ( ! in_array( $block, [ $header_block, $footer_block, $inner_title, $inner_body ], true ) && ! in_array( $block, Design\STRUCTURAL, true ) && ! in_array( $block, Design\REFERENCE, true ) && ! in_array( $block, $shown, true ) && is_dir( "$root/blockstudio/$block" ) ) {
+			$shown[] = $block;
+		}
+	}
+	if ( $shown ) {
+		$lines = '';
+		foreach ( $shown as $block ) {
+			$lines .= "\n<bs:$ns-$block />";
+		}
+		$section = "<section class=\"$ns-stylebook-site pt-xl\" layout='{\"type\":\"constrained\"}'>\n  <h2 id=\"stylebook-site\">This site's blocks</h2>\n  <p>Each block written for this site, with the content it has when nothing is filled in.</p>\n</section>$lines\n";
+		$at      = strpos( $stylebook, "<section class=\"$ns-stylebook-core" );
+		file_put_contents( $stylebook_file, false === $at ? rtrim( $stylebook ) . "\n\n$section" : substr( $stylebook, 0, $at ) . "$section\n" . substr( $stylebook, $at ) );
+		echo 'Added to pages/stylebook: ' . implode( ', ', $shown ) . ". Add a block written later by hand.\n";
+	}
+}
+
+// 10. What is left by hand.
 foreach ( (array) Design\get( $seed, 'home.entries' ) as $entry ) {
 	$block = Design\str( (array) $entry, 'block' );
 	if ( ! is_dir( "$root/blockstudio/$block" ) ) {
