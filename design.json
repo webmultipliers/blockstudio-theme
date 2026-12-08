@@ -5,31 +5,10 @@
 		"business": "The boilerplate's own demo: a file-first Blockstudio theme that new sites start from.",
 		"action": { "label": "Read how it works", "url": "/about/" }
 	},
-	"direction": { "name": "boilerplate", "why": "The boilerplate's own look. Every site built from it lands a direction of its own with `composer design`." },
 	"voice": "Plain and exact, about how the theme works, with no claims it cannot back.",
-	"palette": {
-		"primary": "#1d4ed8",
-		"accent": "#b45309",
-		"neutral": "neutral",
-		"scheme": "light-dark",
-		"roles": { "base": "#ffffff", "surface": "#f4f4f5", "contrast": "#18181b", "muted": "#52525b", "line": "#e4e4e7", "primary": "#1d4ed8", "on-primary": "#ffffff", "accent": "#b45309" },
-		"dark_roles": { "base": "#0c0c0f", "surface": "#18181b", "contrast": "#f4f4f5", "muted": "#a1a1aa", "line": "#2e2e33", "primary": "#8ab4ff", "on-primary": "#0c0c0f", "accent": "#fbbf24" }
-	},
-	"type": {
-		"display": "archivo",
-		"body": "archivo",
-		"mono": "system",
-		"scale": 1.25,
-		"base": 1.0625,
-		"heading": { "weight": "700", "case": "none", "tracking": "-0.01em", "leading": "1.15" }
-	},
-	"rhythm": { "density": "even", "content": "44rem", "wide": "72rem" },
-	"shape": { "radius": "soft", "shadow": "soft" },
-	"motif": "dots",
 	"header": { "layout": "bar", "action": false },
 	"footer": { "layout": "compact", "statement": "" },
 	"home": {
-		"arc": "story",
 		"entries": [
 			{ "id": "open", "block": "hero", "layout": "statement", "job": "Say what the theme is in one line." },
 			{ "id": "why", "block": "section", "layout": "split", "job": "Say why it exists: the lessons it keeps." },

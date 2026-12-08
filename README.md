@@ -16,9 +16,11 @@ taught us, in one place. [docs/lessons.md](docs/lessons.md) has every lesson;
 - **A look of each site's own.** The blocks here are worked examples of
   the methods, not parts to assemble a site from: a new project keeps them
   in `reference/` and designs its own header, opening and sections from a
-  concept. `composer design` lands the concept, palette, type and home
-  story in `design.json` and applies it; the check fails a site that is
-  still the boilerplate in new colours.
+  concept. Nothing about the look comes with the theme: no directions,
+  palettes or fonts to pick from. The colours, type and sections are
+  decided for each site (`docs/playbook.md`), `composer design` applies
+  them, and the check fails a site that is still the boilerplate in new
+  colours.
 
 ## Requirements
 
@@ -38,11 +40,11 @@ taught us, in one place. [docs/lessons.md](docs/lessons.md) has every lesson;
    renames blocks, tags, namespace and constants, and prints the theme
    header it wrote (`--dry-run` lists files). Write the Description in
    `style.css` yourself.
-3. Land the design: `composer design` asks the questions (or
-   `composer design -- --directions`, then `--answers=FILE --apply` for an
-   agent; see the playbook). It writes `design.json`, the owned tokens in
-   `theme.json`, fonts, a stub for each block the site will design, and
-   scaffolds the home page. An existing site gets a seed with `composer design -- --adopt`.
+3. Land the design: write the proposal the owner picked as an answers
+   file (the playbook says how each value is decided), then
+   `composer design -- --answers=FILE --apply`. It writes `design.json`,
+   the proposal's tokens to `theme.json`, a stub for each block the site
+   will design, and scaffolds the home page. An existing site gets a seed with `composer design -- --adopt`.
 4. Decide on a Tailwind prefix now if the site has content you don't control
    (`PREFIX` in `inc/tailwind.php`).
 5. Replace `pages/`, the links in `inc/nav.php`, `screenshot.png` and
@@ -122,14 +124,14 @@ that carries its own Blockstudio. Versions with a suffix are pre-releases.
 | `blockstudio/` | The `starter/*` blocks, shared field groups (`fields/`) and site-wide CSS (`global/`). |
 | `templates/`, `parts/` | The native `index.html` and the Blockstudio templates and parts. |
 | `bs-patterns/`, `pages/` | Inserter patterns; file-backed pages. |
-| `design.json` | The site's look: concept, direction, palette, type, header and footer blocks, home story (`composer design`). |
+| `design.json` | What the site is about and how it is put together: concept, header and footer blocks, home story (`composer design`). Colours, fonts and sizes are in `theme.json`. |
 | `reference/` | In a new project only: the boilerplate's blocks and patterns, kept to read, not loaded. |
-| `scripts/` | `post-deploy.sh` and `reset-staging.php` ship; `check.php`, `tokens.php`, `new-project.php` and `design.php` (with `design/`: directions, home arcs, the font library) are development tools. |
+| `scripts/` | `post-deploy.sh` and `reset-staging.php` ship; `check.php`, `tokens.php`, `new-project.php` and `design.php` (with `design/`: the rules it checks) are development tools. |
 | `tests/` | Browser checks (`theme.spec.js` keep, `demo.spec.js` replace), fixtures, unit tests, the Lighthouse budget. |
 | `docs/` | Lessons, playbook, methods (how a block is made, with screenshots), runbook, the boilerplate's frozen design fingerprint (`baseline/`), and the generated Blockstudio contract. |
 
 ## License
 
-GPL-2.0-or-later, see `LICENSE`. Every font in `assets/fonts/` and
-`scripts/design/fonts/` is under the SIL Open Font License 1.1; each
-carries its licence file.
+GPL-2.0-or-later, see `LICENSE`. The font in `assets/fonts/` is under the SIL Open Font License 1.1 and
+carries its licence file; a font a site adds needs an open licence and
+its licence file beside it.

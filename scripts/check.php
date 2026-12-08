@@ -335,9 +335,10 @@ if ( is_file( $theme_spec ) ) {
 	}
 }
 
-// 16. The design seed. design.json records the site's look and feel once;
-// scripts/design.php (`composer design`) applies it, and this compares the
-// theme to it, so a site cannot drift back to the boilerplate by small edits.
+// 16. The design seed. design.json records what the site is about and how
+// it is put together; scripts/design.php (`composer design`) applies it, and
+// this compares the theme to it, so a site cannot drift back to the
+// boilerplate by small edits. Colours, fonts and sizes are theme.json's.
 // scripts/design/lib.php holds the rules both use.
 require __DIR__ . '/design/lib.php';
 $seed_file = "$root/design.json";
@@ -345,15 +346,8 @@ if ( ! is_file( $seed_file ) ) {
 	$fail( $seed_file, 'missing. Every theme has a design seed: run `composer design` (or `composer design -- --adopt` on an existing site).' );
 } else {
 	$seed       = (array) $json( $seed_file );
-	$catalogue  = (array) $json( "$root/scripts/design/fonts.json" );
-	$manual     = Starter\Design\get( $seed, 'type.manual' );
-	$catalogue += is_array( $manual ) ? $manual : [];
-	$directions = [];
-	foreach ( glob( "$root/scripts/design/directions/*.json" ) ?: [] as $direction_file ) {
-		$directions[ basename( $direction_file, '.json' ) ] = (array) $json( $direction_file );
-	}
 
-	$problems = Starter\Design\problems( $seed, $directions, $catalogue );
+	$problems = Starter\Design\problems( $seed );
 	foreach ( $problems as $problem ) {
 		$fail( $seed_file, $problem );
 	}
@@ -370,9 +364,10 @@ if ( ! is_file( $seed_file ) ) {
 			}
 		}
 
-		// The seed owns these theme.json paths; a hand edit to one is drift.
-		foreach ( Starter\Design\drift( $theme, Starter\Design\tokens( $seed, $catalogue ) ) as $path ) {
-			$fail( "$root/theme.json", Starter\Design\owned_path( $path ) . " is not what design.json produces. The seed owns it: change design.json and run `composer design -- --apply`." );
+		// theme.json holds every name the blocks read. The values are the
+		// site's; an adopted theme keeps the tokens it came with.
+		foreach ( 'adopted' === Starter\Design\str( $seed, 'status' ) ? [] : Starter\Design\token_problems( $theme, $root ) as $problem ) {
+			$fail( "$root/theme.json", $problem );
 		}
 
 		// The header and footer: the boilerplate's blocks with the seed's layout,

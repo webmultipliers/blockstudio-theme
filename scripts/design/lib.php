@@ -7,9 +7,12 @@
  * so the command that writes a value and the check that compares it can never
  * disagree on how the value is made. tests/php/DesignTest.php covers them.
  *
- * The seed owns a fixed list of theme.json paths (OWNED). The command writes
- * only those; the check fails when one of them no longer equals what the seed
- * produces. Everything else in theme.json is edited by hand, as before.
+ * The seed holds what a site is about and how it is put together: the
+ * concept, the header and footer blocks, the frame of the inner pages and
+ * the home page's sections. It holds no colour, font or size: those are
+ * decided for each site and written in theme.json, the one place a value
+ * lives. This file names what theme.json must contain (ROLES, CONTRAST,
+ * SLUGS) and says what is missing; it has no opinion on the values.
  *
  * @package blockstudio-theme
  */
@@ -21,22 +24,15 @@ if ( 'cli' !== PHP_SAPI ) {
 	return;
 }
 
-/** theme.json paths the seed owns: under `settings`, unless they start with `styles.`. */
-const OWNED = [
-	'color.palette',
-	'custom.dark',
-	'typography.fontFamilies',
-	'typography.fontSizes',
-	'spacing.spacingSizes',
-	'layout.contentSize',
-	'layout.wideSize',
-	'custom.radius',
-	'shadow.presets',
-	'custom.heading',
-	'custom.motif',
-	'custom.scheme',
-	'styles.elements.button',
-	'styles.typography.lineHeight',
+/**
+ * The token names blocks, tailwind.css and the stylebook read. A site
+ * decides every value; these are only the names the values go under.
+ */
+const SLUGS = [
+	'settings.typography.fontFamilies' => [ 'sans', 'display', 'mono' ],
+	'settings.typography.fontSizes'    => [ 'small', 'medium', 'large', 'x-large', 'xx-large', 'huge' ],
+	'settings.spacing.spacingSizes'    => [ 'xs', 's', 'm', 'l', 'xl', 'xxl' ],
+	'settings.shadow.presets'          => [ 'sm', 'md' ],
 ];
 
 /** The nine palette roles every block reads. */
@@ -55,20 +51,12 @@ const ROLE_NAMES = [
 	'on-accent'  => 'On accent',
 ];
 
-/** Choices the theme can build. The command offers only these. */
+/** Values with a fixed set, because code reads them: the scheme and the reference blocks' layouts. */
 const CHOICES = [
-	'neutral' => [ 'neutral', 'warm', 'cool', 'tinted' ],
-	'ground'  => [ 'crisp', 'paper', 'stark' ],
 	'scheme'  => [ 'light-dark', 'light', 'dark' ],
-	'density' => [ 'airy', 'even', 'dense' ],
-	'radius'  => [ 'square', 'soft', 'round' ],
-	'shadow'  => [ 'none', 'soft', 'hard' ],
-	'button'  => [ 'solid', 'outline', 'pill', 'underlined' ],
-	'motif'   => [ 'none', 'dots', 'grid', 'lines', 'waves' ],
 	'header'  => [ 'bar', 'centred', 'minimal' ],
 	'footer'  => [ 'compact', 'columns', 'statement' ],
 	'hero'    => [ 'stack', 'split', 'cover', 'statement' ],
-	'case'    => [ 'none', 'uppercase' ],
 	'imagery' => [ 'none', 'illustration', 'photography' ],
 	'contact' => [ 'email', 'phone', 'form', 'address', 'none' ],
 ];
@@ -152,38 +140,6 @@ function str( array $data, string $path, string $fallback = '' ): string {
 	return is_string( $value ) && '' !== trim( $value ) ? trim( $value ) : $fallback;
 }
 
-/**
- * Deep merge: values in $over win, lists are replaced whole.
- *
- * @param array<mixed> $base Defaults.
- * @param array<mixed> $over Values that win.
- * @return array<mixed>
- */
-function merge( array $base, array $over ): array {
-	foreach ( $over as $key => $value ) {
-		if ( is_array( $value ) && ! array_is_list( $value ) && isset( $base[ $key ] ) && is_array( $base[ $key ] ) && ! array_is_list( $base[ $key ] ) ) {
-			$base[ $key ] = merge( $base[ $key ], $value );
-		} else {
-			$base[ $key ] = $value;
-		}
-	}
-	return $base;
-}
-
-/**
- * The seed with its direction's defaults filled in under it.
- *
- * @param array<mixed> $seed       design.json.
- * @param array<mixed> $directions Direction files by name.
- * @return array<mixed>
- */
-function resolve( array $seed, array $directions ): array {
-	$name      = str( $seed, 'direction.name' );
-	$direction = is_array( $directions[ $name ] ?? null ) ? $directions[ $name ] : [];
-	$defaults  = is_array( $direction['defaults'] ?? null ) ? $direction['defaults'] : [];
-	return merge( $defaults, $seed );
-}
-
 // ---------------------------------------------------------------------------
 // Colour.
 
@@ -213,94 +169,9 @@ function rgb( string $hex ): array {
 	return [ (int) hexdec( substr( $hex, 0, 2 ) ), (int) hexdec( substr( $hex, 2, 2 ) ), (int) hexdec( substr( $hex, 4, 2 ) ) ];
 }
 
-/**
- * Hue (0 to 360), saturation and lightness (0 to 1).
- *
- * @return array{0: float, 1: float, 2: float}
- */
-function hsl( string $hex ): array {
-	[ $r, $g, $b ] = array_map( static fn ( int $c ): float => $c / 255, rgb( $hex ) );
-	$max           = max( $r, $g, $b );
-	$min           = min( $r, $g, $b );
-	$l             = ( $max + $min ) / 2;
-	if ( $max === $min ) {
-		return [ 0.0, 0.0, $l ];
-	}
-	$d = $max - $min;
-	$s = $l > 0.5 ? $d / ( 2 - $max - $min ) : $d / ( $max + $min );
-	if ( $max === $r ) {
-		$h = ( $g - $b ) / $d + ( $g < $b ? 6 : 0 );
-	} elseif ( $max === $g ) {
-		$h = ( $b - $r ) / $d + 2;
-	} else {
-		$h = ( $r - $g ) / $d + 4;
-	}
-	return [ $h * 60, $s, $l ];
-}
-
-/** A colour from hue (degrees), saturation and lightness (0 to 1). */
-function from_hsl( float $h, float $s, float $l ): string {
-	$h = fmod( fmod( $h, 360 ) + 360, 360 ) / 360;
-	$s = max( 0.0, min( 1.0, $s ) );
-	$l = max( 0.0, min( 1.0, $l ) );
-	if ( 0.0 === $s ) {
-		$r = $l;
-		$g = $l;
-		$b = $l;
-	} else {
-		$q   = $l < 0.5 ? $l * ( 1 + $s ) : $l + $s - $l * $s;
-		$p   = 2 * $l - $q;
-		$hue = static function ( float $t ) use ( $p, $q ): float {
-			$t = $t < 0 ? $t + 1 : ( $t > 1 ? $t - 1 : $t );
-			if ( $t < 1 / 6 ) {
-				return $p + ( $q - $p ) * 6 * $t;
-			}
-			if ( $t < 1 / 2 ) {
-				return $q;
-			}
-			if ( $t < 2 / 3 ) {
-				return $p + ( $q - $p ) * ( 2 / 3 - $t ) * 6;
-			}
-			return $p;
-		};
-		$r   = $hue( $h + 1 / 3 );
-		$g   = $hue( $h );
-		$b   = $hue( $h - 1 / 3 );
-	}
-	return sprintf( '#%02x%02x%02x', (int) round( $r * 255 ), (int) round( $g * 255 ), (int) round( $b * 255 ) );
-}
-
 /** WCAG contrast ratio of two colours. */
 function ratio( string $a, string $b ): float {
 	return (float) \Starter\Tokens\contrast( $a, $b );
-}
-
-/**
- * Move a colour's lightness, one step at a time, until it reaches $min
- * against every background. Darker for a light scheme, lighter for a dark one.
- *
- * @param string       $color       Starting colour.
- * @param list<string> $backgrounds Colours it sits on.
- * @param float        $min         Contrast floor.
- * @param bool         $darker      Direction to move.
- */
-function readable( string $color, array $backgrounds, float $min, bool $darker ): string {
-	[ $h, $s, $l ] = hsl( $color );
-	for ( $i = 0; $i < 100; $i++ ) {
-		$ok = true;
-		foreach ( $backgrounds as $bg ) {
-			if ( ratio( $color, $bg ) < $min ) {
-				$ok = false;
-				break;
-			}
-		}
-		if ( $ok ) {
-			return $color;
-		}
-		$l     = $darker ? $l - 0.01 : $l + 0.01;
-		$color = from_hsl( $h, $s, $l );
-	}
-	return $darker ? '#000000' : '#ffffff';
 }
 
 /** Distance between two colours in RGB space, 0 to about 441. */
@@ -310,534 +181,99 @@ function distance( string $a, string $b ): float {
 	return sqrt( ( $r1 - $r2 ) ** 2 + ( $g1 - $g2 ) ** 2 + ( $b1 - $b2 ) ** 2 );
 }
 
-/**
- * The palette in both schemes, derived from one or two brand colours.
- *
- * Neutrals take their hue from the `neutral` setting (warm, cool, tinted by
- * the brand, or plain grey). Brand colours are moved only as far as their
- * contrast floors need, and every move is reported in `notes`. Explicit
- * `roles` and `dark_roles` in the seed win over anything derived.
- *
- * @param array<mixed> $seed Resolved seed.
- * @return array{light: array<string, string>, dark: array<string, string>|null, notes: list<string>}
- */
-function palette( array $seed ): array {
-	$notes   = [];
-	$given   = hex( get( $seed, 'palette.primary' ) ) ?? '#1d4ed8';
-	$neutral = str( $seed, 'palette.neutral', 'neutral' );
-	$tint    = str( $seed, 'palette.dark_tint', 'neutral' );
-	[ $h, $s ] = hsl( $given );
-
-	[ $nh, $ns ] = match ( $neutral ) {
-		'warm'   => [ 38.0, 0.32 ],
-		'cool'   => [ 215.0, 0.28 ],
-		'tinted' => [ $h, min( 0.32, $s * 0.45 ) ],
-		default  => [ $h, 0.0 ],
-	};
-
-	// The ground is how light the page is and how hard its edges are:
-	// crisp is near-white with soft rules, paper a toned sheet, stark pure
-	// white and black with rules as dark as the text. Lightness of base,
-	// surface, line and contrast, light then dark.
-	$ground = match ( str( $seed, 'palette.ground', 'crisp' ) ) {
-		'paper' => [ [ 0.94, 0.9, 0.8, 0.13 ], [ 0.105, 0.15, 0.26, 0.9 ] ],
-		'stark' => [ [ 1.0, 0.955, 0.12, 0.0 ], [ 0.0, 0.085, 0.88, 1.0 ] ],
-		default => [ [ 0.985, 0.95, 0.88, 0.11 ], [ 0.07, 0.115, 0.2, 0.95 ] ],
-	};
-	[ $lb, $ls, $ll, $lc ] = $ground[0];
-	[ $db, $dsf, $dl, $dc ] = $ground[1];
-
-	$light            = [];
-	$light['base']    = from_hsl( $nh, $ns, $lb );
-	$light['surface'] = from_hsl( $nh, $ns * 1.1, $ls );
-	$light['line']    = from_hsl( $nh, $ns * 0.8, $ll );
-	$light['contrast'] = from_hsl( $nh, min( $ns, 0.22 ), $lc );
-	$light['muted']   = readable( from_hsl( $nh, min( $ns, 0.14 ), 0.4 ), [ $light['base'], $light['surface'] ], 4.5, true );
-
-	$primary = readable( $given, [ $light['base'], $light['surface'] ], 4.5, true );
-	if ( $primary !== $given ) {
-		$notes[] = "primary darkened from $given to $primary so text links pass 4.5:1";
-	}
-	$light['primary']    = $primary;
-	$light['on-primary'] = ratio( $light['base'], $primary ) >= 4.5 ? $light['base'] : $light['contrast'];
-
-	$accent_given    = hex( get( $seed, 'palette.accent' ) ) ?? from_hsl( $h + 150, max( 0.55, $s ), 0.4 );
-	$light['accent'] = readable( $accent_given, [ $light['base'], $light['surface'] ], 4.5, true );
-	if ( null !== hex( get( $seed, 'palette.accent' ) ) && $light['accent'] !== $accent_given ) {
-		$notes[] = "accent darkened from $accent_given to {$light['accent']} so it passes 4.5:1";
-	}
-
-	$roles = get( $seed, 'palette.roles' );
-	foreach ( is_array( $roles ) ? $roles : [] as $role => $value ) {
-		if ( in_array( $role, ROLES, true ) && null !== hex( $value ) ) {
-			$light[ (string) $role ] = (string) hex( $value );
-			// An explicit value was chosen on purpose: no note about moving it.
-			$notes = array_values( array_filter( $notes, static fn ( string $n ): bool => ! str_starts_with( $n, (string) $role . ' ' ) ) );
-		}
-	}
-
-	// What sits on the accent when it is a ground (a badge, a band): the
-	// page colour or the text colour, whichever reads better on it.
-	$light['on-accent'] ??= ratio( $light['base'], $light['accent'] ) >= ratio( $light['contrast'], $light['accent'] ) ? $light['base'] : $light['contrast'];
-
-	$ordered = [];
-	foreach ( ROLES as $role ) {
-		$ordered[ $role ] = $light[ $role ];
-	}
-	$light = $ordered;
-
-	if ( 'light' === str( $seed, 'palette.scheme', 'light-dark' ) ) {
-		return [
-			'light' => $light,
-			'dark'  => null,
-			'notes' => $notes,
-		];
-	}
-
-	[ $dh, $ds ] = 'brand' === $tint ? [ $h, min( 0.3, $s * 0.5 ) ] : [ $nh, min( $ns, 0.12 ) ];
-
-	$dark             = [];
-	$dark['base']     = from_hsl( $dh, $ds, $db );
-	$dark['surface']  = from_hsl( $dh, $ds, $dsf );
-	$dark['line']     = from_hsl( $dh, $ds, $dl );
-	$dark['contrast'] = from_hsl( $dh, min( $ds, 0.1 ), $dc );
-	$dark['muted']    = readable( from_hsl( $dh, min( $ds, 0.1 ), 0.68 ), [ $dark['base'], $dark['surface'] ], 4.5, false );
-
-	[ $ph, $ps, $pl ]   = hsl( $light['primary'] );
-	$dark['primary']    = readable( from_hsl( $ph, $ps, max( $pl, 0.62 ) ), [ $dark['base'], $dark['surface'] ], 4.5, false );
-	$dark['on-primary'] = ratio( $dark['base'], $dark['primary'] ) >= 4.5 ? $dark['base'] : '#000000';
-	[ $ah, $as, $al ]   = hsl( $light['accent'] );
-	$dark['accent']     = readable( from_hsl( $ah, $as, max( $al, 0.62 ) ), [ $dark['base'], $dark['surface'] ], 4.5, false );
-
-	$dark_roles = get( $seed, 'palette.dark_roles' );
-	foreach ( is_array( $dark_roles ) ? $dark_roles : [] as $role => $value ) {
-		if ( in_array( $role, ROLES, true ) && null !== hex( $value ) ) {
-			$dark[ (string) $role ] = (string) hex( $value );
-		}
-	}
-
-	$dark['on-accent'] ??= ratio( $dark['base'], $dark['accent'] ) >= ratio( $dark['contrast'], $dark['accent'] ) ? $dark['base'] : $dark['contrast'];
-
-	$ordered_dark = [];
-	foreach ( ROLES as $role ) {
-		$ordered_dark[ $role ] = $dark[ $role ];
-	}
-
-	return [
-		'light' => $light,
-		'dark'  => $ordered_dark,
-		'notes' => $notes,
-	];
-}
-
 // ---------------------------------------------------------------------------
-// Type, space and shape.
-
-/** A rem length with at most four decimals and no trailing zeros. */
-function rem( float $value ): string {
-	return rtrim( rtrim( number_format( $value, 4, '.', '' ), '0' ), '.' ) . 'rem';
-}
+// Tokens: what theme.json must hold, whatever the values are.
 
 /**
- * One family entry for theme.json.
+ * theme.json with a proposal's tokens laid over it. Keyed arrays merge key
+ * by key; a list (a palette, the font sizes) replaces the list it lands on,
+ * so a proposal states a whole preset list or leaves it alone.
  *
- * @param string       $slug      theme.json slug (sans, display, mono).
- * @param string       $font      Library slug, or "system".
- * @param array<mixed> $catalogue scripts/design/fonts.json, plus manual entries.
- * @param bool         $faces     Whether to declare its files (false when another slug already does).
- * @return array<string, mixed>
- */
-function family( string $slug, string $font, array $catalogue, bool $faces ): array {
-	$names = [
-		'sans'    => 'Body',
-		'display' => 'Display',
-		'mono'    => 'Monospace',
-	];
-	if ( 'system' === $font || ! is_array( $catalogue[ $font ] ?? null ) ) {
-		$stack = 'mono' === $slug ? 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' : ( 'display' === $slug ? 'ui-serif, Georgia, serif' : 'ui-sans-serif, system-ui, sans-serif' );
-		return [
-			'slug'       => $slug,
-			'name'       => 'mono' === $slug ? 'Monospace' : 'System',
-			'fontFamily' => $stack,
-		];
-	}
-
-	$entry = $catalogue[ $font ];
-	$name  = str( $entry, 'name', $font );
-	$out   = [
-		'slug'       => $slug,
-		'name'       => $name,
-		'fontFamily' => '"' . $name . '", ' . str( $entry, 'stack', 'sans-serif' ),
-	];
-	unset( $names );
-
-	if ( $faces ) {
-		$styles = ! empty( $entry['italic'] ) ? [ 'normal', 'italic' ] : [ 'normal' ];
-		$out['fontFace'] = [];
-		foreach ( $styles as $style ) {
-			$face = [
-				'fontFamily'  => $name,
-				'fontStyle'   => $style,
-				'fontWeight'  => str( $entry, 'weight', '400' ),
-			];
-			if ( '' !== str( $entry, 'stretch' ) ) {
-				$face['fontStretch'] = str( $entry, 'stretch' );
-			}
-			$face['fontDisplay'] = 'swap';
-			$face['src']         = [ "file:./assets/fonts/$font-latin-variable-$style.woff2" ];
-			$out['fontFace'][]   = $face;
-		}
-	}
-	return $out;
-}
-
-/**
- * The library slugs a seed uses, display first.
- *
- * @param array<mixed> $seed Resolved seed.
- * @return array{display: string, body: string, mono: string}
- */
-function fonts( array $seed ): array {
-	$body = str( $seed, 'type.body', 'archivo' );
-	return [
-		'display' => str( $seed, 'type.display', $body ),
-		'body'    => $body,
-		'mono'    => str( $seed, 'type.mono', 'system' ),
-	];
-}
-
-/**
- * fontFamilies for theme.json: sans (body), display (headings), mono.
- *
- * @param array<mixed> $seed      Resolved seed.
- * @param array<mixed> $catalogue Font library.
- * @return list<array<string, mixed>>
- */
-function font_families( array $seed, array $catalogue ): array {
-	$f = fonts( $seed );
-	return [
-		family( 'sans', $f['body'], $catalogue, true ),
-		family( 'display', $f['display'], $catalogue, $f['display'] !== $f['body'] ),
-		family( 'mono', $f['mono'], $catalogue, ! in_array( $f['mono'], [ $f['body'], $f['display'] ], true ) ),
-	];
-}
-
-/**
- * The six sizes from a base and a ratio. Explicit `type.sizes` win.
- *
- * Steps are tuned so a 1.25 ratio on a 1.0625rem base reads like a
- * conventional web scale, and a steep ratio does not run off a phone:
- * the larger sizes are fluid down to a floor.
- *
- * @param array<mixed> $seed Resolved seed.
- * @return list<array<string, mixed>>
- */
-function font_sizes( array $seed ): array {
-	$explicit = get( $seed, 'type.sizes' );
-	if ( is_array( $explicit ) && array_is_list( $explicit ) && [] !== $explicit ) {
-		return array_values( array_filter( $explicit, 'is_array' ) );
-	}
-
-	$base  = (float) str( $seed, 'type.base', '1.0625' );
-	$ratio = max( 1.1, min( 1.6, (float) str( $seed, 'type.scale', '1.25' ) ) );
-	$steps = [
-		[ 'large', 'Large', 1.0, 0.88 ],
-		[ 'x-large', 'X-Large', 2.25, 0.78 ],
-		[ 'xx-large', 'XX-Large', 3.75, 0.72 ],
-		[ 'huge', 'Huge', 5.75, 0.6 ],
-	];
-	$out   = [
-		[ 'slug' => 'small', 'name' => 'Small', 'size' => rem( $base * 0.825 ), 'fluid' => false ],
-		[ 'slug' => 'medium', 'name' => 'Medium', 'size' => rem( $base ), 'fluid' => false ],
-	];
-	foreach ( $steps as [ $slug, $name, $power, $floor ] ) {
-		$size  = min( $base * $ratio ** $power, 7.0 );
-		$min   = max( $base * 1.05, $size * $floor );
-		$out[] = [
-			'slug'  => $slug,
-			'name'  => $name,
-			'size'  => rem( $size ),
-			'fluid' => [
-				'min' => rem( $min ),
-				'max' => rem( $size ),
-			],
-		];
-	}
-	return $out;
-}
-
-/**
- * The six spacing steps. `even` is the boilerplate's rhythm; airy and dense
- * scale it. Explicit `rhythm.spacing` wins.
- *
- * @param array<mixed> $seed Resolved seed.
- * @return list<array<string, string>>
- */
-function spacing( array $seed ): array {
-	$explicit = get( $seed, 'rhythm.spacing' );
-	if ( is_array( $explicit ) && array_is_list( $explicit ) && [] !== $explicit ) {
-		return array_values( array_filter( $explicit, 'is_array' ) );
-	}
-
-	$f     = match ( str( $seed, 'rhythm.density', 'even' ) ) {
-		'airy'  => 1.35,
-		'dense' => 0.78,
-		default => 1.0,
-	};
-	$vw    = static fn ( float $v ): string => rtrim( rtrim( number_format( $v, 2, '.', '' ), '0' ), '.' ) . 'vw';
-	$fluid = static fn ( float $min, float $mid, float $max ): string => 'clamp(' . rem( $min * $f ) . ', ' . $vw( $mid * $f ) . ', ' . rem( $max * $f ) . ')';
-	return [
-		[ 'slug' => 'xs', 'name' => 'XS', 'size' => rem( 0.5 * $f ) ],
-		[ 'slug' => 's', 'name' => 'S', 'size' => rem( 1.0 * $f ) ],
-		[ 'slug' => 'm', 'name' => 'M', 'size' => $fluid( 1.25, 3, 1.5 ) ],
-		[ 'slug' => 'l', 'name' => 'L', 'size' => $fluid( 1.75, 4, 2.5 ) ],
-		[ 'slug' => 'xl', 'name' => 'XL', 'size' => $fluid( 2.5, 6, 4 ) ],
-		[ 'slug' => 'xxl', 'name' => 'XXL', 'size' => $fluid( 3.5, 9, 6 ) ],
-	];
-}
-
-/**
- * Corner radii by character. Explicit `shape.radii` wins.
- *
- * @param array<mixed> $seed Resolved seed.
- * @return array<string, string>
- */
-function radii( array $seed ): array {
-	$explicit = get( $seed, 'shape.radii' );
-	if ( is_array( $explicit ) && [] !== $explicit ) {
-		return array_map( 'strval', array_filter( $explicit, 'is_string' ) );
-	}
-	return match ( str( $seed, 'shape.radius', 'soft' ) ) {
-		'square' => [ 'sm' => '0', 'md' => '0', 'lg' => '0', 'full' => '9999px' ],
-		'round'  => [ 'sm' => '0.5rem', 'md' => '1rem', 'lg' => '1.75rem', 'full' => '9999px' ],
-		default  => [ 'sm' => '0.25rem', 'md' => '0.5rem', 'lg' => '1rem', 'full' => '9999px' ],
-	};
-}
-
-/**
- * Shadow presets by character. Hard shadows are offset blocks in the text
- * colour, so they follow the dark scheme. Explicit `shape.shadows` wins.
- *
- * @param array<mixed> $seed Resolved seed.
- * @return list<array<string, string>>
- */
-function shadows( array $seed ): array {
-	$explicit = get( $seed, 'shape.shadows' );
-	if ( is_array( $explicit ) && array_is_list( $explicit ) && [] !== $explicit ) {
-		return array_values( array_filter( $explicit, 'is_array' ) );
-	}
-	[ $sm, $md ] = match ( str( $seed, 'shape.shadow', 'soft' ) ) {
-		'none'  => [ 'none', 'none' ],
-		'hard'  => [ '2px 2px 0 var(--wp--preset--color--contrast)', '5px 5px 0 var(--wp--preset--color--contrast)' ],
-		default => [ '0 1px 2px rgb(0 0 0 / 0.08)', '0 4px 16px rgb(0 0 0 / 0.1)' ],
-	};
-	return [
-		[ 'slug' => 'sm', 'name' => 'Small', 'shadow' => $sm ],
-		[ 'slug' => 'md', 'name' => 'Medium', 'shadow' => $md ],
-	];
-}
-
-/**
- * The button every `.wp-element-button` and core button is, by character:
- * theme.json `styles.elements.button`, whole. Colours are named by palette
- * role so a band that repoints the palette repoints its buttons. Explicit
- * `shape.button_values` wins, key by key.
- *
- * @param array<mixed> $seed Resolved seed.
- * @return array<string, mixed>
- */
-function button( array $seed ): array {
-	$solid = [
-		'radius'          => 'var(--wp--custom--radius--md)',
-		'paddingBlock'    => '0.75em',
-		'paddingInline'   => '1.25em',
-		'background'      => 'primary',
-		'text'            => 'on-primary',
-		'borderWidth'     => '0',
-		'hoverBackground' => 'contrast',
-		'hoverText'       => 'base',
-	];
-	$v     = match ( str( $seed, 'shape.button', 'solid' ) ) {
-		'outline'    => [
-			'background'  => 'transparent',
-			'text'        => 'contrast',
-			'borderWidth' => '2px',
-		] + $solid,
-		'pill'       => [
-			'radius'        => 'var(--wp--custom--radius--full)',
-			'paddingBlock'  => '0.7em',
-			'paddingInline' => '1.6em',
-		] + $solid,
-		'underlined' => [
-			'radius'          => '0',
-			'paddingBlock'    => '0.2em',
-			'paddingInline'   => '0',
-			'background'      => 'transparent',
-			'text'            => 'contrast',
-			'borderWidth'     => '0 0 2px',
-			'hoverBackground' => 'transparent',
-			'hoverText'       => 'primary',
-		] + $solid,
-		default      => $solid,
-	};
-	$given = get( $seed, 'shape.button_values' );
-	foreach ( is_array( $given ) ? $given : [] as $key => $value ) {
-		if ( isset( $solid[ $key ] ) && is_string( $value ) && '' !== $value ) {
-			$v[ $key ] = $value;
-		}
-	}
-	$color = static fn ( string $role ): string => in_array( $role, ROLES, true ) ? "var(--wp--preset--color--$role)" : $role;
-	$hover = [
-		'color' => [
-			'background' => $color( $v['hoverBackground'] ),
-			'text'       => $color( $v['hoverText'] ),
-		],
-	];
-	return [
-		'color'      => [
-			'background' => $color( $v['background'] ),
-			'text'       => $color( $v['text'] ),
-		],
-		'border'     => [
-			'radius' => $v['radius'],
-			'width'  => $v['borderWidth'],
-			'style'  => 'solid',
-			'color'  => 'currentColor',
-		],
-		'spacing'    => [
-			'padding' => [
-				'top'    => $v['paddingBlock'],
-				'bottom' => $v['paddingBlock'],
-				'left'   => $v['paddingInline'],
-				'right'  => $v['paddingInline'],
-			],
-		],
-		'typography' => [
-			'fontWeight'     => str( $seed, 'shape.button_weight', '600' ),
-			'textDecoration' => 'none',
-		],
-		':hover'     => $hover,
-		':focus'     => $hover,
-	];
-}
-
-/**
- * Every value the seed owns, by settings path. A null value means the key
- * is removed (custom.dark on a light-only site).
- *
- * @param array<mixed> $seed      Resolved seed.
- * @param array<mixed> $catalogue Font library.
- * @return array<string, mixed>
- */
-function tokens( array $seed, array $catalogue ): array {
-	$colors  = palette( $seed );
-	$palette = [];
-	foreach ( $colors['light'] as $slug => $color ) {
-		$palette[] = [
-			'slug'  => $slug,
-			'name'  => ROLE_NAMES[ $slug ] ?? $slug,
-			'color' => $color,
-		];
-	}
-	$dark  = $colors['dark'];
-	$extra = get( $seed, 'palette.extra' );
-	foreach ( is_array( $extra ) ? $extra : [] as $item ) {
-		$slug  = is_array( $item ) ? str( $item, 'slug' ) : '';
-		$color = is_array( $item ) ? hex( $item['color'] ?? null ) : null;
-		if ( '' === $slug || null === $color || in_array( $slug, ROLES, true ) ) {
-			continue;
-		}
-		$palette[] = [
-			'slug'  => $slug,
-			'name'  => str( $item, 'name', ucfirst( $slug ) ),
-			'color' => $color,
-		];
-		if ( null !== $dark ) {
-			$dark[ $slug ] = hex( $item['dark'] ?? null ) ?? $color;
-		}
-	}
-
-	$out = [
-		'color.palette'           => $palette,
-		'custom.dark'             => $dark,
-		'typography.fontFamilies' => font_families( $seed, $catalogue ),
-		'typography.fontSizes'    => font_sizes( $seed ),
-		'spacing.spacingSizes'    => spacing( $seed ),
-		'layout.contentSize'      => str( $seed, 'rhythm.content', '44rem' ),
-		'layout.wideSize'         => str( $seed, 'rhythm.wide', '72rem' ),
-		'custom.radius'           => radii( $seed ),
-		'shadow.presets'          => shadows( $seed ),
-		'custom.heading'          => [
-			'weight'     => str( $seed, 'type.heading.weight', '700' ),
-			'transform'  => str( $seed, 'type.heading.case', 'none' ),
-			'tracking'   => str( $seed, 'type.heading.tracking', '-0.01em' ),
-			'lineHeight' => str( $seed, 'type.heading.leading', '1.15' ),
-		],
-		'custom.motif'            => [
-			'pattern' => str( $seed, 'motif', 'none' ),
-		],
-		// light-dark: light first, a switch to dark. light: no dark palette.
-		// dark: always the dark palette on screen, no switch; the light one
-		// is kept for print and as the base theme.json palette.
-		'custom.scheme'           => str( $seed, 'palette.scheme', 'light-dark' ),
-	];
-	// An adopted theme keeps the button and leading it has, unless its
-	// seed says otherwise: they were written by hand before the seed was.
-	$adopted = 'adopted' === str( $seed, 'status' );
-	if ( ! $adopted || null !== get( $seed, 'shape.button' ) || null !== get( $seed, 'shape.button_values' ) ) {
-		$out['styles.elements.button'] = button( $seed );
-	}
-	if ( ! $adopted || null !== get( $seed, 'type.leading' ) ) {
-		$out['styles.typography.lineHeight'] = str( $seed, 'type.leading', '1.6' );
-	}
-	return $out;
-}
-
-/** An owned path as theme.json spells it. */
-function owned_path( string $path ): string {
-	return str_starts_with( $path, 'styles.' ) ? $path : 'settings.' . $path;
-}
-
-/**
- * theme.json with the owned paths replaced. Key order elsewhere is kept.
- *
- * @param array<mixed>         $theme  theme.json.
- * @param array<string, mixed> $tokens From tokens().
+ * @param array<mixed> $theme  theme.json.
+ * @param array<mixed> $tokens The same shape as theme.json: `settings` and `styles`.
  * @return array<mixed>
  */
-function apply( array $theme, array $tokens ): array {
-	foreach ( $tokens as $path => $value ) {
-		$keys = explode( '.', owned_path( $path ) );
-		$last = (string) array_pop( $keys );
-		$ref  = &$theme;
-		foreach ( $keys as $key ) {
-			if ( ! isset( $ref[ $key ] ) || ! is_array( $ref[ $key ] ) ) {
-				$ref[ $key ] = [];
-			}
-			$ref = &$ref[ $key ];
-		}
-		if ( null === $value ) {
-			unset( $ref[ $last ] );
+function overlay( array $theme, array $tokens ): array {
+	foreach ( $tokens as $key => $value ) {
+		if ( is_array( $value ) && ! array_is_list( $value ) && is_array( $theme[ $key ] ?? null ) && ! array_is_list( $theme[ $key ] ) ) {
+			$theme[ $key ] = overlay( $theme[ $key ], $value );
+		} elseif ( null === $value ) {
+			unset( $theme[ $key ] );
 		} else {
-			$ref[ $last ] = $value;
+			$theme[ $key ] = $value;
 		}
-		unset( $ref );
 	}
 	return $theme;
 }
 
 /**
- * Owned paths whose value in theme.json differs from the seed's.
+ * What theme.json lacks for the theme's blocks, tailwind.css and the
+ * stylebook to work, as sentences. Nothing here judges a value: only that
+ * each name the code reads has one, and that the pairs every site sets
+ * text in are held to a contrast floor.
  *
- * @param array<mixed>         $theme  theme.json.
- * @param array<string, mixed> $tokens From tokens().
+ * @param array<mixed> $theme theme.json.
+ * @param string       $root  Theme folder, to look for font files; empty to skip.
  * @return list<string>
  */
-function drift( array $theme, array $tokens ): array {
-	$out = [];
-	foreach ( $tokens as $path => $value ) {
-		if ( get( $theme, owned_path( $path ) ) != $value ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual -- key order inside a preset does not matter.
-			$out[] = $path;
+function token_problems( array $theme, string $root = '' ): array {
+	$out     = [];
+	$palette = \Starter\Tokens\palette( $theme );
+	foreach ( ROLES as $role ) {
+		if ( null === hex( $palette[ $role ] ?? null ) ) {
+			$out[] = "settings.color.palette has no #hex colour for `$role`. Every block reads the nine roles (" . implode( ', ', ROLES ) . '): give each one.';
+		}
+	}
+
+	$scheme = \Starter\Tokens\scheme( $theme );
+	if ( ! in_array( get( $theme, 'settings.custom.scheme' ) ?? 'light-dark', CHOICES['scheme'], true ) ) {
+		$out[] = 'settings.custom.scheme must be one of: ' . implode( ', ', CHOICES['scheme'] ) . ' (light with a switch to dark, light only, or always dark).';
+	}
+	$dark = \Starter\Tokens\dark_palette( $theme );
+	if ( 'light' === get( $theme, 'settings.custom.scheme' ) && [] !== $dark ) {
+		$out[] = 'settings.custom.scheme is "light" but settings.custom.dark is set: remove the dark palette, or choose light-dark or dark.';
+	}
+	if ( 'light' !== $scheme ) {
+		foreach ( ROLES as $role ) {
+			if ( null === hex( $dark[ $role ] ?? null ) ) {
+				$out[] = "settings.custom.dark has no #hex colour for `$role`: the dark palette needs all nine roles, or set settings.custom.scheme to \"light\".";
+			}
+		}
+	}
+
+	$pairs = (array) get( $theme, 'settings.custom.contrast' );
+	foreach ( CONTRAST as [ $text, $on, $min ] ) {
+		$held = false;
+		foreach ( $pairs as $pair ) {
+			$held = $held || ( is_array( $pair ) && $text === ( $pair[0] ?? null ) && $on === ( $pair[1] ?? null ) && (float) ( $pair[2] ?? 0 ) >= $min );
+		}
+		if ( ! $held ) {
+			$out[] = "settings.custom.contrast must hold [\"$text\", \"$on\", $min] or stricter: blocks set $text on $on.";
+		}
+	}
+
+	foreach ( SLUGS as $path => $slugs ) {
+		$have = [];
+		foreach ( (array) get( $theme, $path ) as $preset ) {
+			$have[] = is_array( $preset ) ? str( $preset, 'slug' ) : '';
+		}
+		$missing = array_diff( $slugs, $have );
+		if ( $missing ) {
+			$out[] = "$path has no " . implode( ', ', $missing ) . ': blocks and tailwind.css read ' . implode( ', ', $slugs ) . '. Give each a value of this site\'s.';
+		}
+	}
+	$radius = (array) get( $theme, 'settings.custom.radius' );
+	foreach ( [ 'sm', 'md', 'lg', 'full' ] as $slug ) {
+		if ( ! isset( $radius[ $slug ] ) ) {
+			$out[] = "settings.custom.radius has no `$slug`: give the four corner sizes (sm, md, lg, full), 0 included.";
+		}
+	}
+
+	if ( '' !== $root ) {
+		foreach ( \Starter\Tokens\font_files( $theme ) as $file ) {
+			if ( ! is_file( $root . '/' . ltrim( (string) $file['path'], './' ) ) ) {
+				$out[] = 'theme.json names the font file ' . $file['path'] . ', which is not in the theme. Add it, with its licence beside it.';
+			}
 		}
 	}
 	return $out;
@@ -1072,11 +508,9 @@ function frame( array $seed ): array {
  * What is wrong with a seed, as sentences. Empty when it can be applied.
  *
  * @param array<mixed> $seed       Resolved seed.
- * @param array<mixed> $directions Direction files by name.
- * @param array<mixed> $catalogue  Font library.
  * @return list<string>
  */
-function problems( array $seed, array $directions, array $catalogue ): array {
+function problems( array $seed ): array {
 	$out = [];
 
 	$status = str( $seed, 'status' );
@@ -1085,33 +519,10 @@ function problems( array $seed, array $directions, array $catalogue ): array {
 		return $out;
 	}
 
-	if ( 'boilerplate' !== $status && ! isset( $directions[ str( $seed, 'direction.name' ) ] ) ) {
-		$out[] = 'direction.name "' . str( $seed, 'direction.name' ) . '" is not one of: ' . implode( ', ', array_keys( $directions ) ) . '.';
-	}
-	if ( null === hex( get( $seed, 'palette.primary' ) ) && ! is_array( get( $seed, 'palette.roles' ) ) ) {
-		$out[] = 'palette.primary must be a #hex colour.';
-	}
-	if ( null !== get( $seed, 'palette.accent' ) && null === hex( get( $seed, 'palette.accent' ) ) ) {
-		$out[] = 'palette.accent must be a #hex colour, or left out.';
-	}
-	$given_base = hex( get( $seed, 'palette.roles.base' ) );
-	if ( null !== $given_base && 'dark' !== str( $seed, 'palette.scheme', 'light-dark' ) && ( \Starter\Tokens\luminance( $given_base ) ?? 1.0 ) < 0.2 ) {
-		$out[] = 'palette.roles.base is a dark colour, but palette.scheme is "' . str( $seed, 'palette.scheme', 'light-dark' ) . '". For an always-dark site set palette.scheme to "dark" (and put hand-picked colours in palette.dark_roles): the light palette is what prints and what the contrast checks call light.';
-	}
-
 	$check = [
-		'palette.neutral' => 'neutral',
-		'palette.scheme'  => 'scheme',
-		'palette.ground'  => 'ground',
-		'shape.button'    => 'button',
-		'rhythm.density'  => 'density',
-		'shape.radius'    => 'radius',
-		'shape.shadow'    => 'shadow',
-		'motif'           => 'motif',
-		'header.layout'   => 'header',
-		'footer.layout'   => 'footer',
-		'type.heading.case' => 'case',
-		'imagery.kind'    => 'imagery',
+		'header.layout' => 'header',
+		'footer.layout' => 'footer',
+		'imagery.kind'  => 'imagery',
 	];
 	foreach ( $check as $path => $choice ) {
 		$value = get( $seed, $path );
@@ -1120,15 +531,12 @@ function problems( array $seed, array $directions, array $catalogue ): array {
 		}
 	}
 
-	foreach ( fonts( $seed ) as $role => $font ) {
-		if ( 'system' !== $font && ! isset( $catalogue[ $font ] ) ) {
-			$out[] = "type.$role is \"$font\", which is not in scripts/design/fonts.json (or type.manual). Pick one of: " . implode( ', ', array_keys( $catalogue ) ) . '.';
+	// Colours, fonts and sizes are theme.json's. A seed that still carries
+	// them was written for an earlier version of the tools.
+	foreach ( [ 'direction', 'palette', 'type', 'rhythm', 'shape', 'motif' ] as $old ) {
+		if ( array_key_exists( $old, $seed ) ) {
+			$out[] = "design.json has `$old`, which the seed no longer holds: the values are in theme.json and stay as they are. Delete the key (`composer design -- --apply` does it).";
 		}
-	}
-
-	$scale = (float) str( $seed, 'type.scale', '1.25' );
-	if ( $scale < 1.1 || $scale > 1.6 ) {
-		$out[] = 'type.scale must be between 1.1 and 1.6.';
 	}
 
 	$contact = get( $seed, 'site.contact' );
@@ -1514,7 +922,7 @@ function copy_of( string $source, array $references ): string {
  * then be styled with a proposal's tokens before any of it touches the theme.
  *
  * @param array<mixed> $theme theme.json, with the proposal's tokens applied.
- * @param string       $fonts Path from the stylesheet to the theme's assets/fonts-style folder of the font library.
+ * @param string       $fonts Path from the stylesheet to the theme's font folder (assets/fonts).
  */
 function sketch_css( array $theme, string $fonts ): string {
 	$vars  = [];
@@ -1547,8 +955,7 @@ function sketch_css( array $theme, string $fonts ): string {
 				continue;
 			}
 			$file    = basename( $src[0] );
-			$folder  = (string) preg_replace( '/-latin.*$/', '', $file );
-			$faces[] = '@font-face{font-family:"' . str( $face, 'fontFamily' ) . '";font-weight:' . str( $face, 'fontWeight', '400' ) . ';font-style:' . str( $face, 'fontStyle', 'normal' ) . ';font-display:swap;src:url("' . $fonts . '/' . $folder . '/' . $file . '") format("woff2")}';
+			$faces[] = '@font-face{font-family:"' . str( $face, 'fontFamily' ) . '";font-weight:' . str( $face, 'fontWeight', '400' ) . ';font-style:' . str( $face, 'fontStyle', 'normal' ) . ';font-display:swap;src:url("' . $fonts . '/' . $file . '") format("woff2")}';
 		}
 	}
 	$walk = static function ( mixed $value, string $name ) use ( &$walk, &$vars ): void {

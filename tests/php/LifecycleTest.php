@@ -90,7 +90,6 @@ final class LifecycleTest extends TestCase {
 				'action'  => [ 'label' => 'Get in touch', 'url' => '/about/' ],
 				'contact' => [ 'method' => 'email', 'value' => 'hello@sample.example' ],
 			],
-			'direction' => [ 'name' => 'editorial', 'why' => 'A test.' ],
 			'concept'   => [
 				'idea'  => 'A sample card.',
 				'moves' => [
@@ -99,7 +98,24 @@ final class LifecycleTest extends TestCase {
 					[ 'what' => 'A list of cards', 'where' => 'home#work', 'block' => 'card-list' ],
 				],
 			],
-			'palette'   => [ 'primary' => '#1f4d36' ],
+			// The design's values, in theme.json's shape: this proposal's own
+			// colours, light only, and square corners.
+			'tokens'    => [
+				'settings' => [
+					'color'  => [
+						'palette' => array_map(
+							static fn ( string $slug, string $color ): array => [ 'slug' => $slug, 'name' => $slug, 'color' => $color ],
+							[ 'base', 'surface', 'contrast', 'muted', 'line', 'primary', 'on-primary', 'accent', 'on-accent' ],
+							[ '#f4efe6', '#e9e2d4', '#1c1a17', '#55504a', '#cfc6b4', '#1f4d36', '#f4efe6', '#8a3b12', '#f4efe6' ]
+						),
+					],
+					'custom' => [
+						'dark'   => null,
+						'scheme' => 'light',
+						'radius' => [ 'sm' => '0', 'md' => '0', 'lg' => '0', 'full' => '0' ],
+					],
+				],
+			],
 			'header'    => [ 'block' => 'card-top', 'action' => true ],
 			'footer'    => [ 'block' => 'card-foot' ],
 			'reuse'     => [ 'faq' => 'Plain questions; the disclosure fits as it is.' ],
@@ -114,10 +130,38 @@ final class LifecycleTest extends TestCase {
 				[ 'slug' => 'about', 'title' => 'About', 'purpose' => 'Who runs the studio', 'plain' => 'A few paragraphs.' ],
 			],
 		];
+		// A proposal whose colours fail contrast, or that names none, is refused whole.
+		$before = (string) file_get_contents( "$dir/theme.json" );
+		$weak   = $answers;
+		$weak['tokens']['settings']['color']['palette'][3]['color'] = '#d8d0c0';
+		file_put_contents( "$dir/weak.json", (string) json_encode( $weak ) );
+		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --answers=weak.json --apply' );
+		$this->assertSame( 1, $code, "weak proposal: $out" );
+		$this->assertStringContainsString( 'muted on base is', $out );
+		file_put_contents( "$dir/none.json", (string) json_encode( array_diff_key( $answers, [ 'tokens' => 1 ] ) ) );
+		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --answers=none.json --apply' );
+		$this->assertSame( 1, $code, "no tokens: $out" );
+		$this->assertStringContainsString( 'has no `tokens`', $out );
+		$this->assertSame( $before, (string) file_get_contents( "$dir/theme.json" ), 'a refused proposal writes nothing' );
+		$this->assertSame( 'new', self::json( "$dir/design.json" )['status'] );
+
 		file_put_contents( "$dir/answers.json", (string) json_encode( $answers ) );
+
+		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --answers=answers.json --sketch=a' );
+		$this->assertSame( 0, $code, "sketch: $out" );
+		$this->assertStringContainsString( '--wp--preset--color--base: #f4efe6;', (string) file_get_contents( "$dir/docs/design/a.css" ) );
+		$this->assertSame( $before, (string) file_get_contents( "$dir/theme.json" ), 'a sketch changes nothing' );
 
 		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --answers=answers.json --apply' );
 		$this->assertSame( 0, $code, "first apply: $out" );
+		$theme = self::json( "$dir/theme.json" );
+		$this->assertSame( '#f4efe6', $theme['settings']['color']['palette'][0]['color'], 'first apply: the proposal\'s tokens are in theme.json' );
+		$this->assertArrayNotHasKey( 'dark', $theme['settings']['custom'] );
+		$this->assertSame( '0', $theme['settings']['custom']['radius']['md'] );
+		$this->assertArrayNotHasKey( 'tokens', self::json( "$dir/design.json" ), 'first apply: the seed holds no colours, fonts or sizes' );
+		[ $code, $out ] = self::tool( $dir, 'scripts/check.php' );
+		$this->assertStringNotContainsString( 'tailwind.css', $out, 'first apply: tailwind.css follows theme.json' );
+		$this->assertStringNotContainsString( 'theme.json', $out );
 		$home = (string) file_get_contents( "$dir/pages/home/index.php" );
 		$this->assertStringContainsString( '<bs:sample-card-opening', $home, 'first apply: a fresh project\'s home page is scaffolded from the seed' );
 		$this->assertStringNotContainsString( 'sample-hero', $home, 'first apply: no reference-only block is placed' );
@@ -142,8 +186,6 @@ final class LifecycleTest extends TestCase {
 		$edited                    = file_get_contents( "$dir/pages/home/index.php" ) . "<p>Written before the design step.</p>\n";
 		file_put_contents( "$dir/pages/home/index.php", $edited );
 		$seed['status']            = 'adopted';
-		$seed['direction']['name'] = 'editorial';
-		$seed['palette']           = [ 'primary' => '#1f4d36' ];
 		$seed['home']['entries']   = [ [ 'block' => 'hero', 'job' => 'Opens.' ] ];
 		file_put_contents( "$dir/design.json", (string) json_encode( $seed ) );
 
@@ -169,6 +211,9 @@ final class LifecycleTest extends TestCase {
 
 		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --apply' );
 		$this->assertSame( 0, $code, "apply: $out" );
+		$this->assertStringContainsString( 'Removed from design.json: direction', $out, 'apply: a seed from an earlier version loses the keys the seed no longer holds' );
+		$this->assertArrayNotHasKey( 'direction', self::json( "$dir/design.json" ) );
+		$this->assertSame( (string) file_get_contents( STARTER_PATH . '/theme.json' ), (string) file_get_contents( "$dir/theme.json" ), 'apply: an adopted theme keeps its tokens byte for byte' );
 		$this->assertSame( $home, (string) file_get_contents( "$dir/pages/home/index.php" ), 'apply: an adopted theme keeps the home page its author wrote, same sections as the boilerplate or not' );
 		$this->assertFileDoesNotExist( "$dir/scripts/deploy.json", 'apply: an adopted theme keeps the title it has' );
 	}

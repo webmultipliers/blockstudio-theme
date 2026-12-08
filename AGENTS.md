@@ -31,12 +31,12 @@ Don't revisit these without the owner asking.
 | --- | --- |
 | Blockstudio | 7.7.15 or later (`STARTER_BLOCKSTUDIO_MIN`). Composer bundles it in `vendor/` (release zip, CI); the plugin works too, and the bundled copy steps aside when it is active. Write to the current docs: https://blockstudio.dev/llms-full.txt |
 | Theme mode | A real block theme: one native `templates/index.html` (core blocks only), every other template and part a Blockstudio folder (`template.json`/`part.json` + `index.php`). |
-| Design | `design.json` is the site's look, landed once by `composer design` (`scripts/design.php`): a concept (one idea and three to six moves a visitor can see), direction, palette (with its ground), type, rhythm, shape (with the button), motif, voice, the header and footer blocks, the two blocks that frame the inner pages (`inner.title`, `inner.body`), how people get in touch (`site.contact`), and the home page's sections with a job each. It owns the theme.json paths in `scripts/design/lib.php` (`OWNED`: settings, plus the button element and body line height in styles), what the parts place and the home page's order; the check fails when they disagree. Directions (type and colour), home arcs (jobs) and the font library live in `scripts/design/`. An agent proposes two designs, each with a sketch (`composer design -- --sketch`), and the owner picks; never an unattended pick. |
+| Design | Nothing about a site's look ships with the theme: no directions, palettes, fonts or page outlines to pick from. An agent decides every value for the site in front of it, by the instructions in `docs/playbook.md`, proposes two designs, each with a sketch (`composer design -- --sketch`), and the owner picks; never an unattended pick. `design.json` holds what the site is about and how it is put together: a concept (one idea and three to six moves a visitor can see), voice, the header and footer blocks, the two blocks that frame the inner pages (`inner.title`, `inner.body`), how people get in touch (`site.contact`), and the home page's sections with a job each. It holds no colour, font or size: those are in `theme.json`. The tools (`scripts/design.php`, `scripts/design/lib.php`) only check: every token name the blocks read has a value, the contrast pairs pass, the parts and the home page match the seed. Don't add presets, defaults or lists of options for the look. |
 | The boilerplate's blocks | Worked examples of the methods, not parts to assemble sites from. `scripts/new-project.php` moves the content blocks, the header and footer and the patterns to `reference/`, which WordPress and Blockstudio do not load and the release zip leaves out. A site (`status: "set"`) writes its own header, home opening and sections from its concept; one used unchanged is named in design.json `reuse` with a reason (at most a third of the home sections) and `--apply` moves it back. Existing projects keep their blocks (`status: "adopted"`). |
 | Tokens | `theme.json` is the only place a value lives: palette, dark palette (`custom.dark`), fonts, sizes, spacing, radii, shadows, breakpoints, contrast pairs. Never a colour literal elsewhere. |
 | Tailwind | `tailwind.css` is generated from theme.json (`composer tokens`, drift fails `scripts/check.php`) and fed to Blockstudio by `inc/tailwind.php`. No Preflight, utilities unlayered, Tailwind's default palette and scales cleared. Optional prefix, decided once per project. |
 | CSS | Plain CSS beside the block (`style.css`), reading `var(--wp--preset--*)`. Site-wide CSS in `blockstudio/global/`. SCSS only with `@import`. |
-| Dark mode | `custom.dark` repoints WordPress's preset variables; no `dark:` variants. Choice kept in localStorage only. `custom.scheme` (from design.json) says how the palettes are used: `light-dark` (a switch), `light` (no `custom.dark`), `dark` (always dark on screen and in the editor, no switch, prints light). |
+| Dark mode | `custom.dark` repoints WordPress's preset variables; no `dark:` variants. Choice kept in localStorage only. `custom.scheme` says how the palettes are used: `light-dark` (a switch), `light` (no `custom.dark`), `dark` (always dark on screen and in the editor, no switch, prints light). |
 | Pages | Files in `pages/`, synced only by `scripts/post-deploy.sh` on deploy. Never on a request, cron or activation. |
 | Navigation | `inc/nav.php`. A page link shows once its page is published. |
 | SEO | The SEO plugin's job. The theme prints no meta tags; page.json `description` becomes the excerpt. |
@@ -180,9 +180,7 @@ and Blockstudio does not fill it from the default.
    `Starter\Tokens`, never by decoding it again.
 5. Don't delete something because it looks unused: check templates, parts,
    pages, `bs_render_block` calls, published content and plugin settings.
-6. A token the seed owns changes in `design.json`, then
-   `composer design -- --apply`; any other token in theme.json, then
-   `composer tokens`. Commit `tailwind.css` with it (the check fails on
+6. A token changes in theme.json, then `composer tokens`. Commit `tailwind.css` with it (the check fails on
    drift). After adding a block, field
    group, page, template or `blockstudio.json` setting, run
    `composer agents` and commit `docs/blockstudio-contract.md`, so agents
@@ -234,8 +232,11 @@ What the theme takes from them, and where it shows:
   sources, words in template and part sources, `tailwind.css` drift, slugs
   WordPress would rewrite, the bootstrap pattern in `inc/` (and every
   `bootstrap()` called), every template visited by
-  `tests/theme.spec.js`, and the design seed: theme.json, the part
-  layouts and the home page's sections match `design.json`; a designed
+  `tests/theme.spec.js`, and the design: theme.json has a value for every
+  token name the blocks read (nine palette roles in each scheme, the
+  required contrast pairs, three font families with their files, six
+  sizes, six spacing steps, four radii, two shadows); the part layouts
+  and the home page's sections match `design.json`; a designed
   site's seed has a concept whose moves are each placed where they say,
   its own header and home opening, a reason for every reference block it
   reuses (at most a third of the home sections), a section of its own or
@@ -247,8 +248,8 @@ What the theme takes from them, and where it shows:
 - `composer test`: PHPUnit on the theme's pure PHP (`tests/php`):
   `inc/tokens.php` (presets, kebab-case slugs, the Tailwind theme, WCAG
   contrast), `inc/blocks.php` (field reads, rows, band, link and
-  attachment values) and `scripts/design/lib.php` (derived palettes meet
-  contrast in every direction, sizes, drift, page stories, the distance
+  attachment values) and `scripts/design/lib.php` (what theme.json must
+  hold whatever its values, a proposal's tokens laid over it, page stories, the distance
   from the boilerplate, the rules for a designed site, the copy measure),
   the tools run for real on a throwaway copy (`LifecycleTest`: new
   project, apply, edit, apply again, and an adopted theme, none losing a
