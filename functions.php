@@ -12,7 +12,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Theme version. Change it together with `Version:` in style.css and a CHANGELOG.md entry. */
-define( 'STARTER_VERSION', '0.10.1' );
+define( 'STARTER_VERSION', '0.10.3' );
 define( 'STARTER_PATH', get_template_directory() );
 define( 'STARTER_URL', get_template_directory_uri() );
 
@@ -35,8 +35,8 @@ if ( is_readable( STARTER_PATH . '/vendor/autoload.php' ) ) {
  * Each file in inc/ is one namespace under Starter\ (Human Made's pattern)
  * and loading one never has a side effect. A file that hooks into WordPress
  * does it in its bootstrap(), called below, so this list is the whole map of
- * what the theme hooks into. tokens.php, blocks.php and nav.php only hold
- * functions that other code calls, so they have no bootstrap().
+ * what the theme hooks into. tokens.php, blocks.php, nav.php and site.php
+ * only hold functions that other code calls, so they have no bootstrap().
  */
 require_once STARTER_PATH . '/inc/tokens.php';
 require_once STARTER_PATH . '/inc/blockstudio.php';
@@ -45,6 +45,7 @@ require_once STARTER_PATH . '/inc/setup.php';
 require_once STARTER_PATH . '/inc/tailwind.php';
 require_once STARTER_PATH . '/inc/color-scheme.php';
 require_once STARTER_PATH . '/inc/nav.php';
+require_once STARTER_PATH . '/inc/site.php';
 require_once STARTER_PATH . '/inc/pages.php';
 require_once STARTER_PATH . '/inc/archives.php';
 

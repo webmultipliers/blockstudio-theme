@@ -182,6 +182,7 @@ final class LifecycleTest extends TestCase {
 		$this->assertStringContainsString( '<bs:sample-page-title', (string) file_get_contents( "$dir/pages/about/index.php" ), 'first apply: inner pages stand in the page frame' );
 		$this->assertArrayNotHasKey( 'scaffold', self::json( "$dir/design.json" ), 'first apply: leave to replace the home page is used once' );
 		$this->assertSame( [ 'site_title' => 'Sample Studio' ], self::json( "$dir/scripts/deploy.json" ), 'first apply: the deploy gets the site title in a file the zip carries' );
+		$this->assertSame( [ 'contact' => [ 'method' => 'email', 'value' => 'hello@sample.example' ] ], self::json( "$dir/site.json" ), 'first apply: the blocks get the contact in a file the zip carries' );
 
 		$authored = "<bs:sample-card-opening />\n<bs:sample-card-list />\n<bs:sample-faq heading=\"What people ask\" />\n";
 		file_put_contents( "$dir/pages/home/index.php", $authored );

@@ -181,7 +181,9 @@ at the site's measure. `composer design -- --apply` writes both as
 working stubs and scaffolds each page inside them. They belong to the
 concept as much as the home page does: a title under a rule, a column
 with a margin note, a sheet with crop marks. Being on every page, they
-are the frame and not the section the check asks each page for.
+are the frame and not the section the check asks each page for, and
+the concept's move on an inner page (playbook, step 3) is carried by
+something else.
 
 ## 8. Content lives once
 
@@ -190,6 +192,19 @@ pages with no attributes; or a pattern in `bs-patterns/<name>/`, placed
 with `<block name="core/pattern" slug="blockstudio/starter-<name>" />`
 (the check reads a placed pattern as the sections inside it). Two
 hand-kept copies drift.
+
+How people get in touch is the same fact in the footer, on the page the
+main action leads to and wherever else a block names it, so no block
+holds it: each prints `\Starter\Site\contact()`, which reads
+`site.json` (`composer design -- --apply` writes it from the seed's
+`site.contact`).
+
+```php
+<?php $starter_footer_contact = \Starter\Site\contact(); ?>
+<?php if ( '' !== $starter_footer_contact['href'] ) : ?>
+	<a href="<?php echo esc_url( $starter_footer_contact['href'] ); ?>"><?php echo esc_html( $starter_footer_contact['value'] ); ?></a>
+<?php endif; ?>
+```
 
 Living once is not showing twice. When the home page summarises
 something an inner page covers in full, the inner page shows the full
@@ -228,6 +243,11 @@ How it is made, which a site's own art follows:
   makes two drawings one site's.
 - **Drawn on a small grid**: a `viewBox` of 600 by 400, whole numbers in
   steps of ten. A scene is a dozen elements and a person can edit it.
+- **Words in a drawing shrink with it.** A label in the SVG scales with
+  the `viewBox`, so a drawing 680 wide shown at a phone's 390 halves its
+  lettering. Labels a visitor needs go in HTML beside the drawing (a
+  legend, a caption); lettering inside it is texture and may be hidden
+  below `sm`. Look at the drawing at 390 before calling it done.
 - **Decoration is hidden** (`aria-hidden="true"` on the frame,
   `focusable="false"` on the SVG). Art that says something a visitor
   needs gets `role="img"` and an `aria-label` instead. `data-art` names

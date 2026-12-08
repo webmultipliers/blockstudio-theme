@@ -378,6 +378,43 @@ final class DesignTest extends TestCase {
 		$this->assertStringContainsString( 'no section with that id', implode( "\n", Design\concept_problems( $seed ) ) );
 	}
 
+	public function test_the_concept_reaches_an_inner_page(): void {
+		$this->assertStringNotContainsString( 'none on an inner page', implode( "\n", Design\concept_problems( self::designed() ) ), 'a move on the paper page, in a block of its own' );
+
+		// The same move pointed at a home section placed again on that page.
+		$seed                        = self::designed();
+		$seed['concept']['moves'][2] = [ 'what' => 'The editions index again', 'where' => 'editions', 'block' => 'editions-index' ];
+		$this->assertStringContainsString( 'concept.moves has none on an inner page (paper, editions)', implode( "\n", Design\concept_problems( $seed ) ) );
+
+		// The page's title block is the frame every page has.
+		$seed['inner']               = [ 'title' => 'sheet-head' ];
+		$seed['concept']['moves'][2] = [ 'what' => 'A sheet head on the paper page', 'where' => 'paper', 'block' => 'sheet-head' ];
+		$this->assertStringContainsString( 'none on an inner page', implode( "\n", Design\concept_problems( $seed ) ) );
+
+		// A site whose other pages are all plain has no inner page to carry one.
+		$seed                        = self::designed();
+		$seed['concept']['moves'][2] = [ 'what' => 'A colophon', 'where' => 'footer', 'block' => 'colophon' ];
+		$seed['footer']              = [ 'block' => 'colophon' ];
+		$seed['pages']               = [ [ 'slug' => 'order', 'title' => 'Order', 'purpose' => 'How to begin.', 'plain' => 'What to send and one link.' ] ];
+		$this->assertStringNotContainsString( 'none on an inner page', implode( "\n", Design\concept_problems( $seed ) ) );
+	}
+
+	public function test_the_contact_is_kept_in_one_place(): void {
+		$seed = self::designed();
+		$seed['site']['contact'] = [ 'method' => 'email', 'value' => 'press@sample.example', 'note' => 'ignored' ];
+		$this->assertSame( [ 'method' => 'email', 'value' => 'press@sample.example' ], Design\site_contact( $seed ), 'site.json carries the method and the value' );
+
+		$sources = [
+			'blockstudio/order-notes/block.json' => '{"default": "press@sample.example"}',
+			'blockstudio/colophon/index.php'     => '<?php $c = \\Starter\\Site\\contact(); ?>',
+			'parts/footer/index.php'             => '<a href="mailto:press@sample.example">Write</a>',
+		];
+		$this->assertSame( [ 'blockstudio/order-notes/block.json', 'parts/footer/index.php' ], Design\typed_contact( $seed, $sources ) );
+
+		$seed['site']['contact'] = [ 'method' => 'none' ];
+		$this->assertSame( [], Design\typed_contact( $seed, $sources ), 'no contact, nothing to find' );
+	}
+
 	public function test_the_header_is_always_the_sites_own_and_reuse_needs_a_reason(): void {
 		$seed                    = self::designed();
 		$seed['header']['block'] = 'site-header';

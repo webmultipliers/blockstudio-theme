@@ -272,9 +272,9 @@ if ( isset( $opts['sketch'] ) ) {
 		}
 		file_put_contents(
 			"$root/docs/design/$sketch.html",
-			"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>$title</title>\n<link rel=\"stylesheet\" href=\"$sketch.css\">\n<style>\n/* This proposal's own CSS. Every value comes from $sketch.css. */\n:root {\n\t--base: var(--wp--preset--color--base);\n\t--surface: var(--wp--preset--color--surface);\n\t--ink: var(--wp--preset--color--contrast);\n\t--muted: var(--wp--preset--color--muted);\n\t--line: var(--wp--preset--color--line);\n\t--primary: var(--wp--preset--color--primary);\n\t--on-primary: var(--wp--preset--color--on-primary);\n\t--accent: var(--wp--preset--color--accent);\n\t--on-accent: var(--wp--preset--color--on-accent);\n\t--display: var(--wp--preset--font-family--display);\n\t--sans: var(--wp--preset--font-family--sans);\n\t--mono: var(--wp--preset--font-family--mono);\n\t--s: var(--wp--preset--spacing--s);\n\t--m: var(--wp--preset--spacing--m);\n\t--l: var(--wp--preset--spacing--l);\n\t--xl: var(--wp--preset--spacing--xl);\n}\n* { box-sizing: border-box; }\nhtml { overflow-x: clip; }\nbody { margin: 0; background: var(--base); color: var(--ink); font-family: var(--sans); font-size: var(--wp--preset--font-size--medium); line-height: 1.6; }\na { color: inherit; }\n</style>\n</head>\n<body>\n<!-- The header, the opening and one home section, with the art, as this proposal would build them. Static HTML: none of it is the theme. Draw each move below that is in the header or on the home page, the layout move as the page is laid out, and the headline with the concept's object on the first screen at both widths. -->\n$moves</body>\n</html>\n"
+			"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>$title</title>\n<link rel=\"stylesheet\" href=\"$sketch.css\">\n<style>\n/* This proposal's own CSS. Every value comes from $sketch.css. */\n:root {\n\t--base: var(--wp--preset--color--base);\n\t--surface: var(--wp--preset--color--surface);\n\t--ink: var(--wp--preset--color--contrast);\n\t--muted: var(--wp--preset--color--muted);\n\t--line: var(--wp--preset--color--line);\n\t--primary: var(--wp--preset--color--primary);\n\t--on-primary: var(--wp--preset--color--on-primary);\n\t--accent: var(--wp--preset--color--accent);\n\t--on-accent: var(--wp--preset--color--on-accent);\n\t--display: var(--wp--preset--font-family--display);\n\t--sans: var(--wp--preset--font-family--sans);\n\t--mono: var(--wp--preset--font-family--mono);\n\t--s: var(--wp--preset--spacing--s);\n\t--m: var(--wp--preset--spacing--m);\n\t--l: var(--wp--preset--spacing--l);\n\t--xl: var(--wp--preset--spacing--xl);\n}\n* { box-sizing: border-box; }\nhtml { overflow-x: clip; }\nbody { margin: 0; background: var(--base); color: var(--ink); font-family: var(--sans); font-size: var(--wp--preset--font-size--medium); line-height: 1.6; }\na { color: inherit; }\n</style>\n</head>\n<body>\n<!-- The header, the opening and one home section, with the art, as this proposal would build them, and below them the top of the inner page a move is on. Static HTML: none of it is the theme. Draw each move below that is in the header, on the home page or on that inner page, the layout move as the page is laid out, and the headline with the concept's object on the first screen at both widths. -->\n$moves</body>\n</html>\n"
 		);
-		echo "Wrote docs/design/$sketch.html with the token names, a reset and the concept's moves as comments: draw the header, the opening and one home section in it, with the art, and look at it at desktop and phone width.\n";
+		echo "Wrote docs/design/$sketch.html with the token names, a reset and the concept's moves as comments: draw the header, the opening, one home section and the top of the inner page a move is on, with the art, and look at it at desktop and phone width.\n";
 	}
 	exit( 0 );
 }
@@ -334,10 +334,15 @@ foreach ( Design\cautions( $seed ) as $caution ) {
 	echo "  warning: $caution\n";
 }
 
-// 2b. What the deploy needs from the seed, in a file the release zip
-// carries (design.json is the brief and stays out of it): the site's title.
+// 2b. What the deploy and the running site need from the seed, in files the
+// release zip carries (design.json is the brief and stays out of it): the
+// site's title for the deploy, and how people get in touch for the blocks
+// (site.json, read through Starter\Site\contact()).
 if ( 'set' === Design\str( $seed, 'status' ) && '' !== Design\str( $seed, 'site.name' ) ) {
 	file_put_contents( "$root/scripts/deploy.json", Design\json( [ 'site_title' => Design\str( $seed, 'site.name' ) ] ) . "\n" );
+}
+if ( 'set' === Design\str( $seed, 'status' ) && is_array( Design\get( $seed, 'site.contact' ) ) ) {
+	file_put_contents( "$root/site.json", Design\json( [ 'contact' => Design\site_contact( $seed ) ] ) . "\n" );
 }
 
 // 3. tailwind.css follows theme.json.
@@ -631,8 +636,16 @@ foreach ( (array) Design\get( $seed, 'pages' ) as $page ) {
 		) . "\n"
 	);
 	$purpose = htmlspecialchars( rtrim( Design\str( (array) $page, 'purpose', 'what this page is for' ), '.' ), ENT_NOQUOTES );
-	$framed  = '' !== $inner_title && '' !== $inner_body
-		? "<bs:$ns-$inner_title title=\"" . starter_design_attr( $title ) . "\" />\n<bs:$ns-$inner_body>\n  <p>[write: $purpose.]</p>\n</bs:$ns-$inner_body>\n<p>[write: a section designed for this page, or one shared from the home page, in place of this line; or mark the page plain in design.json and delete it.]</p>\n"
+	// The blocks of the concept's moves on this page go in it; otherwise a
+	// line asks for a section.
+	$moved = '';
+	foreach ( (array) Design\get( $seed, 'concept.moves' ) as $move ) {
+		if ( Design\str( (array) $move, 'where' ) === $slug && '' !== Design\str( (array) $move, 'block' ) ) {
+			$moved .= '<bs:' . $ns . '-' . Design\str( (array) $move, 'block' ) . " />\n";
+		}
+	}
+	$framed = '' !== $inner_title && '' !== $inner_body
+		? "<bs:$ns-$inner_title title=\"" . starter_design_attr( $title ) . "\" />\n<bs:$ns-$inner_body>\n  <p>[write: $purpose.]</p>\n</bs:$ns-$inner_body>\n" . ( '' !== $moved ? $moved : "<p>[write: a section designed for this page, or one shared from the home page, in place of this line; or mark the page plain in design.json and delete it.]</p>\n" )
 		: '';
 	file_put_contents(
 		"$root/pages/$slug/index.php",

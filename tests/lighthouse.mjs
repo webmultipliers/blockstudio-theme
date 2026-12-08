@@ -54,7 +54,14 @@ const resources = ( lhr ) => {
 const chrome = await chromeLauncher.launch( {
 	// CHROME_PATH overrides, for a machine whose Chromium is not Playwright's own.
 	chromePath: process.env.CHROME_PATH || chromium.executablePath(),
-	chromeFlags: [ '--headless=new', '--no-sandbox', '--disable-dev-shm-usage' ],
+	// IGNORE_HTTPS_ERRORS=1 accepts a local site's untrusted certificate, as
+	// it does for the browser checks.
+	chromeFlags: [
+		'--headless=new',
+		'--no-sandbox',
+		'--disable-dev-shm-usage',
+		...( process.env.IGNORE_HTTPS_ERRORS ? [ '--ignore-certificate-errors' ] : [] ),
+	],
 } );
 
 const failures = [];

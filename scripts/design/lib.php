@@ -493,6 +493,43 @@ function differs( array $site, array $baseline ): array {
 // Validation.
 
 /**
+ * The seed's contact as site.json carries it: the method and the value, and
+ * nothing else, so the file and the seed compare as equal.
+ *
+ * @param array<mixed> $seed Seed.
+ * @return array{method: string, value: string}
+ */
+function site_contact( array $seed ): array {
+	return [
+		'method' => str( $seed, 'site.contact.method' ),
+		'value'  => str( $seed, 'site.contact.value' ),
+	];
+}
+
+/**
+ * Block and part files that type the site's contact themselves, instead of
+ * printing it through Starter\Site\contact(). A default copied into three
+ * blocks is three places to change when the address does.
+ *
+ * @param array<mixed>          $seed    Seed.
+ * @param array<string, string> $sources Path => contents of each block.json, block index.php and part.
+ * @return list<string> The paths that hold the value.
+ */
+function typed_contact( array $seed, array $sources ): array {
+	$value = str( $seed, 'site.contact.value' );
+	if ( '' === $value || 'none' === str( $seed, 'site.contact.method' ) ) {
+		return [];
+	}
+	$found = [];
+	foreach ( $sources as $path => $source ) {
+		if ( str_contains( $source, $value ) || str_contains( $source, (string) json_encode( $value ) ) ) {
+			$found[] = $path;
+		}
+	}
+	return $found;
+}
+
+/**
  * The blocks that frame a designed site's inner pages (`inner.title`,
  * `inner.body`): every page has them, so they are the page's frame and not a
  * section designed for it.
@@ -642,6 +679,27 @@ function concept_problems( array $seed ): array {
 		if ( ! is_block_name( str( $move, 'block' ) ) ) {
 			$out[] = "$label names the block \"" . str( $move, 'block' ) . '": use its folder name, lowercase-with-dashes.';
 		}
+	}
+
+	// The concept reaches past the home page: one move is on an inner page,
+	// carried by a block that page has of its own. A home section placed
+	// again, or the title and column every page stands in, is not one.
+	$judged = [];
+	foreach ( (array) get( $seed, 'pages' ) as $page ) {
+		if ( is_array( $page ) && '' === str( $page, 'plain' ) && ! in_array( str( $page, 'slug' ), UNJUDGED_PAGES, true ) ) {
+			$judged[] = str( $page, 'slug' );
+		}
+	}
+	$home_blocks = array_map( static fn ( $entry ): string => is_array( $entry ) ? str( $entry, 'block' ) : '', (array) get( $seed, 'home.entries' ) );
+	$inner_moves = array_filter(
+		$moves,
+		static fn ( $move ): bool => is_array( $move )
+			&& in_array( str( $move, 'where' ), $judged, true )
+			&& ! in_array( str( $move, 'block' ), $home_blocks, true )
+			&& ! in_array( str( $move, 'block' ), frame( $seed ), true )
+	);
+	if ( $judged && $moves && ! $inner_moves ) {
+		$out[] = 'concept.moves has none on an inner page (' . implode( ', ', $judged ) . '). Give one move a page slug as its `where` and a block that page has of its own, not a home section placed again and not the title or text column every page has: the concept carries past the home page, and the sketch draws the top of that page.';
 	}
 
 	$header = str( $seed, 'header.block' );
