@@ -31,7 +31,7 @@ Don't revisit these without the owner asking.
 | --- | --- |
 | Blockstudio | 7.7.15 or later (`STARTER_BLOCKSTUDIO_MIN`). Composer bundles it in `vendor/` (release zip, CI); the plugin works too, and the bundled copy steps aside when it is active. Write to the current docs: https://blockstudio.dev/llms-full.txt |
 | Theme mode | A real block theme: one native `templates/index.html` (core blocks only), every other template and part a Blockstudio folder (`template.json`/`part.json` + `index.php`). |
-| Design | `design.json` is the site's look, landed once by `composer design` (`scripts/design.php`): a concept (one idea and three to six moves a visitor can see), direction, palette, type, rhythm, shape, motif, voice, the header and footer blocks, and the home page's sections with a job each. It owns the theme.json paths in `scripts/design/lib.php` (`OWNED`), what the parts place and the home page's order; the check fails when they disagree. Directions (type and colour), home arcs (jobs) and the font library live in `scripts/design/`. An agent proposes two designs, each with a sketch (`composer design -- --sketch`), and the owner picks; never an unattended pick. |
+| Design | `design.json` is the site's look, landed once by `composer design` (`scripts/design.php`): a concept (one idea and three to six moves a visitor can see), direction, palette, type, rhythm, shape, motif, voice, the header and footer blocks, the two blocks that frame the inner pages (`inner.title`, `inner.body`), how people get in touch (`site.contact`), and the home page's sections with a job each. It owns the theme.json paths in `scripts/design/lib.php` (`OWNED`), what the parts place and the home page's order; the check fails when they disagree. Directions (type and colour), home arcs (jobs) and the font library live in `scripts/design/`. An agent proposes two designs, each with a sketch (`composer design -- --sketch`), and the owner picks; never an unattended pick. |
 | The boilerplate's blocks | Worked examples of the methods, not parts to assemble sites from. `scripts/new-project.php` moves the content blocks, the header and footer and the patterns to `reference/`, which WordPress and Blockstudio do not load and the release zip leaves out. A site (`status: "set"`) writes its own header, home opening and sections from its concept; one used unchanged is named in design.json `reuse` with a reason (at most a third of the home sections) and `--apply` moves it back. Existing projects keep their blocks (`status: "adopted"`). |
 | Tokens | `theme.json` is the only place a value lives: palette, dark palette (`custom.dark`), fonts, sizes, spacing, radii, shadows, breakpoints, contrast pairs. Never a colour literal elsewhere. |
 | Tailwind | `tailwind.css` is generated from theme.json (`composer tokens`, drift fails `scripts/check.php`) and fed to Blockstudio by `inc/tailwind.php`. No Preflight, utilities unlayered, Tailwind's default palette and scales cleared. Optional prefix, decided once per project. |
@@ -91,7 +91,9 @@ Don't revisit these without the owner asking.
 
 Existing blocks: `site-header` (bar, centred, minimal), `site-footer`
 (compact, columns, statement), placed by the parts with the seed's layout;
-`brand`, `theme-toggle`, `placeholder`, `demo-art` (components; the
+`brand`, `theme-toggle`, `placeholder`, `demo-art` (components; `brand`
+sets no type or colour and `theme-toggle` takes its corners from the
+radius tokens, so both look like the block that renders them; the
 placeholder is the designed empty image slot, palette and motif, never a
 stock photo; `demo-art` is the demo site's drawn art, the worked example
 of the art method, which `media` renders for a row that names a scene);
@@ -237,7 +239,8 @@ What the theme takes from them, and where it shows:
   site's seed has a concept whose moves are each placed where they say,
   its own header and home opening, a reason for every reference block it
   reuses (at most a third of the home sections), a section of its own or
-  a reason on every other page, no `[design: ...]` stub left, no block
+  a reason on every other page (the title and text column the seed names
+  under `inner` frame every page and do not count), no `[design: ...]` stub left, no block
   that is a reference block copied and renamed, and differs from
   `docs/baseline/boilerplate.json` on at least two of palette, type and
   home; no `[write: ...]` left in `pages/`).
@@ -307,7 +310,8 @@ takes `CHROME_PATH=...` if Playwright's own Chromium is not installed.
 ## Deploy
 
 `main` deploys. After the files land, run `scripts/post-deploy.sh` (InstaWP:
-the post-deploy command). It syncs pages, then purges and warms prerendered
+the post-deploy command). It sets the site's title from design.json
+`site.name` on a designed site (`status: "set"`), syncs pages, then purges and warms prerendered
 HTML when that is on. Purge the host or CDN cache last. Each new version on
 `main` also becomes a GitHub release with an installable zip
 (`.github/workflows/release.yml`).

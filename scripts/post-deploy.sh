@@ -15,6 +15,11 @@
 #    and warm it again. Prerendering keys on the theme version, not page
 #    content, so a sync alone keeps serving the old pages. (inc/pages.php
 #    also purges on the sync hook; this covers a sync that runs elsewhere.)
+#    Before the sync, the site's title is set from design.json (`site.name`)
+#    when the design is the site's own (status "set"): the name is part of the
+#    design, and a fresh install is otherwise called whatever the installer
+#    typed. A title changed in wp-admin is put back by the next deploy;
+#    change it in design.json.
 # 3. Purge the host or CDN cache last, so the edge refills from a fresh origin.
 #    That step is the host's, not this script's.
 #
@@ -58,6 +63,15 @@ if [ "$reset" = 1 ]; then
 	"${wp_cmd[@]}" eval-file "$reset_script" snapshot
 	"${wp_cmd[@]}" eval-file "$reset_script"
 	sync_args+=(--authoritative --full)
+fi
+
+site_name=$(php -r '
+	$d = json_decode((string) @file_get_contents($argv[1]), true);
+	echo is_array($d) && "set" === ($d["status"] ?? "") && is_string($d["site"]["name"] ?? null) ? trim($d["site"]["name"]) : "";
+' "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/design.json")
+if [ -n "$site_name" ] && [ "$("${wp_cmd[@]}" eval 'echo wp_specialchars_decode( (string) get_option( "blogname" ), ENT_QUOTES );' 2>/dev/null || true)" != "$site_name" ]; then
+	"${wp_cmd[@]}" option update blogname "$site_name" > /dev/null
+	echo "Site title: $site_name"
 fi
 
 if ! "${wp_cmd[@]}" "${sync_args[@]}" > "$report"; then

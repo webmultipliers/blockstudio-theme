@@ -120,13 +120,21 @@ landmarks, so any design passes that keeps them:
   `header.wp-block-template-part`;
 - its links are in a `<nav>` with an `aria-label`, and come from
   `\Starter\Nav\menu( 'primary' )` (a link shows once its page is
-  published); the brand is the `brand` component;
+  published); the brand is the `brand` component, which sets no type or
+  colour of its own: it is written in the font, size, weight and colour
+  of the element you render it in, so decide those there;
 - a menu that folds on phones is a `<details>`/`<summary>` or a button
   with `aria-expanded`; Escape closes it and focus returns to the control;
 - the main action's link carries `data-header-action` and stays on screen
   at phone width without opening the menu;
 - with a `light-dark` scheme, the `theme-toggle` component is in the
-  header or the footer.
+  header or the footer. Its corners are the radius tokens and its words
+  take the font and weight around it; for any other look, style
+  `.starter-theme-toggle` in your block's `style.css`.
+
+Look at it at 390 pixels wide before moving on. A header that reads well
+on a desktop often wraps there: the name, the menu control and the action
+have to share one line, or fold on purpose.
 
 ![The reference header folded on a phone: a disclosure, the action outside it](methods/header-folded.png)
 
@@ -145,6 +153,17 @@ The reference `section` is one way to make a band and wrap other blocks.
 A site section that sits inside it is counted as the band, not as the
 site's (the check says so): give the site's sections their own outer
 element, edges and rhythm.
+
+Inner pages are on the full-width template, which prints no title, so
+two blocks of the site's own frame every one of them: the title
+(`inner.title` in the seed, `page-title` unless you name it) prints the
+page's `<h1>` the way this site sets a title, and the text column
+(`inner.body`, `page-body`) holds the page's words in `<InnerBlocks />`
+at the site's measure. `composer design -- --apply` writes both as
+working stubs and scaffolds each page inside them. They belong to the
+concept as much as the home page does: a title under a rule, a column
+with a margin note, a sheet with crop marks. Being on every page, they
+are the frame and not the section the check asks each page for.
 
 ## 8. Content lives once
 

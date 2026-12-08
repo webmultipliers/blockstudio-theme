@@ -32,7 +32,7 @@ $starter_header_menu   = $starter_header_items || ( $starter_header_action && 'm
 ?>
 <div useBlockProps class="starter-header relative border-0 border-b border-solid border-line bg-base" data-layout="<?php echo esc_attr( $starter_header_layout ); ?>" data-wp-interactive="starter/site-header">
 	<div class="<?php echo 'centred' === $starter_header_layout ? 'mx-auto flex min-h-16 max-w-wide items-center gap-s px-m lg:flex-col lg:flex-wrap lg:gap-0 lg:py-s' : 'mx-auto flex min-h-16 max-w-wide items-center gap-s px-m'; ?>">
-		<?php bs_render_block( [ 'name' => 'starter/brand' ] ); ?>
+		<div class="text-large font-bold text-contrast"><?php bs_render_block( [ 'name' => 'starter/brand' ] ); ?></div>
 
 		<?php if ( $starter_header_inline ) : ?>
 			<div class="<?php echo 'centred' === $starter_header_layout ? 'hidden w-full items-center justify-center gap-s border-0 border-t border-solid border-line pt-xs lg:mt-xs lg:flex' : 'ml-auto hidden items-center gap-s lg:flex'; ?>">

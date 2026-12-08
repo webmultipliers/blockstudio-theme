@@ -1,0 +1,11 @@
+/*
+ * Starter/theme-toggle. A button takes the browser's own font unless told
+ * otherwise; these take the font, weight and case of the block around them,
+ * so the switch is set in each site's type.
+ */
+.starter-theme-toggle button {
+	font-family: inherit;
+	font-weight: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+}

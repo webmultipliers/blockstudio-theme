@@ -430,6 +430,27 @@ a reference block, which only copy and rename reaches; its two
 calibration cases are unit tests, and its docblock says what it does not
 judge (0.9.1).
 
+**What every page carries is the frame, not the design.** The first site
+built with its own blocks throughout (the letterpress studio again, eight
+blocks and none of the boilerplate's) showed what the boilerplate still
+put on every site. The design step scaffolded each inner page as a bare
+heading and a paragraph, so the build invented a title block and a text
+column unprompted, and a page made of only those two passed the rule that
+asks each page for a section of the site's own. Its name in the header
+was the boilerplate's bold sans until the site overrode the brand
+component in CSS, and the light and dark switch was a pill on a site with
+square corners. The browser tab said the installer's name, the page the
+main action led to had no way to get in touch because nobody had asked
+for one, and the stylebook showed none of the site's blocks. *Here:* the
+seed names the title and text column (`inner.title`, `inner.body`),
+`--apply` writes them as working stubs and scaffolds pages inside them,
+and the check does not count them as a page's section. The `brand`
+component sets no type or colour and the switch takes its corners from
+the radius tokens and its type from around it. The deploy sets the site's
+title from `site.name`; `site.contact` is in the seed, asked for before
+building, and `--apply` warns while it is missing; `--apply` lists the
+site's blocks on the stylebook (0.9.3).
+
 **Empty image slots are part of the design.** Without real photographs, the
 same sites used grey boxes or none, and the first instinct of an agent is a
 stock photo, which is worse: it looks like every other site and promises a

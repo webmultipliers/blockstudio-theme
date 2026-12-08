@@ -4,6 +4,64 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.9.3
+
+What the first site built with its own blocks throughout found in the
+boilerplate. It passed every check with eight blocks of its own, and five
+things it had to work around or went without belong here, not in each
+site.
+
+- **The brand and the light and dark switch look like the site.** The
+  `brand` component set its own bold sans at one size, so every site's
+  name looked the same until its header overrode it in CSS. It now sets
+  no type or colour: the name is written in the font, size, weight and
+  colour of the block that renders it. The `theme-toggle` component was a
+  pill whatever the site's shape, with the browser's own button font; its
+  corners are now the radius tokens and its words take the font and
+  weight around it. The reference header and footer set the brand's type
+  themselves, so the demo's brand looks as it did.
+- **Inner pages have a frame of the site's own.** `--apply` scaffolded
+  each inner page as a bare heading and a paragraph, on a template that
+  prints no title. The seed now names a title block and a text column
+  (`inner.title`, `inner.body`; `page-title` and `page-body` unless the
+  answers name them). `--apply` writes both as working stubs (the title
+  prints the page's `<h1>`, the column holds its words) and scaffolds
+  each page inside them. Being on every page, they do not count as the
+  section of its own that the check asks each page for; before, a page
+  made of only those two passed. A seed without `inner` is checked as
+  before.
+- **The site's title comes from the seed.** `scripts/post-deploy.sh` sets
+  the WordPress site title from `site.name` when the design is the
+  site's own (`status: "set"`), so the browser tab and the brand say the
+  business's name on a fresh install. A title changed in wp-admin is put
+  back on the next deploy: change it in design.json.
+- **How people get in touch is asked for.** `site.contact` (`method`:
+  email, phone, form, address or none; `value`) is in the seed, the
+  questions and the playbook's "When to ask". `--apply` warns while it is
+  missing; nothing fails on it.
+- **The stylebook shows the site's blocks.** `--apply` lists each block
+  the seed names (not the header, footer or page frame) on
+  `pages/stylebook`, under the tokens, once. The playbook asked for this
+  by hand and it was the step that got skipped.
+- `docs/methods.md` says to look at the header at 390 pixels wide before
+  moving on, and describes the inner pages' frame. `docs/lessons.md` has
+  the story.
+
+Visual change, demo site: the light and dark switch has the theme's soft
+corners and font in place of a pill in the browser's font. Nothing else
+moves.
+
+Checked: `composer check` (27 blocks, 76 unit tests with two new ones
+for the page frame and the contact field, PHPCS, PHPStan). Browser suite
+on a local WordPress: 96 passed, 2 skipped, and the 2 About page tests
+that failed on a page template left behind by the scratch project passed
+once it was cleared. A scratch project from `scripts/new-project.php`
+with the letterpress answers: `--apply` wrote `page-title` and
+`page-body`, scaffolded four pages inside them and listed four blocks on
+the stylebook; the pages rendered with one `<h1>` each; the first deploy
+set the title and the second left it alone; lint and PHPStan passed on
+the stubs.
+
 ## 0.9.2
 
 The third of three from the plan behind 0.9.0: the art method. Sites built

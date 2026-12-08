@@ -65,6 +65,7 @@ const CHOICES = [
 	'hero'    => [ 'stack', 'split', 'cover', 'statement' ],
 	'case'    => [ 'none', 'uppercase' ],
 	'imagery' => [ 'none', 'illustration', 'photography' ],
+	'contact' => [ 'email', 'phone', 'form', 'address', 'none' ],
 ];
 
 /**
@@ -91,6 +92,15 @@ const STRUCTURAL = [ 'list-intro', 'author-intro', 'category-intro', 'tag-intro'
 
 /** Pages that are not judged as designed pages: the posts page and the private stylebook. */
 const UNJUDGED_PAGES = [ 'home', 'blog', 'stylebook' ];
+
+/**
+ * The two blocks every inner page of a designed site stands in, when the
+ * seed gives none: the page's title, and the column its words sit in.
+ */
+const FRAME = [
+	'title' => 'page-title',
+	'body'  => 'page-body',
+];
 
 /** Pairs that must pass in both schemes, the same in every theme. */
 const CONTRAST = [
@@ -924,6 +934,18 @@ function differs( array $site, array $baseline ): array {
 // Validation.
 
 /**
+ * The blocks that frame a designed site's inner pages (`inner.title`,
+ * `inner.body`): every page has them, so they are the page's frame and not a
+ * section designed for it.
+ *
+ * @param array<mixed> $seed Seed.
+ * @return list<string>
+ */
+function frame( array $seed ): array {
+	return array_values( array_filter( [ str( $seed, 'inner.title' ), str( $seed, 'inner.body' ) ], static fn ( string $block ): bool => '' !== $block ) );
+}
+
+/**
  * What is wrong with a seed, as sentences. Empty when it can be applied.
  *
  * @param array<mixed> $seed       Resolved seed.
@@ -982,6 +1004,16 @@ function problems( array $seed, array $directions, array $catalogue ): array {
 	$scale = (float) str( $seed, 'type.scale', '1.25' );
 	if ( $scale < 1.1 || $scale > 1.6 ) {
 		$out[] = 'type.scale must be between 1.1 and 1.6.';
+	}
+
+	$contact = get( $seed, 'site.contact' );
+	if ( null !== $contact ) {
+		$method = is_array( $contact ) ? str( $contact, 'method' ) : '';
+		if ( ! in_array( $method, CHOICES['contact'], true ) ) {
+			$out[] = 'site.contact.method is "' . $method . '"; choose one of: ' . implode( ', ', CHOICES['contact'] ) . '.';
+		} elseif ( 'none' !== $method && '' === str( (array) $contact, 'value' ) ) {
+			$out[] = "site.contact.value is missing: give the $method people use (for a form, the page it is on), or set the method to \"none\" and say why in the assumptions.";
+		}
 	}
 
 	$entries = get( $seed, 'home.entries' );
@@ -1089,6 +1121,20 @@ function concept_problems( array $seed ): array {
 		$out[] = "footer.block is \"$footer\", which is not a footer.";
 	}
 
+	foreach ( [ 'title' => 'the title at the top of every inner page', 'body' => 'the column an inner page\'s words sit in' ] as $key => $what ) {
+		$block = get( $seed, "inner.$key" );
+		if ( null === $block ) {
+			continue;
+		}
+		if ( ! is_string( $block ) || ! is_block_name( $block ) ) {
+			$out[] = "inner.$key must be a block's folder name, lowercase-with-dashes ($what), or be left out.";
+		} elseif ( in_array( $block, REFERENCE, true ) || in_array( $block, STRUCTURAL, true ) ) {
+			$out[] = "inner.$key is \"$block\", one of the boilerplate's blocks. It is $what on this site: write one.";
+		} elseif ( $block === $header || $block === $footer ) {
+			$out[] = "inner.$key is \"$block\", which is the header or footer block.";
+		}
+	}
+
 	$reuse = get( $seed, 'reuse' );
 	foreach ( is_array( $reuse ) ? $reuse : [] as $block => $reason ) {
 		if ( 'site-header' === $block || ! in_array( $block, REFERENCE, true ) ) {
@@ -1121,7 +1167,9 @@ function job_key( string $job ): string {
  * - A job is not a reference block's job, word for word.
  * - Each concept move's block exists and is placed where the move says.
  * - A page has a section from a site block, or says why it is plain; a page
- *   that places a home section says why it fits there.
+ *   that places a home section says why it fits there. The blocks that frame
+ *   every inner page (`inner.title`, `inner.body`) exist, and are not such a
+ *   section.
  *
  * @param array<mixed> $seed Resolved seed with status "set".
  * @param array{blocks: list<string>, home: list<array{block: string, layout: string, top: string}>, header: list<string>, footer: list<string>, pages: array<string, list<string>>, header_source: string, jobs: array<string, string>} $site The theme's files.
@@ -1212,7 +1260,14 @@ function site_problems( array $seed, array $site ): array {
 	}
 
 	// Inner pages.
-	$pages = [];
+	$frame = frame( $seed );
+	foreach ( $frame as $block ) {
+		if ( ! in_array( $block, $blocks, true ) ) {
+			$out[] = "inner names \"$block\", but blockstudio/$block/ does not exist. Run `composer design -- --apply` for a stub, or write it.";
+		}
+	}
+	$section = static fn ( string $block ): bool => $own( $block ) && ! in_array( $block, $frame, true );
+	$pages   = [];
 	foreach ( (array) get( $seed, 'pages' ) as $page ) {
 		if ( is_array( $page ) ) {
 			$pages[ str( $page, 'slug' ) ] = $page;
@@ -1223,10 +1278,10 @@ function site_problems( array $seed, array $site ): array {
 			continue;
 		}
 		$page = $pages[ $slug ] ?? [];
-		if ( ! array_filter( $placed, $own ) && '' === str( $page, 'plain' ) ) {
-			$out[] = "pages/$slug has no section from a block of this site's. Design one for it, place one from the home page where it fits, or give the page `plain` in design.json with the reason (a contact page: an address and a link).";
+		if ( ! array_filter( $placed, $section ) && '' === str( $page, 'plain' ) ) {
+			$out[] = "pages/$slug has no section from a block of this site's" . ( $frame ? ' (its title and text column are on every page, so they do not count)' : '' ) . ". Design one for it, place one from the home page where it fits, or give the page `plain` in design.json with the reason (a contact page: an address and a link).";
 		}
-		$shared = array_values( array_intersect( array_filter( $placed, $own ), array_values( $entries ) ) );
+		$shared = array_values( array_intersect( array_filter( $placed, $section ), array_values( $entries ) ) );
 		if ( $shared && '' === str( $page, 'shares' ) ) {
 			$out[] = "pages/$slug places " . implode( ', ', $shared ) . ', also on the home page. Give the page `shares` in design.json: one sentence on why it fits this page.';
 		}
@@ -1409,6 +1464,9 @@ function cautions( array $seed ): array {
 	$last    = is_array( $entries ) && [] !== $entries ? end( $entries ) : null;
 	if ( is_array( $last ) && 'cta' === str( $last, 'block' ) && 'statement' === str( $seed, 'footer.layout' ) ) {
 		$out[] = 'The home page ends on a cta band and the footer is "statement", which is a closing ask of its own: the page asks twice in a row. Use a compact or columns footer, or end home on another section.';
+	}
+	if ( 'set' === str( $seed, 'status' ) && null === get( $seed, 'site.contact' ) ) {
+		$out[] = 'site.contact is not set, so no page can say how to reach the business. Ask the owner how people get in touch (email, phone, form, address), or set the method to "none" and say why in the assumptions.';
 	}
 	return $out;
 }
