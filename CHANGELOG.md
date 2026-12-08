@@ -79,7 +79,7 @@ for the page frame and the contact field, PHPCS, PHPStan). Browser suite
 on a local WordPress: 96 passed, 2 skipped, and the 2 About page tests
 that failed on a page template left behind by the scratch project passed
 once it was cleared. A scratch project from `scripts/new-project.php`
-with the letterpress answers: `--apply` wrote `page-title` and
+with a sample answers file: `--apply` wrote `page-title` and
 `page-body`, scaffolded four pages inside them and listed four blocks on
 the stylebook; the pages rendered with one `<h1>` each; the first deploy
 set the title and the second left it alone; lint and PHPStan passed on
@@ -274,7 +274,7 @@ and passing the check, and the three header layouts screenshotted at
 
 ## 0.8.1
 
-The first site built on 0.8.0 (a candle maker, Crafted direction, always
+The first site built on 0.8.0 (Crafted direction, always
 dark) passed every check and looked like its own site. Building it, and an
 outside review of the result, found five problems in the boilerplate and a
 few gaps in the playbook. This release fixes them.
