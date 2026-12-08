@@ -76,6 +76,10 @@ async function checkPage( page, { path: url, status = 200, h1, text } ) {
 		parts.filter( ( el ) => getComputedStyle( el ).marginBlockStart !== '0px' || getComputedStyle( el ).marginBlockEnd !== '0px' ).map( ( el ) => el.tagName.toLowerCase() )
 	);
 	expect( gaps, 'gap between template parts' ).toEqual( [] );
+	// Nothing wider than the screen: a header that does not fold, a long
+	// word or a fixed width shows up here, most often at phone width.
+	const overflow = await page.evaluate( () => document.documentElement.scrollWidth - document.documentElement.clientWidth );
+	expect( overflow, 'the page scrolls sideways' ).toBeLessThanOrEqual( 1 );
 	await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
 	if ( h1 ) {
 		await expect( page.locator( 'h1' ) ).toHaveText( h1 );

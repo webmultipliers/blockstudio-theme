@@ -18,7 +18,9 @@ with WP-CLI; add `--path=...` elsewhere. Tested on Blockstudio 7.7.15.
 | A page's status (draft, private, published) | WordPress, after the first sync | never changes it, even with `--authoritative` |
 | Patterns in `bs-patterns/` | The files (registered in memory, never stored) | nothing to do |
 | The look (owned tokens, header and footer layouts, home story) | `design.json`, applied by `composer design -- --apply` and committed | nothing: it is already in the files the deploy ships |
-| Posts, media, users, menus, settings | The database | never touches them |
+| The site's title, on a designed site | `design.json` `site.name`, written to `scripts/deploy.json` by `composer design -- --apply` | puts it back when it differs |
+| Which page is the front page and the posts page | The files: the first sync points them at `pages/home` and `pages/blog` | sets them when unset |
+| Posts, media, users, menus, every other setting | The database | never touches them |
 
 One rule surprises people: **a sync writes a page only when its files
 changed.** Blockstudio stores a fingerprint of each page's sources and skips

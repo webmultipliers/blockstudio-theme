@@ -1,0 +1,175 @@
+<?php
+/**
+ * The theme as a tool that makes another repository: the commands run for
+ * real, on a throwaway copy, in the order an author runs them. Each
+ * assertion names the step, so a failure says where the workflow broke.
+ *
+ * @package blockstudio-theme
+ */
+
+namespace Starter\Tests;
+
+use PHPUnit\Framework\TestCase;
+
+final class LifecycleTest extends TestCase {
+
+	/** @var list<string> */
+	private array $copies = [];
+
+	protected function tearDown(): void {
+		foreach ( $this->copies as $copy ) {
+			self::remove( $copy );
+		}
+	}
+
+	/** A copy of the theme's tracked working files in a temporary folder. */
+	private function copy(): string {
+		$to = sys_get_temp_dir() . '/theme-lifecycle-' . bin2hex( random_bytes( 6 ) );
+		self::mirror( STARTER_PATH, $to );
+		$this->copies[] = $to;
+		return $to;
+	}
+
+	private static function mirror( string $from, string $to ): void {
+		mkdir( $to, 0777, true );
+		foreach ( scandir( $from ) ?: [] as $name ) {
+			if ( in_array( $name, [ '.', '..', '.git', 'vendor', 'node_modules', 'test-results', '.phpunit.cache' ], true ) ) {
+				continue;
+			}
+			if ( is_dir( "$from/$name" ) && ! is_link( "$from/$name" ) ) {
+				self::mirror( "$from/$name", "$to/$name" );
+			} elseif ( is_file( "$from/$name" ) ) {
+				copy( "$from/$name", "$to/$name" );
+			}
+		}
+	}
+
+	private static function remove( string $dir ): void {
+		foreach ( scandir( $dir ) ?: [] as $name ) {
+			if ( '.' === $name || '..' === $name ) {
+				continue;
+			}
+			is_dir( "$dir/$name" ) && ! is_link( "$dir/$name" ) ? self::remove( "$dir/$name" ) : unlink( "$dir/$name" );
+		}
+		rmdir( $dir );
+	}
+
+	/**
+	 * Run one of the theme's command-line tools in a copy.
+	 *
+	 * @return array{int, string}
+	 */
+	private static function tool( string $dir, string $command ): array {
+		$process = proc_open( 'php ' . $command, [ 1 => [ 'pipe', 'w' ], 2 => [ 'pipe', 'w' ] ], $pipes, $dir );
+		self::assertIsResource( $process );
+		$out  = stream_get_contents( $pipes[1] ) . stream_get_contents( $pipes[2] );
+		$code = proc_close( $process );
+		return [ $code, $out ];
+	}
+
+	/**
+	 * @return array<mixed>
+	 */
+	private static function json( string $file ): array {
+		return (array) json_decode( (string) file_get_contents( $file ), true );
+	}
+
+	public function test_a_new_project_is_designed_edited_and_applied_again_without_losing_work(): void {
+		$dir = $this->copy();
+
+		[ $code, $out ] = self::tool( $dir, 'scripts/new-project.php --name="Sample Studio" --slug=sample-studio-theme --ns=sample' );
+		$this->assertSame( 0, $code, "new-project: $out" );
+		$this->assertDirectoryExists( "$dir/reference/blockstudio/hero", 'new-project: the reference blocks move out of the running theme' );
+		$this->assertDirectoryDoesNotExist( "$dir/blockstudio/hero", 'new-project: no reference block stays active' );
+		$this->assertSame( hash( 'sha256', (string) file_get_contents( "$dir/pages/home/index.php" ) ), self::json( "$dir/design.json" )['scaffold']['home'] ?? '', 'new-project: design.json names the home page it left' );
+
+		$answers = [
+			'site'      => [
+				'name'    => 'Sample Studio',
+				'business' => 'A made-up studio for this test.',
+				'action'  => [ 'label' => 'Get in touch', 'url' => '/about/' ],
+				'contact' => [ 'method' => 'email', 'value' => 'hello@sample.example' ],
+			],
+			'direction' => [ 'name' => 'editorial', 'why' => 'A test.' ],
+			'concept'   => [
+				'idea'  => 'A sample card.',
+				'moves' => [
+					[ 'what' => 'A card for a header', 'where' => 'header', 'block' => 'card-top' ],
+					[ 'what' => 'A card for an opening', 'where' => 'home#open', 'block' => 'card-opening' ],
+					[ 'what' => 'A list of cards', 'where' => 'home#work', 'block' => 'card-list' ],
+				],
+			],
+			'palette'   => [ 'primary' => '#1f4d36' ],
+			'header'    => [ 'block' => 'card-top', 'action' => true ],
+			'footer'    => [ 'block' => 'card-foot' ],
+			'reuse'     => [ 'faq' => 'Plain questions; the disclosure fits as it is.' ],
+			'home'      => [
+				'entries' => [
+					[ 'id' => 'open', 'block' => 'card-opening', 'job' => 'Says what the studio makes.' ],
+					[ 'id' => 'work', 'block' => 'card-list', 'job' => 'Shows the kinds of work.' ],
+					[ 'id' => 'questions', 'block' => 'faq', 'job' => 'Answers what people ask first.' ],
+				],
+			],
+			'pages'     => [
+				[ 'slug' => 'about', 'title' => 'About', 'purpose' => 'Who runs the studio', 'plain' => 'A few paragraphs.' ],
+			],
+		];
+		file_put_contents( "$dir/answers.json", (string) json_encode( $answers ) );
+
+		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --answers=answers.json --apply' );
+		$this->assertSame( 0, $code, "first apply: $out" );
+		$home = (string) file_get_contents( "$dir/pages/home/index.php" );
+		$this->assertStringContainsString( '<bs:sample-card-opening', $home, 'first apply: a fresh project\'s home page is scaffolded from the seed' );
+		$this->assertStringNotContainsString( 'sample-hero', $home, 'first apply: no reference-only block is placed' );
+		$this->assertDirectoryExists( "$dir/blockstudio/faq", 'first apply: a reused block comes back' );
+		$this->assertDirectoryDoesNotExist( "$dir/blockstudio/hero", 'first apply: a block that is not reused stays in reference/' );
+		$this->assertFileExists( "$dir/blockstudio/card-list/index.php", 'first apply: a stub for each block the seed names' );
+		$this->assertStringContainsString( '<bs:sample-page-title', (string) file_get_contents( "$dir/pages/about/index.php" ), 'first apply: inner pages stand in the page frame' );
+		$this->assertArrayNotHasKey( 'scaffold', self::json( "$dir/design.json" ), 'first apply: leave to replace the home page is used once' );
+		$this->assertSame( [ 'site_title' => 'Sample Studio' ], self::json( "$dir/scripts/deploy.json" ), 'first apply: the deploy gets the site title in a file the zip carries' );
+
+		$authored = "<bs:sample-card-opening />\n<bs:sample-card-list />\n<bs:sample-faq heading=\"What people ask\" />\n";
+		file_put_contents( "$dir/pages/home/index.php", $authored );
+		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --apply' );
+		$this->assertSame( 0, $code, "second apply: $out" );
+		$this->assertSame( $authored, (string) file_get_contents( "$dir/pages/home/index.php" ), 'second apply: an edited home page is kept byte for byte' );
+	}
+
+	public function test_a_new_projects_home_page_edited_before_the_design_is_kept(): void {
+		$dir = $this->copy();
+		self::tool( $dir, 'scripts/new-project.php --name="Sample Studio" --slug=sample-studio-theme --ns=sample' );
+		$seed                      = self::json( "$dir/design.json" );
+		$edited                    = file_get_contents( "$dir/pages/home/index.php" ) . "<p>Written before the design step.</p>\n";
+		file_put_contents( "$dir/pages/home/index.php", $edited );
+		$seed['status']            = 'adopted';
+		$seed['direction']['name'] = 'editorial';
+		$seed['palette']           = [ 'primary' => '#1f4d36' ];
+		$seed['home']['entries']   = [ [ 'block' => 'hero', 'job' => 'Opens.' ] ];
+		file_put_contents( "$dir/design.json", (string) json_encode( $seed ) );
+
+		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --apply' );
+		$this->assertSame( 0, $code, "apply: $out" );
+		$this->assertSame( $edited, (string) file_get_contents( "$dir/pages/home/index.php" ), 'apply: a home page that is no longer the file the project started with is kept' );
+	}
+
+	public function test_an_adopted_themes_home_page_is_never_scaffolded_over(): void {
+		$dir  = $this->copy();
+		$home = str_replace( 'heading="', 'heading="Authored: ', (string) file_get_contents( "$dir/pages/home/index.php" ) );
+		file_put_contents( "$dir/pages/home/index.php", $home );
+		unlink( "$dir/design.json" );
+
+		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --adopt' );
+		$this->assertSame( 0, $code, "adopt: $out" );
+		$seed                      = self::json( "$dir/design.json" );
+		$seed['direction']['name'] = 'quiet';
+		foreach ( $seed['home']['entries'] as $i => $entry ) {
+			$seed['home']['entries'][ $i ]['job'] = 'A job for section ' . $i . '.';
+		}
+		file_put_contents( "$dir/design.json", (string) json_encode( $seed ) );
+
+		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --apply' );
+		$this->assertSame( 0, $code, "apply: $out" );
+		$this->assertSame( $home, (string) file_get_contents( "$dir/pages/home/index.php" ), 'apply: an adopted theme keeps the home page its author wrote, same sections as the boilerplate or not' );
+		$this->assertFileDoesNotExist( "$dir/scripts/deploy.json", 'apply: an adopted theme keeps the title it has' );
+	}
+}

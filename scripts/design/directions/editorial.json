@@ -9,9 +9,7 @@
 		"rhythm": { "density": "airy", "content": "40rem", "wide": "76rem" },
 		"shape": { "radius": "square", "shadow": "none" },
 		"motif": "lines",
-		"header": { "layout": "centred", "action": false },
-		"footer": { "layout": "columns" },
-		"hero": "statement",
+		"header": { "action": false },
 		"home": { "arc": "story" },
 		"voice": "Measured and specific. Full sentences, concrete nouns, no exclamation marks."
 	}

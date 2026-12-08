@@ -30,10 +30,12 @@
  * the parts; it brings back from reference/ the reference blocks the seed's
  * `reuse` names; it writes a stub for each block the seed names that does
  * not exist yet, the two that frame every inner page (`inner.title`,
- * `inner.body`) included; it scaffolds the home page and missing pages only
- * while they are still the boilerplate's, and never rewrites a page after
- * that; it lists the site's blocks on the stylebook page, once.
- * scripts/post-deploy.sh sets the site's title from `site.name`.
+ * `inner.body`) included; it creates missing pages, and scaffolds the home
+ * page only in a new project whose home page is still, byte for byte, the
+ * file scripts/new-project.php left (design.json `scaffold.home` holds its
+ * hash until then). It never writes over a page anyone has edited; it lists the site's blocks on the stylebook page, once.
+ * It writes scripts/deploy.json, the one value the deploy takes from the
+ * seed (the site's title), because design.json is not in the release zip.
  * scripts/check.php fails when the theme and the seed disagree; the fix is to
  * change the seed and apply it again.
  *
@@ -443,12 +445,19 @@ if ( isset( $opts['sketch'] ) ) {
 	exit( 0 );
 }
 
+// The hash of the home page a new project started with, carried from the
+// seed that is about to be rewritten into the one that replaces it.
+$scaffold_home = is_file( "$root/design.json" ) ? Design\str( starter_design_read( "$root/design.json" ), 'scaffold.home' ) : '';
+
 if ( isset( $opts['answers'] ) ) {
 	$answers = starter_design_read( starter_design_path( (string) $opts['answers'] ) );
 	if ( '' === Design\str( $answers, 'direction.name' ) ) {
 		starter_design_fail( "The answers file names no direction.name. Run `composer design -- --directions`, propose two to the owner, and use the one they pick.\n" );
 	}
 	$seed = starter_design_seed( $answers, $directions, $arcs );
+	if ( '' !== $scaffold_home ) {
+		$seed['scaffold'] = [ 'home' => $scaffold_home ];
+	}
 	file_put_contents( "$root/design.json", Design\json( $seed ) . "\n" );
 	echo "Wrote design.json.\n";
 } elseif ( isset( $opts['apply'] ) ) {
@@ -557,6 +566,9 @@ if ( isset( $opts['answers'] ) ) {
 	$answers['assumptions']     = $guessed;
 
 	$seed = starter_design_seed( $answers, $directions, $arcs );
+	if ( '' !== $scaffold_home ) {
+		$seed['scaffold'] = [ 'home' => $scaffold_home ];
+	}
 	file_put_contents( "$root/design.json", Design\json( $seed ) . "\n" );
 	echo "\nWrote design.json.\n";
 }
@@ -604,6 +616,12 @@ foreach ( array_unique( Design\fonts( $seed ) ) as $font ) {
 	}
 }
 echo "Copied fonts: " . implode( ', ', array_unique( array_diff( Design\fonts( $seed ), [ 'system' ] ) ) ) . ". Run `composer design -- --prune` to delete the ones no longer used.\n";
+
+// 2b. What the deploy needs from the seed, in a file the release zip
+// carries (design.json is the brief and stays out of it): the site's title.
+if ( 'set' === Design\str( $seed, 'status' ) && '' !== Design\str( $seed, 'site.name' ) ) {
+	file_put_contents( "$root/scripts/deploy.json", Design\json( [ 'site_title' => Design\str( $seed, 'site.name' ) ] ) . "\n" );
+}
 
 // 3. tailwind.css follows theme.json.
 file_put_contents( "$root/tailwind.css", Starter\Tokens\stylesheet( Starter\Tokens\read( "$root/theme.json" ) ) );
@@ -746,7 +764,10 @@ foreach ( $named as $block => $job ) {
 	$todo[] = "Design blockstudio/$block/: $job";
 }
 
-// 7. The home page: scaffolded once, while it is still the boilerplate's.
+// 7. The home page: scaffolded once, in a new project, while the file is
+// exactly the one the project started with. A page with the boilerplate's
+// sections in the boilerplate's order can still be a page someone wrote, so
+// its structure never gives leave to write over it.
 
 /** Text safe inside a double-quoted attribute. */
 function starter_design_attr( string $text ): string {
@@ -842,10 +863,10 @@ function starter_design_section( array $entry, array $seed, string $ns, string $
 	}
 }
 
-$baseline   = is_file( "$root/docs/baseline/boilerplate.json" ) ? starter_design_read( "$root/docs/baseline/boilerplate.json" ) : [];
-$home_file  = "$root/pages/home/index.php";
-$home_story = Design\fingerprint( [], Design\story( (string) @file_get_contents( $home_file ), $ns, "$root/bs-patterns" ) )['home'];
-if ( ! $is_starter && ( ! is_file( $home_file ) || $home_story === ( $baseline['home'] ?? null ) ) ) {
+$home_file     = "$root/pages/home/index.php";
+$scaffold_home = Design\str( $seed, 'scaffold.home' );
+$home_untouched = is_file( $home_file ) && '' !== $scaffold_home && hash_equals( $scaffold_home, hash( 'sha256', (string) file_get_contents( $home_file ) ) );
+if ( $designed && ( ! is_file( $home_file ) || $home_untouched ) ) {
 	$sections = [];
 	$tones    = [ 'base', 'surface' ];
 	foreach ( (array) Design\get( $seed, 'home.entries' ) as $i => $entry ) {
@@ -861,7 +882,12 @@ if ( ! $is_starter && ( ! is_file( $home_file ) || $home_story === ( $baseline['
 	file_put_contents( $home_file, implode( "\n", $sections ) . "\n" );
 	echo "Scaffolded pages/home/index.php from the home story. Replace every [write: ...].\n";
 } elseif ( ! $is_starter ) {
-	echo "pages/home/index.php is already this site's; left as it is. The check compares its sections to the seed.\n";
+	echo "pages/home/index.php has been edited, or is an existing site's; left as it is. The check compares its sections to the seed: change the page and the seed together.\n";
+}
+if ( isset( $seed['scaffold'] ) ) {
+	// Used once. From here on the home page is the site's.
+	unset( $seed['scaffold'] );
+	file_put_contents( "$root/design.json", Design\json( $seed ) . "\n" );
 }
 
 // 8. Pages the seed names that do not exist yet.

@@ -46,6 +46,7 @@ final class DesignTest extends TestCase {
 		return Design\resolve(
 			[
 				'status'    => 'set',
+				'site'      => [ 'contact' => [ 'method' => 'none' ] ],
 				'direction' => [ 'name' => $direction ],
 				'palette'   => [ 'primary' => $primary ],
 			],
@@ -283,13 +284,14 @@ final class DesignTest extends TestCase {
 		$this->assertStringContainsString( 'inner.body is "masthead", which is the header or footer block', $problems );
 	}
 
-	public function test_contact_is_a_known_method_with_a_value_and_missing_is_a_caution(): void {
+	public function test_a_designed_site_says_how_people_reach_it(): void {
 		$seed       = self::designed();
 		$directions = [ 'editorial' => self::read( 'scripts/design/directions/editorial.json' ) ];
 		$catalogue  = self::read( 'scripts/design/fonts.json' );
 		$about      = static fn ( array $seed ): string => implode( "\n", array_filter( Design\problems( Design\resolve( $seed, $directions ), $directions, $catalogue ), static fn ( string $p ): bool => str_contains( $p, 'site.contact' ) ) );
 
-		$this->assertCount( 1, array_filter( Design\cautions( $seed ), static fn ( string $c ): bool => str_contains( $c, 'site.contact is not set' ) ) );
+		unset( $seed['site']['contact'] );
+		$this->assertStringContainsString( 'site.contact is missing', $about( $seed ), 'A designed site says how people reach it, or that they do not.' );
 
 		$seed['site']['contact'] = [ 'method' => 'pigeon' ];
 		$this->assertStringContainsString( 'site.contact.method is "pigeon"', $about( $seed ) );
@@ -299,13 +301,11 @@ final class DesignTest extends TestCase {
 		$this->assertSame( '', $about( $seed ) );
 		$seed['site']['contact'] = [ 'method' => 'email', 'value' => 'studio@example.com' ];
 		$this->assertSame( '', $about( $seed ) );
-		$this->assertSame( [], array_filter( Design\cautions( $seed ), static fn ( string $c ): bool => str_contains( $c, 'site.contact' ) ) );
 	}
 
 	public function test_a_closing_cta_above_a_statement_footer_is_a_caution(): void {
 		$seed                    = self::seed( 'bold', '#111111' );
 		$seed['home']['entries'] = [ [ 'block' => 'hero', 'job' => 'a' ], [ 'block' => 'cta', 'job' => 'b' ] ];
-		$seed['site']['contact'] = [ 'method' => 'none' ];
 
 		$seed['footer']['layout'] = 'statement';
 		$this->assertCount( 1, Design\cautions( $seed ) );
@@ -530,6 +530,21 @@ final class DesignTest extends TestCase {
 		$this->assertStringContainsString( 'url("../../scripts/design/fonts/newsreader/newsreader-latin-variable-normal.woff2")', $css );
 		$this->assertStringContainsString( '--wp--preset--spacing--', $css );
 		$this->assertStringContainsString( '.dark {', $css );
+	}
+
+	public function test_a_sketch_shows_fluid_sizes_as_the_site_will(): void {
+		$theme = Design\apply( self::read( 'theme.json' ), Design\tokens( self::designed(), self::read( 'scripts/design/fonts.json' ) ) );
+		$css   = Design\sketch_css( $theme, '../../scripts/design/fonts' );
+
+		foreach ( (array) Design\get( $theme, 'settings.typography.fontSizes' ) as $size ) {
+			$name = '--wp--preset--font-size--' . \Starter\Tokens\kebab( (string) $size['slug'] );
+			if ( is_array( $size['fluid'] ?? null ) && $size['fluid']['min'] !== $size['fluid']['max'] ) {
+				$this->assertStringContainsString( "$name: clamp({$size['fluid']['min']}, calc({$size['fluid']['min']} + (100vw - 20rem) * ", $css, (string) $size['slug'] );
+				$this->assertMatchesRegularExpression( '/' . preg_quote( $name, '/' ) . ': clamp\([^;]+, ' . preg_quote( (string) $size['fluid']['max'], '/' ) . '\);/', $css );
+			} else {
+				$this->assertStringContainsString( "$name: {$size['size']};", $css, (string) $size['slug'] );
+			}
+		}
 	}
 
 	/**

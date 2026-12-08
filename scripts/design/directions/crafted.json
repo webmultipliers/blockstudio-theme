@@ -9,9 +9,7 @@
 		"rhythm": { "density": "even", "content": "42rem", "wide": "72rem" },
 		"shape": { "radius": "round", "shadow": "soft" },
 		"motif": "waves",
-		"header": { "layout": "bar", "action": true },
-		"footer": { "layout": "columns" },
-		"hero": "split",
+		"header": { "action": true },
 		"home": { "arc": "showcase" },
 		"voice": "Warm and specific, about things you can taste, touch or visit. Names, places and materials, not adjectives."
 	}

@@ -9,9 +9,7 @@
 		"rhythm": { "density": "dense", "content": "46rem", "wide": "80rem" },
 		"shape": { "radius": "square", "shadow": "hard" },
 		"motif": "grid",
-		"header": { "layout": "bar", "action": true },
-		"footer": { "layout": "statement" },
-		"hero": "statement",
+		"header": { "action": true },
 		"home": { "arc": "direct" },
 		"voice": "Short, direct, confident. Verbs first. One idea per sentence."
 	}

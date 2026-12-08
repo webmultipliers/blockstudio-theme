@@ -4,6 +4,87 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.9.7
+
+From a third outside review of the design tools. Four small things it
+found that were true; its larger proposals (how palettes are derived,
+more fonts, page shells) are the owner's choices and are not in this
+version.
+
+- **A sketch shows type at the size the site will.** `--sketch` wrote
+  each font size at its desktop value, so a proposal looked at on a phone
+  had its largest headings up to two-thirds too large, and the owner chose between
+  proposals on a picture the build would not match. Fluid sizes are now
+  written as the `clamp()` WordPress prints (smallest at 320px, largest
+  at 1600px).
+- **Every page is checked for sideways scroll.** `checkPage()` fails a
+  page wider than its window, at desktop and phone width. Nothing else
+  in the suite notices a header that does not fold or a fixed width
+  (`docs/lessons.md`).
+- **Directions no longer name layouts of the reference blocks.** Each
+  direction file carried a header layout, a footer layout and a hero
+  layout that a designed site's seed dropped at once. They read as a
+  recommendation for the reference header and hero, which a site does
+  not use, so they are gone. A direction is type, colour, rhythm and
+  shape.
+- **`docs/methods.md` says which spacing is which.** Rhythm tokens
+  between things, Tailwind's numbers only for small fixed sizes inside
+  one control. Tailwind's spacing scale stays on purpose: the theme's
+  own controls use it.
+
+No visual change to the demo site. Checked: `composer check` (87 unit
+tests, one new for the sketch sizes), and the browser suite on a local
+install with the new assertion (98 passed, 2 skipped).
+
+## 0.9.6
+
+From a second outside review, which ran the tools the way an author does.
+Three commands reported success when they had lost work or could not
+know the result.
+
+- **`composer design -- --apply` never writes over a home page someone
+  edited.** It decided the home page was still the boilerplate's by its
+  sections and their order, so a page with one heading changed, in a
+  theme that was then adopted and applied, came back as placeholders. It
+  now scaffolds the home page only in a new project, only while the file
+  is byte for byte the one `scripts/new-project.php` left (design.json
+  holds its hash until the first apply), and never in an adopted theme.
+- **A site installed from the release zip gets its title.** The deploy
+  read the title from `design.json`, which the zip leaves out. `--apply`
+  now writes it to `scripts/deploy.json`, which the zip carries, and the
+  check fails a designed site whose file disagrees with its seed.
+- **The deploy does not call an unknown result done.**
+  `scripts/post-deploy.sh` counted zero changes when the sync printed
+  something that was not its report, and treated a failed settings lookup
+  as "prerendering off". It now checks every stage and stops with the
+  stage named and what had already been written. The failure message no
+  longer promises that nothing changed.
+- **The tools are tested by running them.** `tests/php/LifecycleTest.php`
+  runs new project, apply, edit and apply again on a throwaway copy, and
+  an adopted theme; `tests/php/DeployTest.php` runs the deploy against a
+  stand-in for WP-CLI. Both fail on 0.9.5.
+- **A designed site says how people reach it.** `site.contact` was a
+  warning; a seed without it can no longer be applied (`none` is an
+  answer). The playbook adds one browser test of the site's main task,
+  followed from the home page on a phone.
+- **A light-only site passes the theme's tests.** Two tests expected a
+  dark page after a visitor chose dark, which a site with one palette
+  never shows. They keep their other assertions for every scheme.
+- **Proposals and page length (playbook).** The two proposals use the
+  same headline, action and evidence, and each says what a visitor sees
+  first and why it helps. A section is proposed only with the owner's
+  fact that supports it; an arc is a list of questions, not a count.
+- `docs/runbook.md` lists the site's title and the front page among what
+  a deploy sets.
+
+Not taken from the review: building and testing the release zip in CI
+before publishing, and a second WordPress version in CI. Both add a job
+to every run for cases the two new tests now cover without WordPress.
+
+Checked: `composer check` (86 unit tests, PHPCS, PHPStan). The new tests
+fail on the old scripts (7 failures) and pass on the new. Browser suite
+on a local WordPress: 98 passed, 2 skipped.
+
 ## 0.9.5
 
 - **The stylebook list leaves out the home page's opening.** 0.9.3 listed

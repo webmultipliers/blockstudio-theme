@@ -361,6 +361,15 @@ if ( ! is_file( $seed_file ) ) {
 	if ( ! $problems ) {
 		$set = 'set' === Starter\Design\str( $seed, 'status' );
 
+		// The deploy reads the site's title from a file the release zip
+		// carries; design.json is not in the zip.
+		if ( $set ) {
+			$deploy = is_file( "$root/scripts/deploy.json" ) ? (array) $json( "$root/scripts/deploy.json" ) : [];
+			if ( ( $deploy['site_title'] ?? null ) !== Starter\Design\str( $seed, 'site.name' ) ) {
+				$fail( "$root/scripts/deploy.json", 'does not carry design.json\'s site.name as "site_title", so a deploy would not set the site\'s title. Run `composer design -- --apply`.' );
+			}
+		}
+
 		// The seed owns these theme.json paths; a hand edit to one is drift.
 		foreach ( Starter\Design\drift( $theme, Starter\Design\tokens( $seed, $catalogue ) ) as $path ) {
 			$fail( "$root/theme.json", "settings.$path is not what design.json produces. The seed owns it: change design.json and run `composer design -- --apply`." );
