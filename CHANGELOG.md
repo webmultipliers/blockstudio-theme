@@ -24,8 +24,14 @@ bear out.
   boilerplate made the build work around. 0.9.3 came from exactly that
   list.
 
+- **The stylebook list leaves out the home page's opening.** 0.9.3 listed
+  every block the seed names on `pages/stylebook`. The opening carries
+  the home page's `<h1>`, so the stylebook had two and
+  `tests/theme.spec.js` failed on it. `--apply` no longer lists it.
+
 Checked: `composer check`; a scratch project's `--sketch` output opened
-in a browser with its fonts and colours applied and no console errors.
+in a browser with its fonts and colours applied and no console errors; on a scratch
+project the stylebook test passed once the opening was off the list.
 
 ## 0.9.3
 

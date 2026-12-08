@@ -906,10 +906,13 @@ foreach ( (array) Design\get( $seed, 'pages' ) as $page ) {
 $stylebook_file = "$root/pages/stylebook/index.php";
 $stylebook      = $designed && is_file( $stylebook_file ) ? (string) file_get_contents( $stylebook_file ) : '';
 if ( '' !== $stylebook && ! str_contains( $stylebook, "$ns-stylebook-site" ) ) {
-	$shown = [];
+	// The home page's opening carries that page's h1; on the stylebook it
+	// would be a second one beside the page's title.
+	$opening = Design\str( (array) ( array_values( (array) Design\get( $seed, 'home.entries' ) )[0] ?? [] ), 'block' );
+	$shown   = [];
 	foreach ( array_keys( $named ) as $block ) {
 		$block = (string) $block;
-		if ( ! in_array( $block, [ $header_block, $footer_block, $inner_title, $inner_body ], true ) && ! in_array( $block, Design\STRUCTURAL, true ) && ! in_array( $block, Design\REFERENCE, true ) && ! in_array( $block, $shown, true ) && is_dir( "$root/blockstudio/$block" ) ) {
+		if ( ! in_array( $block, [ $header_block, $footer_block, $inner_title, $inner_body, $opening ], true ) && ! in_array( $block, Design\STRUCTURAL, true ) && ! in_array( $block, Design\REFERENCE, true ) && ! in_array( $block, $shown, true ) && is_dir( "$root/blockstudio/$block" ) ) {
 			$shown[] = $block;
 		}
 	}
