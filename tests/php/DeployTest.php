@@ -19,6 +19,8 @@ final class DeployTest extends TestCase {
 		$this->dir = sys_get_temp_dir() . '/theme-deploy-' . bin2hex( random_bytes( 6 ) );
 		mkdir( $this->dir );
 		// A stand-in `wp`: answers each command from the environment and logs it.
+		// Written for the bash 3.2 that macOS ships as well as a current one: no
+		// braces inside a ${VAR:-default}, which the two read differently.
 		file_put_contents(
 			$this->dir . '/wp',
 			<<<'SH'
@@ -28,7 +30,7 @@ final class DeployTest extends TestCase {
 				"bs pages sync"*) printf '%s' "$SYNC_REPORT"; exit "${SYNC_EXIT:-0}" ;;
 				"eval echo class_exists"*) [ "${PRERENDER:-off}" = "fail" ] && exit 1; printf '%s' "${PRERENDER:-off}" ;;
 				"eval echo wp_specialchars_decode"*) printf '%s' "Installer's title" ;;
-				"bs prerender warm"*) printf '%s' "${WARM_REPORT:-{\"warmed\":0\}}" ;;
+				"bs prerender warm"*) if [ -n "${WARM_REPORT:-}" ]; then printf '%s' "$WARM_REPORT"; else printf '%s' '{"warmed":0}'; fi ;;
 			esac
 			SH
 		);

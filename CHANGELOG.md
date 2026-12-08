@@ -4,6 +4,52 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.10.1
+
+What the first site built on 0.10.0 showed. It read as its own site: its
+own header, type, drawn art and voice, and it matched the sketch the
+owner picked. What still looked familiar was the layout, and that came
+from these instructions, so they change. Its tooling failures were the
+boilerplate's, so those are fixed.
+
+- **The layout is decided per site.** Methods, section 7, taught one
+  arrangement for every block (a full-width ground with a centred
+  column), and every block of the site used it: a stack of identical
+  bands with a heading at the top left. It is now one arrangement among
+  others, used where it is the concept's. The playbook asks each
+  proposal for at least one move about how the page is laid out, drawn
+  in the sketch, and for the headline and the concept's object to share
+  the opening's first screen at both widths; step 5 adds a look at the
+  page with the words blurred. The sketch file `--sketch` starts says the
+  same.
+- **Content once, shown once.** A summary placed on the home page and
+  again at the top of the page that covers it in full had the same steps
+  said three times on one page. Methods, section 8: the full page shows
+  the full version, and the summary links to it.
+- **A page's words are in the page.** The site's home page was four bare
+  block tags with every word in `block.json` defaults, out of reach of
+  the `[write: ...]` check and of whoever edits `pages/`. Playbook step 7
+  and methods section 2: defaults are for content two pages share.
+- **`composer test` passes in a project.** Five tests failed in the site:
+  two read the project's own theme.json and expected the demo's colours,
+  dark palette and font; the lifecycle tests ran `new-project.php` on a
+  theme that was already a project; and the stand-in for WP-CLI used a
+  default value that the bash macOS ships reads differently. The design
+  tests now lay known values over theme.json, the lifecycle tests skip
+  outside the boilerplate (with the reason), and the stand-in avoids the
+  construct.
+- **`npm run lighthouse` measures the pages a site has.** It crashed on a
+  site without the test fixtures, reading timings from a 404. A page that
+  does not load is now listed as not measured, with the reason, and the
+  run fails only if nothing was measured or a measured page is over
+  budget.
+
+Checked: `composer test` passes here and in a scratch project made by
+`new-project.php` with a light-only palette, a new primary, a
+`scripts/deploy.json` and a `set` seed (61 pass, 3 skipped); Lighthouse
+run against a static server with `/fixture-comments/` missing lists it
+as not measured and measures the rest; `composer check`.
+
 ## 0.10.0
 
 The codebase had filled with opinions on what to design: seven

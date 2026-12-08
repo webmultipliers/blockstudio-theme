@@ -81,6 +81,22 @@ From it come three to six **moves**, things a visitor can see and point at
 imprint), each with the place it shows and the block that carries it.
 Type and colour serve the concept, not the other way round.
 
+A move can be an ornament (a sawn edge on a bar, a mark beside a
+heading), but ornaments alone give the familiar page in new clothes:
+full-width bands, each a centred column with its heading at the top
+left. So at least one move is about **how the page is laid out**,
+taken from the concept's object: what crosses the column, where the art
+sits against the words, what the grid is, how one section meets the
+next ("the price list runs down the left margin like a ledger";
+"each section is a card pinned at a slight angle"; "the drawing runs
+behind the headline and out of the page"). The sketch draws it, and
+the build keeps it at phone width.
+
+The opening is where the concept is seen first, so the headline and the
+concept's object share the first screen, at desktop and at phone width.
+A headline on an empty ground with the drawing in a strip below it has
+put the concept second.
+
 The two proposals are two decisions, not one page in two skins. Both use
 the same real headline, the same main action and the same piece of
 evidence from the brief, so what differs is the design. For each, say in
@@ -317,7 +333,9 @@ its own:
    (methods, section 7).
 4. Look at the home page beside the sketch the owner picked, at desktop
    and phone width. Where they differ, the page is wrong or the owner
-   hears why.
+   hears why. Then look at it with the words blurred: if every section
+   is the same band (a full-width ground, a centred column, a heading at
+   its top left) the layout move has been lost.
 
 Do not copy a reference block and rename it: the check compares markup
 (the same elements in the same order with the same classes fails). To
@@ -362,6 +380,14 @@ business name spelled the same way. Specific advice the brief did not give
 `assumptions` for the owner to confirm, like prices and hours. Replace every `[write: ...]` (the
 check fails while one is left). Each home section does the `job` the seed
 gives it.
+
+Words that belong to one page are written in that page, as the block's
+attributes or inner content, so `pages/` holds the site's words and an
+editor finds them there. A block's field defaults are for content shown
+on more than one page (methods, section 8), and otherwise only for a
+short sample in the stylebook: a page made of bare block tags whose
+words all live in `block.json` hides its copy from the check and from
+whoever edits it next.
 
 **Images.** List the photographs the owner owes in `imagery.owed` in the
 seed, each with what it should show, so the pull request can name them.
