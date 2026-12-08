@@ -119,7 +119,12 @@ same evidence are one section; a section with none is left out, or the
 material is asked for. No outline is supplied: the sections, their order
 and their number come from this business, and a home page need not walk
 a visitor down to one request. The same goes for art: say what a drawing
-explains.
+explains, and check it is one the method can draw (methods, section 9,
+"What can be drawn"). A concept whose object can only be shown as a
+likeness (the instrument, the dish, the building) shows it as a slot
+for the owner's photograph, designed and captioned, with diagrams and
+marks around it; a sketch that draws the likeness is redone before it
+is sent.
 
 Write **two** proposals for the owner, each with:
 
@@ -206,7 +211,7 @@ Write an answers file with what the owner chose, then apply it:
 	"site": { "name": "Hearth & Vine", "business": "A farm-to-table restaurant in Portland.", "action": { "label": "Book a table", "url": "/visit/" }, "contact": { "method": "phone", "value": "503 555 0142" } },
 	"concept": {
 		"idea": "Tonight's menu card, propped on the table.",
-		"stands_in": "Line drawings of the week's produce.",
+		"stands_in": "The week's harvest as a planting chart; photographs of the dishes owed.",
 		"avoids": "Dark moody food photography.",
 		"moves": [
 			{ "what": "The opening is the menu card, dated today", "where": "home#open", "block": "menu-card" },
@@ -362,8 +367,10 @@ again. Do not wrap the site's sections in the reference `section` band:
 the check counts a wrapped section as the band.
 
 **Art.** What stands in until the owner's photographs arrive is drawn
-for this site, from `concept.stands_in`. Methods, section 9, says how it
-is made and the bar it has to meet. No check measures that bar: whether
+for this site, from `concept.stands_in`, where the method can draw it,
+and is a designed slot for the photograph where it cannot. Methods,
+section 9, says how it is made, what can be drawn and the bar it has to
+meet. No check measures that bar: whether
 art is good is a judgement the owner makes at the sketch and again at
 the finished page, and the pull request shows the art in light and dark.
 Run `npm run lighthouse` with the art in place.
@@ -409,7 +416,8 @@ whoever edits it next.
 
 **Images.** List the photographs the owner owes in `imagery.owed` in the
 seed, each with what it should show, so the pull request can name them.
-Until they arrive, the site's drawn art stands in (step 5).
+Until they arrive, the site's drawn art or a slot designed for the
+photograph stands in (step 5).
 
 ### 8. Check, fix, repeat
 
