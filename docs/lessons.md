@@ -392,8 +392,8 @@ Lighthouse runs by hand before a launch.
 came out as the theme itself with a new primary colour: the same Archivo
 type, the same hero, cards, FAQ and CTA in the same order, the same header
 and footer. The playbook asked for the smallest site that passed the checks,
-the only design instruction was "set the palette", and the kit had one
-layout per block, so sameness was the cheapest correct answer every time.
+the only design instruction was "set the palette", and each block had
+one layout, so sameness was the cheapest correct answer every time.
 *Here:* a design step comes before any page (`composer design`): the owner
 picks one of two designs an agent proposes, the seed (`design.json`)
 records the layouts and the home page's story with a job per section.
@@ -466,7 +466,7 @@ and the check does not count them as a page's section. The `brand`
 component sets no type or colour and the switch takes its corners from
 the radius tokens and its type from around it. The deploy sets the site's
 title from `site.name`; `site.contact` is in the seed, asked for before
-building, and `--apply` warns while it is missing; `--apply` lists the
+building, and a seed without it is not applied; `--apply` lists the
 site's blocks on the stylebook (0.9.3).
 
 **A command that succeeds must not have deleted work, or guessed.** An
@@ -493,7 +493,7 @@ deploy against a stand-in for WP-CLI (0.9.6).
 same sites used grey boxes or none, and the first instinct of an agent is a
 stock photo, which is worse: it looks like every other site and promises a
 place that isn't the business's. *Here:* no stock photos; an empty slot is
-`starter/placeholder`, the palette and the seed's motif, with a label
+`starter/placeholder`, the palette and theme.json's motif, with a label
 saying what the real image should show, and the owed images are listed in
 the seed for the owner.
 
