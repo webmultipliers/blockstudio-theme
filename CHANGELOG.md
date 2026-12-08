@@ -4,6 +4,29 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.9.4
+
+Three small things from an outside review that two rounds of proposals
+bear out.
+
+- **A sketch file that is ready to draw in.** `composer design --
+  --sketch` wrote an empty HTML file, and each proposal began by typing
+  the same lines. It now starts with short names for the tokens
+  (`--ink`, `--primary`, `--display`, `--m`), a reset, and the concept's
+  moves as comments. Nothing in it decides a look. An existing sketch
+  file is still left alone.
+- **Sketches are compared like for like.** The playbook says both
+  sketches are shot at the same two widths, and every move that is in the
+  header or on the home page is drawn in its sketch. A written rule:
+  no script can read a drawing.
+- **The report says what was hard.** The playbook's list for the pull
+  request gains the moves that were difficult to build and anything the
+  boilerplate made the build work around. 0.9.3 came from exactly that
+  list.
+
+Checked: `composer check`; a scratch project's `--sketch` output opened
+in a browser with its fonts and colours applied and no console errors.
+
 ## 0.9.3
 
 What the first site built with its own blocks throughout found in the
