@@ -532,6 +532,21 @@ final class DesignTest extends TestCase {
 		$this->assertStringContainsString( '.dark {', $css );
 	}
 
+	public function test_a_sketch_shows_fluid_sizes_as_the_site_will(): void {
+		$theme = Design\apply( self::read( 'theme.json' ), Design\tokens( self::designed(), self::read( 'scripts/design/fonts.json' ) ) );
+		$css   = Design\sketch_css( $theme, '../../scripts/design/fonts' );
+
+		foreach ( (array) Design\get( $theme, 'settings.typography.fontSizes' ) as $size ) {
+			$name = '--wp--preset--font-size--' . \Starter\Tokens\kebab( (string) $size['slug'] );
+			if ( is_array( $size['fluid'] ?? null ) && $size['fluid']['min'] !== $size['fluid']['max'] ) {
+				$this->assertStringContainsString( "$name: clamp({$size['fluid']['min']}, calc({$size['fluid']['min']} + (100vw - 20rem) * ", $css, (string) $size['slug'] );
+				$this->assertMatchesRegularExpression( '/' . preg_quote( $name, '/' ) . ': clamp\([^;]+, ' . preg_quote( (string) $size['fluid']['max'], '/' ) . '\);/', $css );
+			} else {
+				$this->assertStringContainsString( "$name: {$size['size']};", $css, (string) $size['slug'] );
+			}
+		}
+	}
+
 	/**
 	 * A reference block's template, wherever this project keeps it.
 	 */

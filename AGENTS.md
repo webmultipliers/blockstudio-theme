@@ -273,7 +273,7 @@ desktop and phone width, and an empty PHP error log. The browser checks are
 two files:
 
 - `tests/theme.spec.js`: the theme on any site. Every template (no PHP
-  errors, Tailwind compiled, landmarks, axe WCAG 2.2 AA), comments, sticky,
+  errors, Tailwind compiled, landmarks, no sideways scroll, axe WCAG 2.2 AA), comments, sticky,
   protected and comments-closed posts, the dark scheme, the header (a
   named nav, a folded menu that opens and closes on Escape, the action
   on screen on phones, links without JavaScript; it knows the header by

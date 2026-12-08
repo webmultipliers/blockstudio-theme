@@ -299,6 +299,13 @@ upright face.
 gets a pause control, and reduced motion is respected (WCAG 2.2.2).
 *Here:* `blockstudio/global/global-styles.css` honours reduced motion.
 
+**A page that scrolls sideways passes everything else.** A header whose
+links did not fold at phone width, and a proposal sketch whose heading was
+set at its desktop size, were both wider than the screen; axe, the
+landmarks and the PHP log had nothing to say about either. *Here:*
+`checkPage()` fails a page wider than its window, at both widths, and a
+sketch's stylesheet writes fluid sizes as the site will print them.
+
 **Copy states facts.** No invented social proof, no player or customer counts
 until there is a source, no filler.
 

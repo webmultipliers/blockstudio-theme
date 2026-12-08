@@ -1,6 +1,6 @@
 {
 	"title": "Quiet",
-	"summary": "Calm and spare: one light sans, a gentle scale, a narrow column, lots of air, a minimal header and almost no ornament.",
+	"summary": "Calm and spare: one light sans, a gentle scale, a narrow column, lots of air and almost no ornament.",
 	"suits": "Practitioners, consultants, clinics, law and finance firms, anyone whose clients want calm.",
 	"cta_tone": "contrast",
 	"defaults": {
@@ -9,9 +9,7 @@
 		"rhythm": { "density": "airy", "content": "38rem", "wide": "64rem" },
 		"shape": { "radius": "soft", "shadow": "none" },
 		"motif": "none",
-		"header": { "layout": "minimal", "action": false },
-		"footer": { "layout": "compact" },
-		"hero": "statement",
+		"header": { "action": false },
 		"home": { "arc": "direct" },
 		"voice": "Clear and calm. Plain words, short paragraphs, no promises of outcomes."
 	}

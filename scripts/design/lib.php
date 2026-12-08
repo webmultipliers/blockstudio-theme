@@ -1403,6 +1403,15 @@ function sketch_css( array $theme, string $fonts ): string {
 	};
 	$add( 'color', get( $theme, 'settings.color.palette' ), 'color' );
 	$add( 'font-size', get( $theme, 'settings.typography.fontSizes' ), 'size' );
+	// A fluid size is written as WordPress prints it (min at 320px, max at
+	// 1600px), so a sketch at phone width shows the size the site will.
+	foreach ( (array) get( $theme, 'settings.typography.fontSizes' ) as $preset ) {
+		$fluid = is_array( $preset ) && is_array( $preset['fluid'] ?? null ) ? $preset['fluid'] : [];
+		if ( isset( $preset['slug'] ) && preg_match( '/^([\d.]+)rem$/', str( $fluid, 'min' ), $min ) && preg_match( '/^([\d.]+)rem$/', str( $fluid, 'max' ), $max ) && (float) $max[1] > (float) $min[1] ) {
+			$slope = rtrim( rtrim( number_format( ( (float) $max[1] - (float) $min[1] ) / 80, 5, '.', '' ), '0' ), '.' );
+			$vars[ '--wp--preset--font-size--' . \Starter\Tokens\kebab( (string) $preset['slug'] ) ] = "clamp({$min[0]}, calc({$min[0]} + (100vw - 20rem) * $slope), {$max[0]})";
+		}
+	}
 	$add( 'spacing', get( $theme, 'settings.spacing.spacingSizes' ), 'size' );
 	$add( 'shadow', get( $theme, 'settings.shadow.presets' ), 'shadow' );
 	$add( 'font-family', get( $theme, 'settings.typography.fontFamilies' ), 'fontFamily' );

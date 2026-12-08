@@ -9,9 +9,7 @@
 		"rhythm": { "density": "even", "content": "44rem", "wide": "76rem" },
 		"shape": { "radius": "soft", "shadow": "soft" },
 		"motif": "grid",
-		"header": { "layout": "bar", "action": true },
-		"footer": { "layout": "columns" },
-		"hero": "split",
+		"header": { "action": true },
 		"home": { "arc": "direct" },
 		"voice": "Precise and practical. Say what it does, what it needs and what it costs in time."
 	}

@@ -94,6 +94,11 @@ print styles:
 - The check fails a colour literal anywhere outside `theme.json`.
 - If the concept needs a value the tokens lack, add the token (through
   `design.json` when the seed owns the path), not a literal.
+- Space is the one scale Tailwind keeps: the six rhythm tokens (`gap-m`,
+  `py-xl`) set the distance between things a visitor reads as separate,
+  and Tailwind's numbers (`gap-2`, `px-3`, `h-11`) only the small fixed
+  sizes inside one control, such as a button's padding or an icon. A
+  number between sections or cards is a rhythm the seed cannot move.
 
 ## 5. Works without JavaScript
 
