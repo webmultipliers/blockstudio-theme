@@ -4,6 +4,56 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.10.0
+
+The codebase had filled with opinions on what to design: seven
+directions, six home page outlines, a library of fourteen fonts, and
+named presets for the page ground, buttons, corners, shadows and rhythm.
+Each time sites came out alike, more was added to pick from, and sites
+built from the same list shared it. All of it is gone. A site's look is
+now decided for that site, from instructions, and the tools only check.
+
+- **Removed:** `scripts/design/directions/`, `scripts/design/arcs.json`,
+  `scripts/design/fonts.json` and the font library beside it, the
+  question-and-answer mode of `composer design`, `--directions`, and
+  every derivation: palettes from one colour, sizes from a ratio, spacing
+  from a density, corners, shadows and buttons from a name. About 2,500
+  lines of code, data and their tests, and 1.3 MB of fonts.
+- **The seed holds no colour, font or size.** `design.json` is what the
+  site is about and how it is put together: the concept, the header and
+  footer blocks, the inner pages' frame, the home page's sections, the
+  pages. `theme.json` is the one place a value lives, with no second
+  copy to keep in step.
+- **A proposal carries its own tokens.** An answers file has `tokens`, in
+  theme.json's shape; `--sketch` shows them and `--answers --apply` lays
+  them over theme.json. A proposal with a name missing or a pair below
+  its contrast floor is refused whole, and nothing is written.
+- **The tools check names, not values.** theme.json must give a value to
+  every name the blocks read: nine palette roles in each scheme, the
+  contrast pairs blocks set text in, three font families with their
+  files present, six sizes, six spacing steps, four radii, two shadows.
+- **`docs/playbook.md` says how to decide.** "Decide the tokens" explains
+  what each value is for and where a choice comes from (what the
+  business already has, what the concept's object is made of), how to
+  bring in any open-licence font, and that a home page's sections and
+  their number come from the business. The "two common shapes" section,
+  which suggested a look per trade, is gone.
+
+**Existing projects.** Nothing in theme.json changes. A seed written
+before this version loses its `direction`, `palette`, `type`, `rhythm`,
+`shape` and `motif` keys on the next `composer design -- --apply`, which
+says so; the check asks for that until then. A value is changed in
+theme.json from now on, followed by `composer tokens`. An adopted theme's
+tokens are not checked.
+
+No visual change to the demo site. Checked: `composer check` (64 unit
+tests; the removed ones tested the derivations). The lifecycle test runs
+the tools on a throwaway copy: a proposal with failing contrast and one
+with no tokens are refused and write nothing, a sketch changes nothing,
+an applied proposal's tokens reach theme.json and tailwind.css, an old
+seed is cleaned on apply with theme.json byte for byte the same. The
+browser suite passes on the demo.
+
 ## 0.9.9
 
 The second half of widening what a site can be: more type, directions

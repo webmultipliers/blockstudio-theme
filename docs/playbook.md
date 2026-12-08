@@ -19,10 +19,12 @@ an opening and sections written for it.
 Never break these. Each is enforced or explained elsewhere; they are
 repeated here because a site built without them fails late and expensively.
 
-1. **`design.json` owns the look.** Palette, type, rhythm, shape, motif,
-   header, footer and the home page's sections come from the seed.
-   `composer design -- --apply` writes them; editing theme.json by hand on
-   a path the seed owns fails the check. Change the seed and apply again.
+1. **Nothing about the look comes with the theme.** There are no
+   directions, palettes, fonts or page outlines to pick from. Every
+   colour, typeface, size and section is decided for the site in front of
+   you, from its brief and its concept. `design.json` records what the
+   site is about and how it is put together (concept, header, footer, the
+   home page's sections); the check holds the theme to it.
 2. **`theme.json` is the only place a value lives.** No colour literal
    anywhere else (the check fails); no new CSS file for something a token
    or a block already does.
@@ -82,16 +84,6 @@ From it come three to six **moves**, things a visitor can see and point at
 imprint), each with the place it shows and the block that carries it.
 Type and colour serve the concept, not the other way round.
 
-```sh
-composer design -- --directions
-```
-
-prints the seven type-and-colour starting points (editorial, crafted,
-bold, quiet, technical, night, which is always dark, and print, which is
-light only), the home arcs (a list of jobs for the home page's sections,
-not of blocks: story, showcase and direct lead a visitor to one action;
-front, catalogue and notice are not funnels) and the font library.
-
 The two proposals are two decisions, not one page in two skins. Both use
 the same real headline, the same main action and the same piece of
 evidence from the brief, so what differs is the design. For each, say in
@@ -103,18 +95,20 @@ A home page is as long as what the brief can support. For each section
 you propose, name the visitor's question and the fact, object or
 instruction from the owner that answers it. Two sections resting on the
 same evidence are one section; a section with none is left out, or the
-material is asked for. An arc is a list of questions to consider, not a
-number of sections to reach. The same goes for art: say what a drawing
+material is asked for. No outline is supplied: the sections, their order
+and their number come from this business, and a home page need not walk
+a visitor down to one request. The same goes for art: say what a drawing
 explains.
 
 Write **two** proposals for the owner, each with:
 
 - the concept, what stands in for photographs, and what it avoids;
 - the moves, and the header: what it is for this site and why;
-- the direction and brand colour, and where the colour came from;
+- its tokens (below), and where each choice came from;
 - the home page as jobs, with the block you would write for each;
 - a **sketch**: `composer design -- --answers=a.json --sketch=a` writes
-  `docs/design/a.css` (this proposal's tokens and fonts) and
+  `docs/design/a.css` (this proposal's tokens and fonts; it says what is
+  missing or below its contrast floor) and
   `docs/design/a.html`, which starts with short names for the tokens, a
   reset and the concept's moves as comments. Draw the header, the opening
   and one home section in it as plain HTML, with the art; every move that
@@ -123,7 +117,57 @@ Write **two** proposals for the owner, each with:
   so two sketches sit side by side. Send the owner screenshots of both,
   taken at the same two widths (desktop and phone).
 
-Then **wait for the owner's pick.** Never choose for them, even when one
+#### Decide the tokens
+
+Each proposal carries its own `tokens`: the design's values, in
+theme.json's own shape (`settings` and `styles`), laid over theme.json
+when the proposal is applied. The boilerplate's theme.json shows the
+shape and the names; its values are the demo's, and a site keeps none of
+them by default. Decide each from the concept and the brief. Ask what
+the concept's object is made of: what colour its paper is, how its
+lettering is cut, how tightly it is set.
+
+- **Colour** (`settings.color.palette`): nine roles, a `#hex` each.
+  `base` is the page and `surface` a quiet band on it; `contrast` is the
+  text and `muted` the secondary text; `line` is rules and borders;
+  `primary` is links and the main button, with `on-primary` for words on
+  it; `accent` is the second colour, with `on-accent` for words on it.
+  Start from what the business already has (a sign, a product, a
+  material, a logo) and from the concept, not from a favourite.
+  `settings.custom.dark` holds the same nine for the dark palette and
+  `settings.custom.scheme` says how the two are used: `light-dark` (light,
+  with a switch), `light` (set `custom.dark` to `null`) or `dark` (always
+  dark on screen and in the editor; the light palette is what prints).
+  The pairs in `settings.custom.contrast` are measured: when one fails,
+  change a colour, never the floor.
+- **Type** (`settings.typography.fontFamilies`): three families, `sans`
+  (running text), `display` (headings) and `mono`. Choose the typefaces
+  this business would be set in. Any font under an open licence will do:
+  put its `.woff2` (a variable file and the Latin subset, where they
+  exist) in `assets/fonts/` with its licence file beside it, and name it
+  in the family's `fontFace` (`"src": ["file:./assets/fonts/<file>"]`). A
+  system stack needs no file. `composer design -- --prune` deletes font
+  files theme.json no longer names.
+- **Sizes** (`settings.typography.fontSizes`): six, `small`, `medium`,
+  `large`, `x-large`, `xx-large`, `huge`. Each has a `size`; the larger
+  ones a `fluid` `min` and `max` so they shrink on a phone. How far
+  `huge` is from `medium` is a decision: a poster and a ledger differ
+  here more than anywhere.
+- **Space** (`settings.spacing.spacingSizes`): six steps, `xs` to `xxl`,
+  and the two widths in `settings.layout` (`contentSize`, `wideSize`).
+- **Shape**: `settings.custom.radius` (`sm`, `md`, `lg`, `full`; `0` is
+  a value), `settings.shadow.presets` (`sm`, `md`; `none` is a value) and
+  `settings.custom.heading` (weight, case, tracking, line height).
+- **Styles**: `styles.elements.button` is every button and button-looking
+  link on the site, `styles.typography.lineHeight` the running text.
+  Change anything else in `styles` the concept needs (links, captions,
+  quotes, separators).
+
+The tool checks only that each name has a value and that the contrast
+pairs pass. Whether the values are right for this business is your
+judgement and the owner's.
+
+Then **wait for the owner's pick.**Then **wait for the owner's pick.** Never choose for them, even when one
 looks obvious. If they reject both, ask what they disliked and propose two
 more. If both are weak in your own judgement, say so and redo them before
 sending either.
@@ -135,7 +179,6 @@ Write an answers file with what the owner chose, then apply it:
 ```json
 {
 	"site": { "name": "Hearth & Vine", "business": "A farm-to-table restaurant in Portland.", "action": { "label": "Book a table", "url": "/visit/" }, "contact": { "method": "phone", "value": "503 555 0142" } },
-	"direction": { "name": "crafted", "why": "A warm serif suits a place sold on care and sourcing." },
 	"concept": {
 		"idea": "Tonight's menu card, propped on the table.",
 		"stands_in": "Line drawings of the week's produce.",
@@ -147,13 +190,19 @@ Write an answers file with what the owner chose, then apply it:
 		]
 	},
 	"voice": "Warm and specific, about food and place, never adjectives.",
-	"palette": { "primary": "#7a3b1d", "accent": "#5f7a3a" },
+	"tokens": {
+		"settings": {
+			"color": { "palette": [ { "slug": "base", "name": "Base", "color": "#f3ecdf" }, "... the other eight roles" ] },
+			"custom": { "dark": null, "scheme": "light", "radius": { "sm": "0", "md": "0", "lg": "2px", "full": "9999px" } },
+			"typography": { "fontFamilies": [ "... sans, display, mono" ], "fontSizes": [ "... six sizes" ] }
+		},
+		"styles": { "elements": { "button": { "border": { "radius": "0" } } } }
+	},
 	"header": { "block": "card-header", "action": true },
 	"footer": { "block": "card-foot" },
 	"inner": { "title": "card-title", "body": "card-text" },
 	"reuse": { "faq": "Plain questions about booking; the disclosure is exactly right as it is." },
 	"home": {
-		"arc": "showcase",
 		"entries": [
 			{ "id": "open", "block": "menu-card", "job": "Shows a visitor what is cooking tonight." },
 			{ "id": "signature", "block": "season-menu", "job": "Lets a visitor read this season's menu by course." },
@@ -203,46 +252,21 @@ Two things the seed carries that no check can supply:
   release zip carries that file and not `design.json`). Spell it the way
   the header should.
 
-Anything the answers leave out comes from the direction's defaults; put a
-key in the answers to override one (`type.display`, `rhythm.density`,
-`shape.radius`, `motif`, ...). A person can run
-`composer design` with no arguments and answer the questions instead.
+Everything in the answers but `tokens` becomes `design.json`. The tokens
+are laid over `theme.json` (a list, such as the palette, replaces the
+whole list; `null` removes a key), and from then on a value is changed in
+`theme.json`, followed by `composer tokens`. Nothing is filled in for a
+site: a proposal without tokens, with a name missing, or with a pair
+below its contrast floor is refused whole, and nothing is written.
 
 The answers file is the input and `design.json` the output: the check
 reads only `design.json`, and re-running `--answers` rebuilds it. A
 relative path is read from the folder you typed the command in.
 
-- **The page itself.** `palette.ground` is how light the page is and how
-  hard its edges are: `crisp` (near white, soft rules), `paper` (a toned
-  sheet; with `neutral` `warm` it is parchment, `cool` a grey stock) or
-  `stark` (pure white and black, rules as dark as the text). The dark
-  palette follows. Every ground is derived to pass the contrast pairs.
-- **Buttons.** `shape.button` is what every button and button-looking
-  link on the site is: `solid`, `outline`, `pill` or `underlined`. For a
-  button the four do not cover, set single values in
-  `shape.button_values` (`radius`, `paddingBlock`, `paddingInline`,
-  `background`, `text`, `borderWidth`, `hoverBackground`, `hoverText`; the
-  four colours take a palette role such as `accent`). `type.leading` is
-  the line height of running text.
-- **A second ground.** `on-accent` is the colour for words on the accent
-  (`bg-accent text-on-accent`), so the accent can be a badge or a band
-  and not only a text colour.
-- **Colour scheme.** `palette.scheme` is `light-dark` (light, with a
-  switch), `light` (no dark palette) or `dark` (always dark on screen and
-  in the editor, no switch; it prints light). For a dark site use `dark`,
-  and put hand-picked colours in `palette.dark_roles`, never dark colours
-  in `palette.roles` (the check fails on a dark `roles.base` unless the
-  scheme is `dark`). With `light-dark`, the header or footer places the
-  `theme-toggle` component.
-
 `--apply`:
 
-- writes the owned theme.json paths (palette and dark palette with the
-  contrast floors met, and a note for every colour it had to move; fonts;
-  sizes; spacing; widths; radii; shadows; heading style; motif) and
+- with `--answers`, writes the proposal's tokens to `theme.json`; always
   regenerates `tailwind.css`;
-- copies the chosen fonts and their licences into `assets/fonts/`
-  (`composer design -- --prune` then deletes the ones no longer used);
 - moves each `reuse` block back from `reference/` to `blockstudio/`, with
   the component it renders;
 - points `parts/header` and `parts/footer` at the seed's blocks;
@@ -264,12 +288,15 @@ relative path is read from the folder you typed the command in.
   (not the home page's opening, which carries that page's `<h1>`). A
   block written later is added there by hand.
 
-Read what it prints: the colour notes, and the list of what is left.
+Read what it prints: the list of what is left.
 Commit `design.json`, `theme.json`, `tailwind.css` and the fonts together.
 
 An existing project is not touched by any of this: its blocks stay where
-they are, and `composer design -- --adopt` records its look with
-`status: "adopted"`, which keeps the rules it was built under.
+they are, and `composer design -- --adopt` writes a seed with
+`status: "adopted"`, which keeps the rules it was built under. A seed
+from before 0.10.0 loses its `direction`, `palette`, `type`, `rhythm`,
+`shape` and `motif` keys on the next `--apply`; `theme.json` keeps the
+values it has.
 
 ### 5. Design the site's blocks
 
@@ -395,7 +422,7 @@ file. The fix is always in the seed or the page, never in the check:
 
 | The check says | Cause | Fix |
 | --- | --- | --- |
-| `settings.x is not what design.json produces` | theme.json was edited by hand on a path the seed owns | Move the change into `design.json`, `composer design -- --apply` |
+| `settings.x has no ...` | theme.json lacks a name the blocks read | Give it a value of this site's in `theme.json`, then `composer tokens` |
 | `parts/header does not place header.block` | a part was edited away from the seed | Change `header`/`footer` in the seed, apply |
 | `sections are [...] but design.json home.entries are [...]` | the home page and its recorded story disagree | Make the page tell the seed's story, or change the entries |
 | `the home page opens with "x", which is not a block written for this site` | the opening is a reference block or a core block | Design the opening (step 5) |
@@ -422,12 +449,10 @@ one is unchanged:
   scale;
 - **home**: at least two sections differ, position by position.
 
-Every direction differs on palette and type by construction, so a site
-fails this only when the seed is forced back toward the boilerplate. It is
-a floor, not the goal, and it measures tokens and block names, not how a
-page is composed. Two sites built from the same direction must still read
-as two businesses: that is what the concept, the site's own header and
-opening, and the owner's look at the sketches are for.
+It is a floor, not the goal, and it measures tokens and block names, not
+how a page is composed. Two sites must read as two businesses: that is
+what the concept, the site's own header and opening, and the owner's
+look at the sketches are for.
 
 ### 9. Done
 
@@ -467,24 +492,6 @@ opening, and the owner's look at the sketches are for.
   behaviour rather than checking the site carries a comment starting
   `// Boilerplate:` that says what it works around and the version, so it
   changes when the boilerplate does.
-
-## Two common shapes
-
-**Restaurant, café, hospitality.** Directions: crafted or editorial.
-Pages: Home, Menu, About (story, sourcing, people), Visit (address, hours,
-booking). Home: showcase or story arc, opening on the menu or the room. Hours, prices and the address come from the
-owner: leave them marked if the brief doesn't give them.
-
-**Professional services (law, accounting, consulting).** Directions: quiet
-or editorial (technical for engineering firms). Pages: Home, Services (or
-one page per service when there are few), About (people, approach),
-Contact. Home: direct arc, around how an engagement runs and who is
-behind it. No promises of outcomes. Contact forms belong
-to a forms plugin: link to the contact page and say so.
-
-These are starting points for type, colour and pages, not for the look:
-the concept comes from the business in front of you. Anything else: take
-the closest direction and arc, and propose two.
 
 ## When to ask
 

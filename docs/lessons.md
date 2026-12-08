@@ -395,13 +395,24 @@ and footer. The playbook asked for the smallest site that passed the checks,
 the only design instruction was "set the palette", and the kit had one
 layout per block, so sameness was the cheapest correct answer every time.
 *Here:* a design step comes before any page (`composer design`): the owner
-picks one of two directions an agent proposes, the seed (`design.json`)
-records palette, type, rhythm, shape, motif, layouts and the home page's
-story with a job per section, and the blocks have layouts to choose from.
-The check fails a site whose theme.json, parts or home page wander from the
+picks one of two designs an agent proposes, the seed (`design.json`)
+records the layouts and the home page's story with a job per section.
+The check fails a site whose parts or home page wander from the
 seed, and a site
 that still matches the boilerplate's frozen fingerprint on two of palette,
 type and home (0.8.0).
+
+**A list to pick from is a look, however long.** The design step first
+offered directions (a type pairing, a palette recipe, a rhythm), then
+home page outlines and a font library, and each time sites looked alike
+the answer was more to pick from: more directions, more fonts, named
+grounds and button kinds. Sites built from the same list shared it. The
+codebase had filled with opinions on what to design. *Here:* the theme
+ships no direction, outline, font library or named preset. The playbook
+says how to decide each value for the site in front of you, the agent
+writes the values, and the tools only check what can be checked: every
+token name has a value, contrast passes, the site's blocks are its own
+(0.10.0).
 
 **Blocks to place become the site.** Three sites built after the design
 step each passed

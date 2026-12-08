@@ -1,7 +1,8 @@
 <?php
 /**
- * Tests for scripts/design/lib.php: how a design seed becomes tokens, and
- * how the check measures a site against the boilerplate.
+ * Tests for scripts/design/lib.php: what theme.json must hold whatever its
+ * values are, the rules for a designed site's seed, and how the check
+ * measures a site against the boilerplate.
  *
  * @package blockstudio-theme
  */
@@ -16,215 +17,105 @@ use Starter\Tokens;
 final class DesignTest extends TestCase {
 
 	/**
+	 * A seed as an agent writes one: no colours, fonts or sizes in it.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function seed(): array {
+		return [
+			'status' => 'set',
+			'site'   => [ 'contact' => [ 'method' => 'none' ] ],
+		];
+	}
+
+	public function test_the_boilerplates_theme_json_holds_every_name_the_blocks_read(): void {
+		$this->assertSame( [], Design\token_problems( self::read( 'theme.json' ), STARTER_PATH ) );
+		$this->assertSame( [], Design\problems( self::read( 'design.json' ) ) );
+	}
+
+	public function test_token_problems_name_what_is_missing_and_judge_no_value(): void {
+		$theme = self::read( 'theme.json' );
+
+		// Any colours, sizes and fonts pass, as long as each name has one.
+		$own = Design\overlay(
+			$theme,
+			[
+				'settings' => [
+					'color'  => [ 'palette' => array_map( static fn ( string $role ): array => [ 'slug' => $role, 'name' => $role, 'color' => '#123456' ], Design\ROLES ) ],
+					'custom' => [ 'radius' => [ 'sm' => '0', 'md' => '0', 'lg' => '0', 'full' => '0' ] ],
+				],
+			]
+		);
+		$this->assertSame( [], Design\token_problems( $own ) );
+
+		$palette = array_values( array_filter( (array) Design\get( $theme, 'settings.color.palette' ), static fn ( array $c ): bool => 'on-accent' !== $c['slug'] ) );
+		$this->assertStringContainsString( 'no #hex colour for `on-accent`', implode( "\n", Design\token_problems( Design\overlay( $theme, [ 'settings' => [ 'color' => [ 'palette' => $palette ] ] ] ) ) ) );
+
+		$this->assertStringContainsString( 'settings.custom.dark has no #hex colour for `line`', implode( "\n", Design\token_problems( Design\overlay( $theme, [ 'settings' => [ 'custom' => [ 'dark' => [ 'line' => null ] ] ] ] ) ) ) );
+		$this->assertSame( [], Design\token_problems( Design\overlay( $theme, [ 'settings' => [ 'custom' => [ 'dark' => null, 'scheme' => 'light' ] ] ] ) ) );
+		$this->assertStringContainsString( 'is "light" but settings.custom.dark is set', implode( "\n", Design\token_problems( Design\overlay( $theme, [ 'settings' => [ 'custom' => [ 'scheme' => 'light' ] ] ] ) ) ) );
+
+		$this->assertStringContainsString( '["on-primary", "primary", 4.5]', implode( "\n", Design\token_problems( Design\overlay( $theme, [ 'settings' => [ 'custom' => [ 'contrast' => [ [ 'contrast', 'base', 4.5 ] ] ] ] ] ) ) ) );
+
+		$sizes = array_slice( (array) Design\get( $theme, 'settings.typography.fontSizes' ), 0, 4 );
+		$this->assertStringContainsString( 'settings.typography.fontSizes has no xx-large, huge', implode( "\n", Design\token_problems( Design\overlay( $theme, [ 'settings' => [ 'typography' => [ 'fontSizes' => $sizes ] ] ] ) ) ) );
+
+		$families = (array) Design\get( $theme, 'settings.typography.fontFamilies' );
+		$families[0]['fontFace'] = [ [ 'fontFamily' => 'X', 'src' => [ 'file:./assets/fonts/not-there.woff2' ] ] ];
+		$this->assertStringContainsString( 'assets/fonts/not-there.woff2', implode( "\n", Design\token_problems( Design\overlay( $theme, [ 'settings' => [ 'typography' => [ 'fontFamilies' => $families ] ] ] ), STARTER_PATH ) ) );
+	}
+
+	public function test_overlay_merges_keys_and_replaces_lists(): void {
+		$theme = [ 'settings' => [ 'color' => [ 'palette' => [ 1, 2, 3 ] ], 'custom' => [ 'radius' => [ 'sm' => 'a', 'md' => 'b' ], 'dark' => [ 'base' => '#000000' ] ] ], 'styles' => [ 'x' => 1 ] ];
+		$out   = Design\overlay( $theme, [ 'settings' => [ 'color' => [ 'palette' => [ 9 ] ], 'custom' => [ 'radius' => [ 'md' => 'c' ], 'dark' => null ] ] ] );
+
+		$this->assertSame( [ 9 ], $out['settings']['color']['palette'] );
+		$this->assertSame( [ 'sm' => 'a', 'md' => 'c' ], $out['settings']['custom']['radius'] );
+		$this->assertArrayNotHasKey( 'dark', $out['settings']['custom'] );
+		$this->assertSame( [ 'x' => 1 ], $out['styles'] );
+	}
+
+	public function test_the_seed_holds_no_colours_fonts_or_sizes(): void {
+		$this->assertStringContainsString( 'composer design', Design\problems( [ 'status' => 'new' ] )[0] );
+
+		$seed            = self::designed();
+		$seed['palette'] = [ 'primary' => '#123456' ];
+		$seed['type']    = [ 'display' => 'anything' ];
+		$problems        = implode( "\n", Design\problems( $seed ) );
+
+		$this->assertStringContainsString( 'design.json has `palette`', $problems );
+		$this->assertStringContainsString( 'design.json has `type`', $problems );
+		$this->assertStringNotContainsString( '`shape`', $problems );
+	}
+
+	public function test_a_sketch_stylesheet_carries_the_proposals_tokens(): void {
+		$theme = Design\overlay( self::read( 'theme.json' ), [ 'settings' => [ 'custom' => [ 'radius' => [ 'md' => '3px' ] ] ] ] );
+		$css   = Design\sketch_css( $theme, '../../assets/fonts' );
+
+		$this->assertStringContainsString( '--wp--preset--color--primary: #1d4ed8;', $css );
+		$this->assertStringContainsString( '--wp--custom--radius--md: 3px;', $css );
+		$this->assertStringContainsString( 'url("../../assets/fonts/archivo-latin-variable-normal.woff2")', $css );
+		$this->assertStringContainsString( '--wp--preset--spacing--', $css );
+		$this->assertStringContainsString( '.dark {', $css );
+
+		// A fluid size is written as the site will print it, so a sketch at phone width is true.
+		foreach ( (array) Design\get( $theme, 'settings.typography.fontSizes' ) as $size ) {
+			$name = '--wp--preset--font-size--' . Tokens\kebab( (string) $size['slug'] );
+			if ( is_array( $size['fluid'] ?? null ) && $size['fluid']['min'] !== $size['fluid']['max'] ) {
+				$this->assertStringContainsString( "$name: clamp({$size['fluid']['min']}, calc({$size['fluid']['min']} + (100vw - 20rem) * ", $css, (string) $size['slug'] );
+			} else {
+				$this->assertStringContainsString( "$name: {$size['size']};", $css, (string) $size['slug'] );
+			}
+		}
+	}
+
+	/**
 	 * A JSON file from the repository.
 	 *
 	 * @return array<mixed>
 	 */
 	private static function read( string $path ): array {
 		return (array) json_decode( (string) file_get_contents( STARTER_PATH . '/' . $path ), true );
-	}
-
-	/**
-	 * Every direction file by name.
-	 *
-	 * @return array<string, array<mixed>>
-	 */
-	private static function directions(): array {
-		$out = [];
-		foreach ( glob( STARTER_PATH . '/scripts/design/directions/*.json' ) ?: [] as $file ) {
-			$out[ basename( $file, '.json' ) ] = self::read( 'scripts/design/directions/' . basename( $file ) );
-		}
-		return $out;
-	}
-
-	/**
-	 * A seed for one direction with a given primary colour, as an agent writes it.
-	 *
-	 * @return array<mixed>
-	 */
-	private static function seed( string $direction, string $primary ): array {
-		return Design\resolve(
-			[
-				'status'    => 'set',
-				'site'      => [ 'contact' => [ 'method' => 'none' ] ],
-				'direction' => [ 'name' => $direction ],
-				'palette'   => [ 'primary' => $primary ],
-			],
-			self::directions()
-		);
-	}
-
-	/**
-	 * @return array<string, array{string, string}>
-	 */
-	public static function direction_colours(): array {
-		$out = [];
-		foreach ( array_keys( self::directions() ) as $name ) {
-			foreach ( [ 'pale' => '#fde68a', 'dark' => '#0f172a', 'vivid' => '#e11d48' ] as $label => $hex ) {
-				$out[ "$name, $label" ] = [ $name, $hex ];
-			}
-		}
-		return $out;
-	}
-
-	#[DataProvider( 'direction_colours' )]
-	public function test_derived_palettes_meet_the_contrast_floors( string $direction, string $primary ): void {
-		$palette = Design\palette( self::seed( $direction, $primary ) );
-
-		foreach ( array_filter( [ $palette['light'], $palette['dark'] ] ) as $roles ) {
-			$this->assertSame( [], array_diff( Design\ROLES, array_keys( $roles ) ) );
-			$this->assertGreaterThanOrEqual( 4.5, Tokens\contrast( $roles['contrast'], $roles['base'] ) );
-			$this->assertGreaterThanOrEqual( 4.5, Tokens\contrast( $roles['muted'], $roles['base'] ) );
-			$this->assertGreaterThanOrEqual( 4.5, Tokens\contrast( $roles['on-primary'], $roles['primary'] ) );
-			$this->assertGreaterThanOrEqual( 4.5, Tokens\contrast( $roles['primary'], $roles['base'] ) );
-		}
-	}
-
-	/**
-	 * @return array<string, array{string, string, string}>
-	 */
-	public static function grounds(): array {
-		$out = [];
-		foreach ( Design\CHOICES['ground'] as $ground ) {
-			foreach ( Design\CHOICES['neutral'] as $neutral ) {
-				foreach ( [ 'pale' => '#fde68a', 'dark' => '#0f172a', 'vivid' => '#e11d48' ] as $label => $hex ) {
-					$out[ "$ground, $neutral, $label" ] = [ $ground, $neutral, $hex ];
-				}
-			}
-		}
-		return $out;
-	}
-
-	#[DataProvider( 'grounds' )]
-	public function test_every_ground_meets_every_contrast_pair_in_both_schemes( string $ground, string $neutral, string $primary ): void {
-		$palette = Design\palette(
-			[
-				'palette' => [
-					'primary' => $primary,
-					'neutral' => $neutral,
-					'ground'  => $ground,
-				],
-			]
-		);
-
-		foreach ( [ $palette['light'], (array) $palette['dark'] ] as $roles ) {
-			$this->assertSame( Design\ROLES, array_keys( $roles ) );
-			foreach ( Design\CONTRAST as [ $text, $on, $min ] ) {
-				$this->assertGreaterThanOrEqual( $min, Tokens\contrast( $roles[ $text ], $roles[ $on ] ), "$text on $on" );
-			}
-		}
-	}
-
-	public function test_the_ground_changes_how_light_the_page_is(): void {
-		$base = static fn ( string $ground ): float => (float) Tokens\luminance(
-			Design\palette(
-				[
-					'palette' => [
-						'primary' => '#7a3b1d',
-						'neutral' => 'warm',
-						'ground'  => $ground,
-					],
-				]
-			)['light']['base']
-		);
-
-		$this->assertSame( '#ffffff', Design\palette( [ 'palette' => [ 'ground' => 'stark', 'neutral' => 'warm' ] ] )['light']['base'] );
-		$this->assertSame( '#000000', Design\palette( [ 'palette' => [ 'ground' => 'stark' ] ] )['light']['contrast'] );
-		$this->assertLessThan( $base( 'crisp' ), $base( 'paper' ) );
-		$this->assertSame( Design\palette( [ 'palette' => [ 'primary' => '#7a3b1d' ] ] ), Design\palette( [ 'palette' => [ 'primary' => '#7a3b1d', 'ground' => 'crisp' ] ] ) );
-	}
-
-	public function test_on_accent_is_whichever_of_page_and_text_reads_better(): void {
-		$roles = Design\palette( [ 'palette' => [ 'primary' => '#1d4ed8', 'roles' => [ 'accent' => '#fde047' ] ] ] )['light'];
-		$this->assertSame( $roles['contrast'], $roles['on-accent'] );
-
-		$roles = Design\palette( [ 'palette' => [ 'primary' => '#1d4ed8', 'roles' => [ 'accent' => '#7c2d12' ] ] ] )['light'];
-		$this->assertSame( $roles['base'], $roles['on-accent'] );
-
-		$roles = Design\palette( [ 'palette' => [ 'primary' => '#1d4ed8', 'roles' => [ 'accent' => '#7c2d12', 'on-accent' => '#fde047' ] ] ] )['light'];
-		$this->assertSame( '#fde047', $roles['on-accent'] );
-	}
-
-	public function test_the_seed_owns_the_button_and_the_body_leading(): void {
-		$tokens = static fn ( array $seed ): array => Design\tokens( $seed, self::read( 'scripts/design/fonts.json' ) );
-		$theme  = self::read( 'theme.json' );
-
-		$this->assertEquals( $tokens( [] )['styles.elements.button'], Design\get( $theme, 'styles.elements.button' ), 'the boilerplate keeps the button it had' );
-		$this->assertSame( '1.6', $tokens( [] )['styles.typography.lineHeight'] );
-		$this->assertSame( '1.75', $tokens( [ 'type' => [ 'leading' => '1.75' ] ] )['styles.typography.lineHeight'] );
-
-		$seen = [];
-		foreach ( Design\CHOICES['button'] as $kind ) {
-			$button = $tokens( [ 'shape' => [ 'button' => $kind ] ] )['styles.elements.button'];
-			// Colours are palette variables, so a band that repoints the palette repoints its buttons.
-			$this->assertMatchesRegularExpression( '/^(transparent|var\(--wp--preset--color--[a-z-]+\))$/', $button['color']['background'], $kind );
-			$this->assertStringStartsWith( 'var(--wp--preset--color--', $button['color']['text'], $kind );
-			$this->assertSame( $button[':hover'], $button[':focus'], $kind );
-			$seen[] = serialize( $button );
-		}
-		$this->assertCount( count( Design\CHOICES['button'] ), array_unique( $seen ), 'each kind is a different button' );
-
-		$custom = $tokens( [ 'shape' => [ 'button' => 'pill', 'button_values' => [ 'paddingBlock' => '1em', 'text' => 'on-accent', 'unknown' => 'x' ] ] ] )['styles.elements.button'];
-		$this->assertSame( '1em', $custom['spacing']['padding']['top'] );
-		$this->assertSame( 'var(--wp--preset--color--on-accent)', $custom['color']['text'] );
-
-		$applied = Design\apply( $theme, $tokens( [ 'shape' => [ 'button' => 'underlined' ], 'type' => [ 'leading' => '1.7' ] ] ) );
-		$this->assertSame( '0 0 2px', Design\get( $applied, 'styles.elements.button.border.width' ) );
-		$this->assertSame( '1.7', Design\get( $applied, 'styles.typography.lineHeight' ) );
-		$this->assertSame( Design\get( $theme, 'styles.elements.link' ), Design\get( $applied, 'styles.elements.link' ), 'nothing else in styles moves' );
-	}
-
-	public function test_an_adopted_theme_keeps_its_own_button_and_leading(): void {
-		$tokens = static fn ( array $seed ): array => Design\tokens( $seed, self::read( 'scripts/design/fonts.json' ) );
-
-		$this->assertArrayNotHasKey( 'styles.elements.button', $tokens( [ 'status' => 'adopted' ] ) );
-		$this->assertArrayNotHasKey( 'styles.typography.lineHeight', $tokens( [ 'status' => 'adopted' ] ) );
-		$this->assertArrayHasKey( 'styles.elements.button', $tokens( [ 'status' => 'adopted', 'shape' => [ 'button' => 'pill' ] ] ) );
-	}
-
-	public function test_explicit_roles_win_and_are_not_reported_as_moved(): void {
-		// Not the project's design.json: a site's seed usually derives its roles.
-		$seed                     = self::seed( 'quiet', '#1d4ed8' );
-		$seed['palette']['roles'] = [ 'base' => '#ffffff', 'surface' => '#f4f4f5', 'contrast' => '#18181b', 'muted' => '#52525b', 'line' => '#e4e4e7', 'primary' => '#1d4ed8', 'on-primary' => '#ffffff', 'accent' => '#b45309' ];
-
-		$palette = Design\palette( $seed );
-
-		$this->assertSame( '#b45309', $palette['light']['accent'] );
-		$this->assertSame( [], $palette['notes'] );
-	}
-
-	public function test_a_light_only_scheme_has_no_dark_palette(): void {
-		$seed                      = self::seed( 'quiet', '#0f766e' );
-		$seed['palette']['scheme'] = 'light';
-
-		$this->assertNull( Design\palette( $seed )['dark'] );
-	}
-
-	public function test_font_sizes_follow_the_scale_and_are_capped(): void {
-		$seed  = [ 'type' => [ 'base' => 1, 'scale' => 1.6 ] ];
-		$sizes = Design\font_sizes( $seed );
-
-		$this->assertCount( 6, $sizes );
-		$this->assertSame( '1rem', $sizes[1]['size'] );
-		$this->assertSame( '1.6rem', $sizes[2]['size'] );
-		$this->assertSame( '7rem', end( $sizes )['size'] );
-	}
-
-	public function test_the_boilerplate_seed_produces_its_own_theme_json(): void {
-		$seed  = self::read( 'design.json' );
-		$theme = self::read( 'theme.json' );
-
-		$this->assertSame( [], Design\drift( $theme, Design\tokens( $seed, self::read( 'scripts/design/fonts.json' ) ) ) );
-	}
-
-	public function test_drift_names_the_path_that_moved(): void {
-		$seed   = self::read( 'design.json' );
-		$theme  = self::read( 'theme.json' );
-		$tokens = Design\tokens( $seed, self::read( 'scripts/design/fonts.json' ) );
-
-		$theme['settings']['custom']['radius']['small'] = '0';
-
-		$this->assertSame( [ 'custom.radius' ], Design\drift( $theme, $tokens ) );
 	}
 
 	public function test_story_reads_the_block_that_does_each_sections_job(): void {
@@ -301,67 +192,9 @@ final class DesignTest extends TestCase {
 		$this->assertFalse( Design\differs( $one, $baseline )['home'], 'One changed section is not a different home page.' );
 	}
 
-	public function test_problems_explain_what_to_fix(): void {
-		$directions = self::directions();
-		$catalogue  = self::read( 'scripts/design/fonts.json' );
-
-		$this->assertSame( [], Design\problems( self::read( 'design.json' ), $directions, $catalogue ) );
-		$this->assertStringContainsString( 'composer design', Design\problems( [ 'status' => 'new' ], $directions, $catalogue )[0] );
-
-		$seed                   = self::seed( 'crafted', '#9a3412' );
-		$seed['motif']          = 'stars';
-		$seed['type']['display'] = 'comic-sans';
-		$problems               = implode( "\n", Design\problems( $seed, $directions, $catalogue ) );
-
-		$this->assertStringContainsString( 'motif is "stars"', $problems );
-		$this->assertStringContainsString( 'type.display is "comic-sans"', $problems );
-	}
-
-	public function test_every_direction_names_fonts_and_choices_that_exist(): void {
-		$catalogue = self::read( 'scripts/design/fonts.json' );
-		$arcs      = self::read( 'scripts/design/arcs.json' );
-
-		foreach ( self::directions() as $name => $direction ) {
-			// The home entries come from the arc and the agent's jobs, not the direction.
-			$problems = array_filter(
-				Design\problems( self::seed( $name, '#2563eb' ), self::directions(), $catalogue ),
-				static fn ( string $problem ): bool => ! preg_match( '/^(home\.entries|concept\.|header\.block|footer\.block)/', $problem )
-			);
-			$this->assertSame( [], array_values( $problems ), $name );
-			$seed = self::seed( $name, '#2563eb' );
-			$this->assertArrayHasKey( (string) Design\get( $direction, 'defaults.home.arc' ), $arcs, $name );
-			foreach ( Design\fonts( $seed ) as $font ) {
-				$this->assertTrue( 'system' === $font || is_dir( STARTER_PATH . "/scripts/design/fonts/$font" ), "$name: $font" );
-			}
-		}
-	}
-
 	public function test_json_keeps_short_lists_on_one_line(): void {
 		$this->assertSame( "{\n\t\"a\": [ 1, 2 ],\n\t\"b\": {\n\t\t\"c\": \"d\"\n\t}\n}", Design\json( [ 'a' => [ 1, 2 ], 'b' => [ 'c' => 'd' ] ] ) );
 	}
-	public function test_a_dark_scheme_keeps_both_palettes_and_records_itself(): void {
-		$seed                      = self::seed( 'crafted', '#e0a24a' );
-		$seed['palette']['scheme'] = 'dark';
-		$tokens                    = Design\tokens( $seed, self::read( 'scripts/design/fonts.json' ) );
-
-		$this->assertSame( 'dark', $tokens['custom.scheme'] );
-		$this->assertIsArray( $tokens['custom.dark'], 'The dark palette is what the screen shows.' );
-		$this->assertNotEmpty( $tokens['color.palette'], 'The light palette is what prints.' );
-	}
-
-	public function test_a_dark_base_needs_the_dark_scheme(): void {
-		$directions = self::directions();
-		$catalogue  = self::read( 'scripts/design/fonts.json' );
-		$seed       = self::seed( 'crafted', '#e0a24a' );
-
-		$seed['palette']['scheme'] = 'light';
-		$seed['palette']['roles']  = [ 'base' => '#14110e', 'contrast' => '#efe5d4' ];
-		$this->assertStringContainsString( 'set palette.scheme to "dark"', implode( "\n", Design\problems( $seed, $directions, $catalogue ) ) );
-
-		$seed['palette']['scheme'] = 'dark';
-		$this->assertStringNotContainsString( 'palette.scheme', implode( "\n", Design\problems( $seed, $directions, $catalogue ) ) );
-	}
-
 	public function test_the_inner_page_frame_is_the_sites_own_and_is_not_a_pages_section(): void {
 		$seed          = self::designed();
 		$seed['inner'] = Design\FRAME;
@@ -388,9 +221,7 @@ final class DesignTest extends TestCase {
 
 	public function test_a_designed_site_says_how_people_reach_it(): void {
 		$seed       = self::designed();
-		$directions = [ 'editorial' => self::read( 'scripts/design/directions/editorial.json' ) ];
-		$catalogue  = self::read( 'scripts/design/fonts.json' );
-		$about      = static fn ( array $seed ): string => implode( "\n", array_filter( Design\problems( Design\resolve( $seed, $directions ), $directions, $catalogue ), static fn ( string $p ): bool => str_contains( $p, 'site.contact' ) ) );
+		$about      = static fn ( array $seed ): string => implode( "\n", array_filter( Design\problems( $seed ), static fn ( string $p ): bool => str_contains( $p, 'site.contact' ) ) );
 
 		unset( $seed['site']['contact'] );
 		$this->assertStringContainsString( 'site.contact is missing', $about( $seed ), 'A designed site says how people reach it, or that they do not.' );
@@ -406,7 +237,7 @@ final class DesignTest extends TestCase {
 	}
 
 	public function test_a_closing_cta_above_a_statement_footer_is_a_caution(): void {
-		$seed                    = self::seed( 'bold', '#111111' );
+		$seed                    = self::seed();
 		$seed['home']['entries'] = [ [ 'block' => 'hero', 'job' => 'a' ], [ 'block' => 'cta', 'job' => 'b' ] ];
 
 		$seed['footer']['layout'] = 'statement';
@@ -420,22 +251,13 @@ final class DesignTest extends TestCase {
 		$this->assertSame( [], Design\cautions( $seed ) );
 	}
 
-	public function test_no_direction_keeps_the_boilerplates_type_sizes(): void {
-		$baseline = self::read( 'docs/baseline/boilerplate.json' );
-
-		foreach ( array_keys( self::directions() ) as $name ) {
-			$sizes = array_column( Design\font_sizes( self::seed( $name, '#2563eb' ) ), 'size' );
-			$this->assertNotSame( $baseline['sizes'], $sizes, "$name produces the boilerplate's sizes: a scale in the seed should change them." );
-		}
-	}
-
 	/**
 	 * A designed site's seed, as an agent writes it for a letterpress studio.
 	 *
 	 * @return array<mixed>
 	 */
 	private static function designed(): array {
-		$seed            = self::seed( 'editorial', '#1f4d36' );
+		$seed            = self::seed();
 		$seed['concept'] = [
 			'idea'  => 'A printer\'s specimen sheet.',
 			'moves' => [
@@ -490,7 +312,7 @@ final class DesignTest extends TestCase {
 	}
 
 	public function test_a_designed_seed_and_its_theme_pass(): void {
-		$this->assertSame( [], Design\problems( self::designed(), self::directions(), self::read( 'scripts/design/fonts.json' ) ) );
+		$this->assertSame( [], Design\problems( self::designed() ) );
 		$this->assertSame( [], Design\site_problems( self::designed(), self::site() ) );
 	}
 
@@ -601,35 +423,6 @@ final class DesignTest extends TestCase {
 		$this->assertSame( [ 'opening', 'section', 'ticket', 'cta' ], Design\placed( $source, 'starter' ) );
 	}
 
-	public function test_every_font_in_the_library_has_its_files_and_licence(): void {
-		foreach ( self::read( 'scripts/design/fonts.json' ) as $slug => $font ) {
-			$dir = STARTER_PATH . "/scripts/design/fonts/$slug";
-			$this->assertFileExists( "$dir/OFL.txt", (string) $slug );
-			$this->assertStringContainsString( 'SIL Open Font License', (string) file_get_contents( "$dir/OFL.txt" ), (string) $slug );
-			$this->assertFileExists( "$dir/$slug-latin-variable-normal.woff2", (string) $slug );
-			if ( ! empty( $font['italic'] ) ) {
-				$this->assertFileExists( "$dir/$slug-latin-variable-italic.woff2", (string) $slug );
-			}
-			$this->assertContains( $font['kind'], [ 'sans', 'serif', 'display', 'mono' ], (string) $slug );
-		}
-	}
-
-	public function test_directions_cover_every_scheme_and_arcs_are_not_all_funnels(): void {
-		$schemes = array_map( static fn ( array $d ): string => Design\str( $d, 'defaults.palette.scheme' ), self::directions() );
-		$this->assertSame( [], array_diff( Design\CHOICES['scheme'], $schemes ) );
-
-		$last = array_map( static fn ( array $arc ): string => Design\str( (array) end( $arc['entries'] ), 'id' ), self::read( 'scripts/design/arcs.json' ) );
-		$this->assertGreaterThan( 1, count( array_unique( $last ) ), 'not every home page ends on the ask' );
-	}
-
-	public function test_arcs_give_jobs_and_no_blocks(): void {
-		foreach ( self::read( 'scripts/design/arcs.json' ) as $name => $arc ) {
-			foreach ( (array) Design\get( (array) $arc, 'entries' ) as $entry ) {
-				$this->assertSame( [ 'id', 'job' ], array_keys( (array) $entry ), (string) $name );
-			}
-		}
-	}
-
 	public function test_new_project_moves_the_reference_blocks_and_their_components(): void {
 		$script = (string) file_get_contents( STARTER_PATH . '/scripts/new-project.php' );
 		$this->assertSame( 1, preg_match( '/\$reference = \[ ([^\]]+) \];/', $script, $m ) );
@@ -640,33 +433,6 @@ final class DesignTest extends TestCase {
 		$this->assertSame( $want, $moved );
 		foreach ( Design\REFERENCE as $block ) {
 			$this->assertArrayHasKey( $block, self::read( 'scripts/design/reference.json' ), $block );
-		}
-	}
-
-	public function test_a_sketch_stylesheet_carries_the_proposals_tokens(): void {
-		$seed  = self::designed();
-		$theme = Design\apply( self::read( 'theme.json' ), Design\tokens( $seed, self::read( 'scripts/design/fonts.json' ) ) );
-		$css   = Design\sketch_css( $theme, '../../scripts/design/fonts' );
-
-		$this->assertStringContainsString( '--wp--preset--color--primary: #1f4d36;', $css );
-		$this->assertStringContainsString( '--wp--preset--font-family--display: "Newsreader"', $css );
-		$this->assertStringContainsString( 'url("../../scripts/design/fonts/newsreader/newsreader-latin-variable-normal.woff2")', $css );
-		$this->assertStringContainsString( '--wp--preset--spacing--', $css );
-		$this->assertStringContainsString( '.dark {', $css );
-	}
-
-	public function test_a_sketch_shows_fluid_sizes_as_the_site_will(): void {
-		$theme = Design\apply( self::read( 'theme.json' ), Design\tokens( self::designed(), self::read( 'scripts/design/fonts.json' ) ) );
-		$css   = Design\sketch_css( $theme, '../../scripts/design/fonts' );
-
-		foreach ( (array) Design\get( $theme, 'settings.typography.fontSizes' ) as $size ) {
-			$name = '--wp--preset--font-size--' . \Starter\Tokens\kebab( (string) $size['slug'] );
-			if ( is_array( $size['fluid'] ?? null ) && $size['fluid']['min'] !== $size['fluid']['max'] ) {
-				$this->assertStringContainsString( "$name: clamp({$size['fluid']['min']}, calc({$size['fluid']['min']} + (100vw - 20rem) * ", $css, (string) $size['slug'] );
-				$this->assertMatchesRegularExpression( '/' . preg_quote( $name, '/' ) . ': clamp\([^;]+, ' . preg_quote( (string) $size['fluid']['max'], '/' ) . '\);/', $css );
-			} else {
-				$this->assertStringContainsString( "$name: {$size['size']};", $css, (string) $size['slug'] );
-			}
 		}
 	}
 

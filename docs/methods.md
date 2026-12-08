@@ -92,8 +92,8 @@ print styles:
 
 - No `dark:` variants: the dark palette repoints the same variables.
 - The check fails a colour literal anywhere outside `theme.json`.
-- If the concept needs a value the tokens lack, add the token (through
-  `design.json` when the seed owns the path), not a literal.
+- If the concept needs a value the tokens lack, add the token to
+  `theme.json`, not a literal.
 - Space is the one scale Tailwind keeps: the six rhythm tokens (`gap-m`,
   `py-xl`) set the distance between things a visitor reads as separate,
   and Tailwind's numbers (`gap-2`, `px-3`, `h-11`) only the small fixed
