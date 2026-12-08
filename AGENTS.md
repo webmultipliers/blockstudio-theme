@@ -240,7 +240,7 @@ What the theme takes from them, and where it shows:
   its own header and home opening, a reason for every reference block it
   reuses (at most a third of the home sections), a section of its own or
   a reason on every other page (the title and text column the seed names
-  under `inner` frame every page and do not count), no `[design: ...]` stub left, no block
+  under `inner` frame every page and do not count), a contact method, `scripts/deploy.json` carrying its title, no `[design: ...]` stub left, no block
   that is a reference block copied and renamed, and differs from
   `docs/baseline/boilerplate.json` on at least two of palette, type and
   home; no `[write: ...]` left in `pages/`).
@@ -249,7 +249,11 @@ What the theme takes from them, and where it shows:
   contrast), `inc/blocks.php` (field reads, rows, band, link and
   attachment values) and `scripts/design/lib.php` (derived palettes meet
   contrast in every direction, sizes, drift, page stories, the distance
-  from the boilerplate, the rules for a designed site, the copy measure). No WordPress is loaded; a file that needs WordPress functions
+  from the boilerplate, the rules for a designed site, the copy measure),
+  the tools run for real on a throwaway copy (`LifecycleTest`: new
+  project, apply, edit, apply again, and an adopted theme, none losing a
+  page someone wrote) and `scripts/post-deploy.sh` against a stand-in for
+  WP-CLI (`DeployTest`). No WordPress is loaded; a file that needs WordPress functions
   adds Brain Monkey with its first test.
 - `composer lint`: WordPress VIP coding standards. Warnings fail it too.
 - `composer analyse`: Blockstudio PHPStan, `extreme-theme` preset (fields,
@@ -310,9 +314,12 @@ takes `CHROME_PATH=...` if Playwright's own Chromium is not installed.
 ## Deploy
 
 `main` deploys. After the files land, run `scripts/post-deploy.sh` (InstaWP:
-the post-deploy command). It sets the site's title from design.json
-`site.name` on a designed site (`status: "set"`), syncs pages, then purges and warms prerendered
-HTML when that is on. Purge the host or CDN cache last. Each new version on
+the post-deploy command). It sets the site's title from
+`scripts/deploy.json` (written by `composer design -- --apply` for a
+designed site; `design.json` is not in the release zip), syncs pages, then purges and warms prerendered
+HTML when that is on. It stops with the failed stage named, and what
+was already written, when a stage fails or reports something it cannot
+read. Purge the host or CDN cache last. Each new version on
 `main` also becomes a GitHub release with an installable zip
 (`.github/workflows/release.yml`).
 

@@ -1007,6 +1007,9 @@ function problems( array $seed, array $directions, array $catalogue ): array {
 	}
 
 	$contact = get( $seed, 'site.contact' );
+	if ( null === $contact && 'set' === $status ) {
+		$out[] = 'site.contact is missing: say how people reach the business (method: ' . implode( ', ', CHOICES['contact'] ) . '; value: the address, the number, or the page the form is on). The page the main action leads to is empty without it. If the owner wants none, set the method to "none" and say so in the assumptions.';
+	}
 	if ( null !== $contact ) {
 		$method = is_array( $contact ) ? str( $contact, 'method' ) : '';
 		if ( ! in_array( $method, CHOICES['contact'], true ) ) {
@@ -1464,9 +1467,6 @@ function cautions( array $seed ): array {
 	$last    = is_array( $entries ) && [] !== $entries ? end( $entries ) : null;
 	if ( is_array( $last ) && 'cta' === str( $last, 'block' ) && 'statement' === str( $seed, 'footer.layout' ) ) {
 		$out[] = 'The home page ends on a cta band and the footer is "statement", which is a closing ask of its own: the page asks twice in a row. Use a compact or columns footer, or end home on another section.';
-	}
-	if ( 'set' === str( $seed, 'status' ) && null === get( $seed, 'site.contact' ) ) {
-		$out[] = 'site.contact is not set, so no page can say how to reach the business. Ask the owner how people get in touch (email, phone, form, address), or set the method to "none" and say why in the assumptions.';
 	}
 	return $out;
 }

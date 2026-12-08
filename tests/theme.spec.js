@@ -62,10 +62,15 @@ test( 'dark scheme: switch, persist, pass axe', async ( { page, isMobile } ) => 
 	expect( await axe( page ) ).toEqual( [] );
 } );
 
-test( 'core full-width blocks meet edge to edge, and core block colours follow the dark scheme', async ( { page } ) => {
+test( 'core full-width blocks meet edge to edge, and core block colours follow the scheme', async ( { page } ) => {
+	// A visitor's stored choice of dark, on a site that has a dark palette.
+	// A light-only site (design.json palette.scheme "light") has none, and
+	// the same assertions then hold for its one palette.
 	await page.addInitScript( () => localStorage.setItem( 'starter-scheme', 'dark' ) );
 	await page.goto( '/fixture-landing/', { waitUntil: 'networkidle' } );
-	await expect( page.locator( 'html' ) ).toHaveAttribute( 'data-theme', 'dark' );
+	if ( 'light' !== SCHEME ) {
+		await expect( page.locator( 'html' ) ).toHaveAttribute( 'data-theme', 'dark' );
+	}
 
 	const seams = await page.locator( '.alignfull + .alignfull' ).evaluateAll( ( bands ) =>
 		bands.filter( ( el ) => Math.round( el.getBoundingClientRect().top - el.previousElementSibling.getBoundingClientRect().bottom ) !== 0 ).map( ( el ) => el.className )
@@ -84,7 +89,9 @@ test( 'print: content in the light palette, no navigation or forms', async ( { p
 	await page.emulateMedia( { media: 'print' } );
 	await page.goto( '/fixture-comments/', { waitUntil: 'networkidle' } );
 
-	await expect( page.locator( 'html' ) ).toHaveAttribute( 'data-theme', 'dark' );
+	if ( 'light' !== SCHEME ) {
+		await expect( page.locator( 'html' ) ).toHaveAttribute( 'data-theme', 'dark' );
+	}
 	const ink = await page.evaluate( () => getComputedStyle( document.documentElement ).getPropertyValue( '--wp--preset--color--contrast' ).trim() );
 	expect( ink.toLowerCase() ).toBe( light.toLowerCase() );
 

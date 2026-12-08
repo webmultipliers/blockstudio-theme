@@ -90,6 +90,21 @@ prints the five type-and-colour starting points (editorial, crafted, bold,
 quiet, technical), the home arcs (story, showcase, direct: a list of jobs
 for the home page's sections, not of blocks) and the font library.
 
+The two proposals are two decisions, not one page in two skins. Both use
+the same real headline, the same main action and the same piece of
+evidence from the brief, so what differs is the design. For each, say in
+one sentence what a visitor sees first, what they learn from it, and why
+that makes the next step easier. If the difference could not be described
+with the name and the colours hidden, redo one before sending either.
+
+A home page is as long as what the brief can support. For each section
+you propose, name the visitor's question and the fact, object or
+instruction from the owner that answers it. Two sections resting on the
+same evidence are one section; a section with none is left out, or the
+material is asked for. An arc is a list of questions to consider, not a
+number of sections to reach. The same goes for art: say what a drawing
+explains.
+
 Write **two** proposals for the owner, each with:
 
 - the concept, what stands in for photographs, and what it avoids;
@@ -179,10 +194,12 @@ Two things the seed carries that no check can supply:
 - **`site.contact`**: how people reach the business (`method`: `email`,
   `phone`, `form`, `address` or `none`; `value`: the address, the number,
   or the page the form is on). The page the main action leads to needs
-  it. If the brief does not say, ask (see "When to ask"); `--apply` warns
-  while it is missing.
-- **`site.name`** becomes the site's title on deploy
-  (`scripts/post-deploy.sh`), so spell it the way the header should.
+  it. If the brief does not say, ask (see "When to ask"); the seed cannot
+  be applied without it, and `none` is an answer the owner gives.
+- **`site.name`** becomes the site's title on deploy: `--apply` writes it
+  to `scripts/deploy.json`, which `scripts/post-deploy.sh` reads (the
+  release zip carries that file and not `design.json`). Spell it the way
+  the header should.
 
 Anything the answers leave out comes from the direction's defaults; put a
 key in the answers to override one (`type.display`, `rhythm.density`,
@@ -218,8 +235,11 @@ relative path is read from the folder you typed the command in.
   inner pages (`inner.title`, `inner.body`; `page-title` and `page-body`
   unless the answers name them) already work as stubs: one prints the
   page's title as its `<h1>`, the other holds the page's words;
-- scaffolds `pages/home/index.php` from `home.entries` while the home page
-  is still the boilerplate's, and creates missing pages inside the title
+- scaffolds `pages/home/index.php` from `home.entries`, once, in a new
+  project whose home page is still exactly the file
+  `scripts/new-project.php` left; a home page anyone has edited is kept,
+  and the check then says where it and the seed disagree. It creates
+  missing pages inside the title
   and text column blocks, with `[write: ...]` markers where copy goes. It
   never rewrites a page after that; to change the story later, edit the
   page and the seed together;
@@ -345,7 +365,12 @@ SITE_URL=http://localhost:8080 npm run lighthouse       # before launch, and aft
 which you don't want on a site you will show anyone, and there is no undo
 for it. A demo site runs `demo.spec.js` only; the full suite runs in CI or
 on a throwaway install. Replace `tests/demo.spec.js` with one `checkPage()`
-per page the site ships; keep `tests/theme.spec.js` (a template you add
+per page the site ships, and one test of the site's main task as a
+visitor does it: from the home page at phone width, follow the main
+action, and assert that the page it leads to says what to do and shows
+the approved way to get in touch (the `mailto:`, `tel:` or form from
+`site.contact`). A site whose point is reading tests finding the piece
+instead; keep `tests/theme.spec.js` (a template you add
 gets one line in its list).
 
 When the check fails on the design, the message names the cause and the
@@ -393,6 +418,14 @@ opening, and the owner's look at the sketches are for.
 - The browser tests pass at desktop and phone width.
 - Every page from the brief exists in `pages/` and, where it should, in
   `inc/nav.php`; no `[write: ...]` is left.
+- A person who has not read the seed can finish the site's main task
+  from the home page on a phone. A main action that leads nowhere useful
+  is not done, whatever the checks say.
+- The busiest inner page, or the page the main action leads to, has been
+  looked at beside the sketch at a narrow phone width with the longest
+  real heading: no clipped text, no sideways scroll, no control out of
+  reach. Whether the hierarchy and the art still work is the owner's
+  call.
 - The home page tells the story in `design.json` in blocks of the site's
   own, every move in the concept can be pointed at on the page it names,
   and the inner pages carry the same concept.

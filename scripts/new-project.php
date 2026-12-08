@@ -197,7 +197,11 @@ if ( ! $dry ) {
 
 	// The seed describes the boilerplate's demo, not this site. Reset it so
 	// scripts/check.php fails until the design step has been taken.
-	file_put_contents( $root . '/design.json', "{\n\t\"status\": \"new\",\n\t\"brief\": \"\"\n}\n" );
+	// It also names the home page as it stands now, by its hash: the one
+	// file `composer design -- --apply` may replace, and only while it is
+	// byte for byte this.
+	$home_hash = is_file( $root . '/pages/home/index.php' ) ? hash( 'sha256', (string) file_get_contents( $root . '/pages/home/index.php' ) ) : '';
+	file_put_contents( $root . '/design.json', "{\n\t\"status\": \"new\",\n\t\"brief\": \"\",\n\t\"scaffold\": { \"home\": \"$home_hash\" }\n}\n" );
 }
 
 // Say what the theme header now claims, so nothing is filled in silently.

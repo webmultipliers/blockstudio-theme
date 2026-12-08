@@ -451,6 +451,26 @@ title from `site.name`; `site.contact` is in the seed, asked for before
 building, and `--apply` warns while it is missing; `--apply` lists the
 site's blocks on the stylebook (0.9.3).
 
+**A command that succeeds must not have deleted work, or guessed.** An
+outside review ran the tools the way an author does and found three
+successes that were not. A home page with one heading changed, in a theme
+then adopted and applied, came back as placeholders: the design step
+decided a page was still the boilerplate's by its sections and their
+order, and a page someone wrote can have both. A designed site installed
+from the release zip never got its title, because the deploy read the
+seed and the zip leaves the seed out. And a deploy whose sync printed
+something other than its report counted zero changes and said it was
+done. The unit tests compared lists in the tools' source; none ran them.
+*Here:* `--apply` replaces the home page only in a new project, only
+while the file is byte for byte the one the project started with (its
+hash is in the seed until then), and never in an adopted theme. The
+deploy reads the title from `scripts/deploy.json`, which `--apply` writes
+and the zip carries. `scripts/post-deploy.sh` checks every stage and
+stops, naming it and what was already written, on a report it cannot
+read. `tests/php/LifecycleTest.php` runs new project, apply, edit and
+apply again on a throwaway copy, and `tests/php/DeployTest.php` runs the
+deploy against a stand-in for WP-CLI (0.9.6).
+
 **Empty image slots are part of the design.** Without real photographs, the
 same sites used grey boxes or none, and the first instinct of an agent is a
 stock photo, which is worse: it looks like every other site and promises a
