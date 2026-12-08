@@ -193,7 +193,7 @@ value. Inverted bands derive `muted`, `line` and `surface` with
 contrast for approved pairings. *Here:* `custom.contrast` lists the pairs; the
 check fails below the floor in either scheme, and `/stylebook` shows the
 numbers. The list is the pairings the design uses (text and links on the
-page and on a quiet band), not every combination of eight colours.
+page and on a quiet band), not every combination of nine colours.
 Inverted bands derive their colours, so axe measures them on the pages
 that have them.
 

@@ -4,6 +4,48 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.9.8
+
+Sites built from the same direction shared more than they should: every
+derived palette had the same lightness, every site the same button, and
+the accent could only be a text colour. The seed now decides all three.
+
+- **`palette.ground`: how light the page is.** `crisp` (what every
+  palette was), `paper` (a toned sheet) or `stark` (pure white and
+  black, rules as dark as the text). The dark palette follows. Each is
+  derived to pass every contrast pair, with any neutral and any brand
+  colour (unit tested across all of them).
+- **`on-accent`, a ninth palette role.** The colour for words on the
+  accent, so the accent can be a badge or a band (`bg-accent
+  text-on-accent`). Derived as whichever of the page and text colours
+  reads better on the accent; the pair is in `custom.contrast`, so the
+  check and the stylebook hold it to 4.5:1.
+- **`shape.button`: what every button is.** `solid`, `outline`, `pill`
+  or `underlined`, with single values overridable in
+  `shape.button_values`. The seed now owns theme.json
+  `styles.elements.button` and `styles.typography.lineHeight`
+  (`type.leading`). Button colours stay palette variables, so a band
+  that inverts the palette still inverts its buttons.
+- **Directions set them.** Each direction has a ground, a button and a
+  leading of its own, so two sites from different directions no longer
+  share a page colour and a button.
+
+The demo site is unchanged: it stays `crisp` and `solid`, and its button
+gains only a zero-width border. **Existing projects:** the check reports
+`settings.color.palette` as drift until `composer design -- --apply`
+adds `on-accent`. A designed site (`status: "set"`) also gets its
+direction's button and leading on that apply; set `shape.button` to
+`solid` and `type.leading` to `1.6` first to keep what it has. An
+adopted theme keeps its own button and leading unless its seed names
+them.
+
+Checked: `composer check` (127 unit tests; new ones cover every ground
+with every neutral and three brand colours in both schemes, on-accent,
+each button and the adopted case). In a browser, the demo was applied
+with each button and ground in turn and its pages passed axe at both
+widths, including buttons on inverted bands; then the full suite on the
+demo as shipped.
+
 ## 0.9.7
 
 From a third outside review of the design tools. Four small things it

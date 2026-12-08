@@ -119,7 +119,7 @@ if ( isset( $opts['directions'] ) ) {
 	foreach ( $directions as $name => $direction ) {
 		$d = (array) ( $direction['defaults'] ?? [] );
 		printf(
-			"## %s (`%s`)\n\n%s\n\nSuits: %s\n\nType: %s over %s, scale %s. Rhythm: %s. Corners: %s, shadows: %s.\n\n",
+			"## %s (`%s`)\n\n%s\n\nSuits: %s\n\nType: %s over %s, scale %s. Rhythm: %s. Ground: %s. Corners: %s, shadows: %s, buttons: %s.\n\n",
 			Design\str( $direction, 'title', $name ),
 			$name,
 			Design\str( $direction, 'summary' ),
@@ -128,8 +128,10 @@ if ( isset( $opts['directions'] ) ) {
 			Design\str( $d, 'type.body' ),
 			Design\str( $d, 'type.scale' ),
 			Design\str( $d, 'rhythm.density' ),
+			Design\str( $d, 'palette.ground', 'crisp' ),
 			Design\str( $d, 'shape.radius' ),
-			Design\str( $d, 'shape.shadow' )
+			Design\str( $d, 'shape.shadow' ),
+			Design\str( $d, 'shape.button', 'solid' )
 		);
 	}
 	echo "# Home arcs\n\nAn arc is the order of the story and each section's job. It names no blocks: each section is a block designed for the site.\n\n";
@@ -438,7 +440,7 @@ if ( isset( $opts['sketch'] ) ) {
 		}
 		file_put_contents(
 			"$root/docs/design/$sketch.html",
-			"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>$title</title>\n<link rel=\"stylesheet\" href=\"$sketch.css\">\n<style>\n/* This proposal's own CSS. Every value comes from $sketch.css. */\n:root {\n\t--base: var(--wp--preset--color--base);\n\t--surface: var(--wp--preset--color--surface);\n\t--ink: var(--wp--preset--color--contrast);\n\t--muted: var(--wp--preset--color--muted);\n\t--line: var(--wp--preset--color--line);\n\t--primary: var(--wp--preset--color--primary);\n\t--on-primary: var(--wp--preset--color--on-primary);\n\t--accent: var(--wp--preset--color--accent);\n\t--display: var(--wp--preset--font-family--display);\n\t--sans: var(--wp--preset--font-family--sans);\n\t--mono: var(--wp--preset--font-family--mono);\n\t--s: var(--wp--preset--spacing--s);\n\t--m: var(--wp--preset--spacing--m);\n\t--l: var(--wp--preset--spacing--l);\n\t--xl: var(--wp--preset--spacing--xl);\n}\n* { box-sizing: border-box; }\nhtml { overflow-x: clip; }\nbody { margin: 0; background: var(--base); color: var(--ink); font-family: var(--sans); font-size: var(--wp--preset--font-size--medium); line-height: 1.6; }\na { color: inherit; }\n</style>\n</head>\n<body>\n<!-- The header, the opening and one home section, with the art, as this proposal would build them. Static HTML: none of it is the theme. Draw each move below that is in the header or on the home page. -->\n$moves</body>\n</html>\n"
+			"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>$title</title>\n<link rel=\"stylesheet\" href=\"$sketch.css\">\n<style>\n/* This proposal's own CSS. Every value comes from $sketch.css. */\n:root {\n\t--base: var(--wp--preset--color--base);\n\t--surface: var(--wp--preset--color--surface);\n\t--ink: var(--wp--preset--color--contrast);\n\t--muted: var(--wp--preset--color--muted);\n\t--line: var(--wp--preset--color--line);\n\t--primary: var(--wp--preset--color--primary);\n\t--on-primary: var(--wp--preset--color--on-primary);\n\t--accent: var(--wp--preset--color--accent);\n\t--on-accent: var(--wp--preset--color--on-accent);\n\t--display: var(--wp--preset--font-family--display);\n\t--sans: var(--wp--preset--font-family--sans);\n\t--mono: var(--wp--preset--font-family--mono);\n\t--s: var(--wp--preset--spacing--s);\n\t--m: var(--wp--preset--spacing--m);\n\t--l: var(--wp--preset--spacing--l);\n\t--xl: var(--wp--preset--spacing--xl);\n}\n* { box-sizing: border-box; }\nhtml { overflow-x: clip; }\nbody { margin: 0; background: var(--base); color: var(--ink); font-family: var(--sans); font-size: var(--wp--preset--font-size--medium); line-height: 1.6; }\na { color: inherit; }\n</style>\n</head>\n<body>\n<!-- The header, the opening and one home section, with the art, as this proposal would build them. Static HTML: none of it is the theme. Draw each move below that is in the header or on the home page. -->\n$moves</body>\n</html>\n"
 		);
 		echo "Wrote docs/design/$sketch.html with the token names, a reset and the concept's moves as comments: draw the header, the opening and one home section in it, with the art, and look at it at desktop and phone width.\n";
 	}
@@ -502,6 +504,7 @@ if ( isset( $opts['answers'] ) ) {
 		$answers['palette']['accent'] = $accent;
 	}
 	$answers['palette']['neutral'] = starter_design_ask( 'Neutral greys?', Design\str( $d, 'palette.neutral', 'neutral' ), Design\CHOICES['neutral'], $guessed );
+	$answers['palette']['ground']  = starter_design_ask( 'The page itself: crisp (near white), paper (a toned sheet), stark (pure white and black)?', Design\str( $d, 'palette.ground', 'crisp' ), Design\CHOICES['ground'], $guessed );
 	$answers['palette']['scheme']  = starter_design_ask( 'Colour scheme: light-dark (light, with a switch to dark), light (light only), dark (always dark)?', Design\str( $d, 'palette.scheme', 'light-dark' ), Design\CHOICES['scheme'], $guessed );
 
 	$fonts                    = array_map( 'strval', array_keys( $catalogue ) );
@@ -511,6 +514,7 @@ if ( isset( $opts['answers'] ) ) {
 	$answers['rhythm']['density'] = starter_design_ask( 'Rhythm?', Design\str( $d, 'rhythm.density', 'even' ), Design\CHOICES['density'], $guessed );
 	$answers['shape']['radius']   = starter_design_ask( 'Corners?', Design\str( $d, 'shape.radius', 'soft' ), Design\CHOICES['radius'], $guessed );
 	$answers['shape']['shadow']   = starter_design_ask( 'Shadows?', Design\str( $d, 'shape.shadow', 'soft' ), Design\CHOICES['shadow'], $guessed );
+	$answers['shape']['button']   = starter_design_ask( 'Buttons?', Design\str( $d, 'shape.button', 'solid' ), Design\CHOICES['button'], $guessed );
 	$answers['header']['action']  = 'yes' === starter_design_ask( 'Put the main action button in the header?', ! empty( $d['header']['action'] ) ? 'yes' : 'no', [ 'yes', 'no' ], $guessed );
 
 	echo "\nThe concept: the site's visual idea, drawn from the trade, and the moves that carry it.\n";

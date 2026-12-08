@@ -21,7 +21,7 @@ if ( 'cli' !== PHP_SAPI ) {
 	return;
 }
 
-/** theme.json settings paths the seed owns. */
+/** theme.json paths the seed owns: under `settings`, unless they start with `styles.`. */
 const OWNED = [
 	'color.palette',
 	'custom.dark',
@@ -35,10 +35,12 @@ const OWNED = [
 	'custom.heading',
 	'custom.motif',
 	'custom.scheme',
+	'styles.elements.button',
+	'styles.typography.lineHeight',
 ];
 
-/** The eight palette roles every block reads. */
-const ROLES = [ 'base', 'surface', 'contrast', 'muted', 'line', 'primary', 'on-primary', 'accent' ];
+/** The nine palette roles every block reads. */
+const ROLES = [ 'base', 'surface', 'contrast', 'muted', 'line', 'primary', 'on-primary', 'accent', 'on-accent' ];
 
 /** Role names as editors see them. */
 const ROLE_NAMES = [
@@ -50,15 +52,18 @@ const ROLE_NAMES = [
 	'primary'    => 'Primary',
 	'on-primary' => 'On primary',
 	'accent'     => 'Accent',
+	'on-accent'  => 'On accent',
 ];
 
 /** Choices the theme can build. The command offers only these. */
 const CHOICES = [
 	'neutral' => [ 'neutral', 'warm', 'cool', 'tinted' ],
+	'ground'  => [ 'crisp', 'paper', 'stark' ],
 	'scheme'  => [ 'light-dark', 'light', 'dark' ],
 	'density' => [ 'airy', 'even', 'dense' ],
 	'radius'  => [ 'square', 'soft', 'round' ],
 	'shadow'  => [ 'none', 'soft', 'hard' ],
+	'button'  => [ 'solid', 'outline', 'pill', 'underlined' ],
 	'motif'   => [ 'none', 'dots', 'grid', 'lines', 'waves' ],
 	'header'  => [ 'bar', 'centred', 'minimal' ],
 	'footer'  => [ 'compact', 'columns', 'statement' ],
@@ -113,6 +118,7 @@ const CONTRAST = [
 	[ 'accent', 'base', 4.5 ],
 	[ 'primary', 'surface', 4.5 ],
 	[ 'accent', 'surface', 4.5 ],
+	[ 'on-accent', 'accent', 4.5 ],
 ];
 
 /**
@@ -329,11 +335,23 @@ function palette( array $seed ): array {
 		default  => [ $h, 0.0 ],
 	};
 
+	// The ground is how light the page is and how hard its edges are:
+	// crisp is near-white with soft rules, paper a toned sheet, stark pure
+	// white and black with rules as dark as the text. Lightness of base,
+	// surface, line and contrast, light then dark.
+	$ground = match ( str( $seed, 'palette.ground', 'crisp' ) ) {
+		'paper' => [ [ 0.94, 0.9, 0.8, 0.13 ], [ 0.105, 0.15, 0.26, 0.9 ] ],
+		'stark' => [ [ 1.0, 0.955, 0.12, 0.0 ], [ 0.0, 0.085, 0.88, 1.0 ] ],
+		default => [ [ 0.985, 0.95, 0.88, 0.11 ], [ 0.07, 0.115, 0.2, 0.95 ] ],
+	};
+	[ $lb, $ls, $ll, $lc ] = $ground[0];
+	[ $db, $dsf, $dl, $dc ] = $ground[1];
+
 	$light            = [];
-	$light['base']    = from_hsl( $nh, $ns, 0.985 );
-	$light['surface'] = from_hsl( $nh, $ns * 1.1, 0.95 );
-	$light['line']    = from_hsl( $nh, $ns * 0.8, 0.88 );
-	$light['contrast'] = from_hsl( $nh, min( $ns, 0.22 ), 0.11 );
+	$light['base']    = from_hsl( $nh, $ns, $lb );
+	$light['surface'] = from_hsl( $nh, $ns * 1.1, $ls );
+	$light['line']    = from_hsl( $nh, $ns * 0.8, $ll );
+	$light['contrast'] = from_hsl( $nh, min( $ns, 0.22 ), $lc );
 	$light['muted']   = readable( from_hsl( $nh, min( $ns, 0.14 ), 0.4 ), [ $light['base'], $light['surface'] ], 4.5, true );
 
 	$primary = readable( $given, [ $light['base'], $light['surface'] ], 4.5, true );
@@ -358,6 +376,10 @@ function palette( array $seed ): array {
 		}
 	}
 
+	// What sits on the accent when it is a ground (a badge, a band): the
+	// page colour or the text colour, whichever reads better on it.
+	$light['on-accent'] ??= ratio( $light['base'], $light['accent'] ) >= ratio( $light['contrast'], $light['accent'] ) ? $light['base'] : $light['contrast'];
+
 	$ordered = [];
 	foreach ( ROLES as $role ) {
 		$ordered[ $role ] = $light[ $role ];
@@ -375,10 +397,10 @@ function palette( array $seed ): array {
 	[ $dh, $ds ] = 'brand' === $tint ? [ $h, min( 0.3, $s * 0.5 ) ] : [ $nh, min( $ns, 0.12 ) ];
 
 	$dark             = [];
-	$dark['base']     = from_hsl( $dh, $ds, 0.07 );
-	$dark['surface']  = from_hsl( $dh, $ds, 0.115 );
-	$dark['line']     = from_hsl( $dh, $ds, 0.2 );
-	$dark['contrast'] = from_hsl( $dh, min( $ds, 0.1 ), 0.95 );
+	$dark['base']     = from_hsl( $dh, $ds, $db );
+	$dark['surface']  = from_hsl( $dh, $ds, $dsf );
+	$dark['line']     = from_hsl( $dh, $ds, $dl );
+	$dark['contrast'] = from_hsl( $dh, min( $ds, 0.1 ), $dc );
 	$dark['muted']    = readable( from_hsl( $dh, min( $ds, 0.1 ), 0.68 ), [ $dark['base'], $dark['surface'] ], 4.5, false );
 
 	[ $ph, $ps, $pl ]   = hsl( $light['primary'] );
@@ -393,6 +415,8 @@ function palette( array $seed ): array {
 			$dark[ (string) $role ] = (string) hex( $value );
 		}
 	}
+
+	$dark['on-accent'] ??= ratio( $dark['base'], $dark['accent'] ) >= ratio( $dark['contrast'], $dark['accent'] ) ? $dark['base'] : $dark['contrast'];
 
 	$ordered_dark = [];
 	foreach ( ROLES as $role ) {
@@ -614,6 +638,90 @@ function shadows( array $seed ): array {
 }
 
 /**
+ * The button every `.wp-element-button` and core button is, by character:
+ * theme.json `styles.elements.button`, whole. Colours are named by palette
+ * role so a band that repoints the palette repoints its buttons. Explicit
+ * `shape.button_values` wins, key by key.
+ *
+ * @param array<mixed> $seed Resolved seed.
+ * @return array<string, mixed>
+ */
+function button( array $seed ): array {
+	$solid = [
+		'radius'          => 'var(--wp--custom--radius--md)',
+		'paddingBlock'    => '0.75em',
+		'paddingInline'   => '1.25em',
+		'background'      => 'primary',
+		'text'            => 'on-primary',
+		'borderWidth'     => '0',
+		'hoverBackground' => 'contrast',
+		'hoverText'       => 'base',
+	];
+	$v     = match ( str( $seed, 'shape.button', 'solid' ) ) {
+		'outline'    => [
+			'background'  => 'transparent',
+			'text'        => 'contrast',
+			'borderWidth' => '2px',
+		] + $solid,
+		'pill'       => [
+			'radius'        => 'var(--wp--custom--radius--full)',
+			'paddingBlock'  => '0.7em',
+			'paddingInline' => '1.6em',
+		] + $solid,
+		'underlined' => [
+			'radius'          => '0',
+			'paddingBlock'    => '0.2em',
+			'paddingInline'   => '0',
+			'background'      => 'transparent',
+			'text'            => 'contrast',
+			'borderWidth'     => '0 0 2px',
+			'hoverBackground' => 'transparent',
+			'hoverText'       => 'primary',
+		] + $solid,
+		default      => $solid,
+	};
+	$given = get( $seed, 'shape.button_values' );
+	foreach ( is_array( $given ) ? $given : [] as $key => $value ) {
+		if ( isset( $solid[ $key ] ) && is_string( $value ) && '' !== $value ) {
+			$v[ $key ] = $value;
+		}
+	}
+	$color = static fn ( string $role ): string => in_array( $role, ROLES, true ) ? "var(--wp--preset--color--$role)" : $role;
+	$hover = [
+		'color' => [
+			'background' => $color( $v['hoverBackground'] ),
+			'text'       => $color( $v['hoverText'] ),
+		],
+	];
+	return [
+		'color'      => [
+			'background' => $color( $v['background'] ),
+			'text'       => $color( $v['text'] ),
+		],
+		'border'     => [
+			'radius' => $v['radius'],
+			'width'  => $v['borderWidth'],
+			'style'  => 'solid',
+			'color'  => 'currentColor',
+		],
+		'spacing'    => [
+			'padding' => [
+				'top'    => $v['paddingBlock'],
+				'bottom' => $v['paddingBlock'],
+				'left'   => $v['paddingInline'],
+				'right'  => $v['paddingInline'],
+			],
+		],
+		'typography' => [
+			'fontWeight'     => str( $seed, 'shape.button_weight', '600' ),
+			'textDecoration' => 'none',
+		],
+		':hover'     => $hover,
+		':focus'     => $hover,
+	];
+}
+
+/**
  * Every value the seed owns, by settings path. A null value means the key
  * is removed (custom.dark on a light-only site).
  *
@@ -649,7 +757,7 @@ function tokens( array $seed, array $catalogue ): array {
 		}
 	}
 
-	return [
+	$out = [
 		'color.palette'           => $palette,
 		'custom.dark'             => $dark,
 		'typography.fontFamilies' => font_families( $seed, $catalogue ),
@@ -673,6 +781,21 @@ function tokens( array $seed, array $catalogue ): array {
 		// is kept for print and as the base theme.json palette.
 		'custom.scheme'           => str( $seed, 'palette.scheme', 'light-dark' ),
 	];
+	// An adopted theme keeps the button and leading it has, unless its
+	// seed says otherwise: they were written by hand before the seed was.
+	$adopted = 'adopted' === str( $seed, 'status' );
+	if ( ! $adopted || null !== get( $seed, 'shape.button' ) || null !== get( $seed, 'shape.button_values' ) ) {
+		$out['styles.elements.button'] = button( $seed );
+	}
+	if ( ! $adopted || null !== get( $seed, 'type.leading' ) ) {
+		$out['styles.typography.lineHeight'] = str( $seed, 'type.leading', '1.6' );
+	}
+	return $out;
+}
+
+/** An owned path as theme.json spells it. */
+function owned_path( string $path ): string {
+	return str_starts_with( $path, 'styles.' ) ? $path : 'settings.' . $path;
 }
 
 /**
@@ -684,7 +807,7 @@ function tokens( array $seed, array $catalogue ): array {
  */
 function apply( array $theme, array $tokens ): array {
 	foreach ( $tokens as $path => $value ) {
-		$keys = explode( '.', 'settings.' . $path );
+		$keys = explode( '.', owned_path( $path ) );
 		$last = (string) array_pop( $keys );
 		$ref  = &$theme;
 		foreach ( $keys as $key ) {
@@ -713,7 +836,7 @@ function apply( array $theme, array $tokens ): array {
 function drift( array $theme, array $tokens ): array {
 	$out = [];
 	foreach ( $tokens as $path => $value ) {
-		if ( get( $theme, 'settings.' . $path ) != $value ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual -- key order inside a preset does not matter.
+		if ( get( $theme, owned_path( $path ) ) != $value ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual -- key order inside a preset does not matter.
 			$out[] = $path;
 		}
 	}
@@ -979,6 +1102,8 @@ function problems( array $seed, array $directions, array $catalogue ): array {
 	$check = [
 		'palette.neutral' => 'neutral',
 		'palette.scheme'  => 'scheme',
+		'palette.ground'  => 'ground',
+		'shape.button'    => 'button',
 		'rhythm.density'  => 'density',
 		'shape.radius'    => 'radius',
 		'shape.shadow'    => 'shadow',
