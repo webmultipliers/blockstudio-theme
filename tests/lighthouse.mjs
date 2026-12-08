@@ -58,6 +58,7 @@ const chrome = await chromeLauncher.launch( {
 } );
 
 const failures = [];
+const skipped = [];
 const rows = [];
 await mkdir( 'test-results/lighthouse', { recursive: true } );
 
@@ -72,6 +73,18 @@ try {
 				onlyCategories: Object.keys( budget.scores ),
 			} );
 			runs.push( result );
+			// A page the site does not have (a 404, or no fixtures loaded) has
+			// nothing to measure: say so and move on, rather than read audits
+			// Lighthouse never ran.
+			if ( result.lhr.runtimeError ) {
+				break;
+			}
+		}
+
+		const error = runs[ 0 ].lhr.runtimeError;
+		if ( error ) {
+			skipped.push( `${ path }: ${ error.code } (${ error.message })` );
+			continue;
 		}
 
 		// The median run by performance score stands for the page: its scores
@@ -97,7 +110,12 @@ try {
 		}
 
 		for ( const [ audit, max ] of Object.entries( budget.metrics ) ) {
-			const value = median( runs.map( ( r ) => r.lhr.audits[ audit ].numericValue ) );
+			const values = runs.map( ( r ) => r.lhr.audits[ audit ]?.numericValue ).filter( ( v ) => typeof v === 'number' );
+			if ( ! values.length ) {
+				fail( `${ audit } was not measured (see the report)` );
+				continue;
+			}
+			const value = median( values );
 			row[ audit ] = audit === 'cumulative-layout-shift' ? value.toFixed( 3 ) : Math.round( value );
 			if ( value > max ) {
 				fail( `${ audit } ${ row[ audit ] } > ${ max }` );
@@ -124,10 +142,18 @@ try {
 
 console.table( rows );
 
+if ( skipped.length ) {
+	console.warn( `\nNot measured, because the site has no such page (run tests/fixtures.sh for the fixture pages):\n- ${ skipped.join( '\n- ' ) }` );
+}
+if ( ! rows.length ) {
+	console.error( '\nNo page was measured. Check SITE_URL.' );
+	process.exit( 1 );
+}
+
 if ( failures.length ) {
 	console.error( `\nOver budget (tests/lighthouse-budget.json):\n- ${ failures.join( '\n- ' ) }` );
 	console.error( 'Reports: test-results/lighthouse/' );
 	process.exit( 1 );
 }
 
-console.log( `\n${ pages.length } pages within budget.` );
+console.log( `\n${ rows.length } pages within budget.` );

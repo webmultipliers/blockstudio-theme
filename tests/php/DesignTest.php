@@ -28,13 +28,19 @@ final class DesignTest extends TestCase {
 		];
 	}
 
-	public function test_the_boilerplates_theme_json_holds_every_name_the_blocks_read(): void {
+	public function test_the_themes_own_theme_json_holds_every_name_the_blocks_read(): void {
 		$this->assertSame( [], Design\token_problems( self::read( 'theme.json' ), STARTER_PATH ) );
-		$this->assertSame( [], Design\problems( self::read( 'design.json' ) ) );
+
+		// The seed is the boilerplate's own only here; a project's seed is
+		// judged by scripts/check.php, which also knows its pages and blocks.
+		$seed = self::read( 'design.json' );
+		if ( 'boilerplate' === ( $seed['status'] ?? null ) ) {
+			$this->assertSame( [], Design\problems( $seed ) );
+		}
 	}
 
 	public function test_token_problems_name_what_is_missing_and_judge_no_value(): void {
-		$theme = self::read( 'theme.json' );
+		$theme = self::known();
 
 		// Any colours, sizes and fonts pass, as long as each name has one.
 		$own = Design\overlay(
@@ -89,12 +95,12 @@ final class DesignTest extends TestCase {
 	}
 
 	public function test_a_sketch_stylesheet_carries_the_proposals_tokens(): void {
-		$theme = Design\overlay( self::read( 'theme.json' ), [ 'settings' => [ 'custom' => [ 'radius' => [ 'md' => '3px' ] ] ] ] );
+		$theme = Design\overlay( self::known(), [ 'settings' => [ 'custom' => [ 'radius' => [ 'md' => '3px' ] ] ] ] );
 		$css   = Design\sketch_css( $theme, '../../assets/fonts' );
 
 		$this->assertStringContainsString( '--wp--preset--color--primary: #1d4ed8;', $css );
 		$this->assertStringContainsString( '--wp--custom--radius--md: 3px;', $css );
-		$this->assertStringContainsString( 'url("../../assets/fonts/archivo-latin-variable-normal.woff2")', $css );
+		$this->assertStringContainsString( 'url("../../assets/fonts/sample-sans.woff2")', $css );
 		$this->assertStringContainsString( '--wp--preset--spacing--', $css );
 		$this->assertStringContainsString( '.dark {', $css );
 
@@ -107,6 +113,43 @@ final class DesignTest extends TestCase {
 				$this->assertStringContainsString( "$name: {$size['size']};", $css, (string) $size['slug'] );
 			}
 		}
+	}
+
+	/**
+	 * The theme's own theme.json with known colours, scheme and fonts laid
+	 * over it, so a test that names a value passes in every project, not
+	 * only while theme.json holds the boilerplate's demo values.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function known(): array {
+		$palette = [];
+		$dark    = [];
+		foreach ( Design\ROLES as $i => $role ) {
+			$palette[]     = [ 'slug' => $role, 'name' => $role, 'color' => 'primary' === $role ? '#1d4ed8' : sprintf( '#%02x%02x%02x', 20 * $i, 20 * $i, 20 * $i ) ];
+			$dark[ $role ] = sprintf( '#%02x%02x%02x', 250 - 20 * $i, 250 - 20 * $i, 250 - 20 * $i );
+		}
+		$families = [];
+		foreach ( [ 'sans', 'display', 'mono' ] as $slug ) {
+			$families[] = [ 'slug' => $slug, 'name' => $slug, 'fontFamily' => 'system-ui, sans-serif' ];
+		}
+		$families[0]['fontFamily'] = '"Sample Sans", system-ui, sans-serif';
+		$families[0]['fontFace']   = [ [ 'fontFamily' => 'Sample Sans', 'fontWeight' => '100 900', 'fontStyle' => 'normal', 'src' => [ 'file:./assets/fonts/sample-sans.woff2' ] ] ];
+
+		return Design\overlay(
+			self::read( 'theme.json' ),
+			[
+				'settings' => [
+					'color'      => [ 'palette' => $palette ],
+					'typography' => [ 'fontFamilies' => $families ],
+					'custom'     => [
+						'scheme'   => 'light-dark',
+						'dark'     => $dark,
+						'contrast' => Design\CONTRAST,
+					],
+				],
+			]
+		);
 	}
 
 	/**

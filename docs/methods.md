@@ -31,7 +31,9 @@ it.
 
 Every field has a `default`; repeaters have `min` and `max`. A block
 placed with no attributes must render something true, because that is
-how shared content lives once (method 8).
+how shared content lives once (method 8). Words that belong to one page
+are written in that page, not in the defaults (`docs/playbook.md`,
+step 7).
 
 Read fields through `inc/blocks.php`, never as `$a['id']`:
 
@@ -149,9 +151,21 @@ can.
 ## 7. Full width, and the page around it
 
 `core/post-content` is full width with a constrained layout, so a block
-that should bleed is `alignfull` and sets its own inner width
-(`mx-auto max-w-wide px-m`). Template parts meet edge to edge; full-width
-neighbours are flush.
+that should bleed is `alignfull` and decides its own inner widths.
+Template parts meet edge to edge; full-width neighbours are flush.
+
+A full-width ground with one centred column inside it
+(`mx-auto max-w-wide px-m`) is the plainest arrangement, and when every
+block uses it the page is a stack of identical bands whatever is drawn
+in them. Use it where it is the concept's, not by default. The layout
+move in the seed (`docs/playbook.md`, step 3) says how this site's page
+is put together, and the blocks follow it: a column set off-centre
+beside a margin that carries notes or art; a drawing that runs under
+the headline and out past the column; a section that overlaps the one
+above it; a grid of the concept's own (a ledger's columns, a shelf's
+bays). Widths still come from the tokens (`max-w-content`,
+`max-w-wide`, the spacing scale), so the page follows the theme when it
+changes.
 
 The reference `section` is one way to make a band and wrap other blocks.
 A site section that sits inside it is counted as the band, not as the
@@ -176,6 +190,13 @@ pages with no attributes; or a pattern in `bs-patterns/<name>/`, placed
 with `<block name="core/pattern" slug="blockstudio/starter-<name>" />`
 (the check reads a placed pattern as the sections inside it). Two
 hand-kept copies drift.
+
+Living once is not showing twice. When the home page summarises
+something an inner page covers in full, the inner page shows the full
+version and the summary links to it; it does not open with the summary
+and then say the same things again below. Two pages share a block when
+they show the same thing for the same reason (a product range on the
+home page and on the order page), not to fill a page.
 
 Words in a template or part source are compiled once and never
 translated. Text every site shows comes from a block, through `__()`.

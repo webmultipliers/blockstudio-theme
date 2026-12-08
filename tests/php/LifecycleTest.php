@@ -4,6 +4,11 @@
  * real, on a throwaway copy, in the order an author runs them. Each
  * assertion names the step, so a failure says where the workflow broke.
  *
+ * Every test starts from the boilerplate as it is in its own repository,
+ * so a project made from it (design.json status anything but
+ * "boilerplate") skips them: its seed and pages are judged by
+ * scripts/check.php instead.
+ *
  * @package blockstudio-theme
  */
 
@@ -15,6 +20,12 @@ final class LifecycleTest extends TestCase {
 
 	/** @var list<string> */
 	private array $copies = [];
+
+	protected function setUp(): void {
+		if ( 'boilerplate' !== ( self::json( STARTER_PATH . '/design.json' )['status'] ?? null ) ) {
+			$this->markTestSkipped( 'The lifecycle starts from the boilerplate itself; this theme is a project made from it.' );
+		}
+	}
 
 	protected function tearDown(): void {
 		foreach ( $this->copies as $copy ) {
