@@ -1,0 +1,16 @@
+{
+	"title": "Night",
+	"summary": "Always dark: a high-contrast serif in large sizes over a quiet sans, blacks tinted by the brand colour, sharp corners, outlined buttons and no dark switch.",
+	"suits": "Bars, venues, music, film, studios, anything people come to after dark.",
+	"cta_tone": "primary",
+	"defaults": {
+		"palette": { "neutral": "neutral", "ground": "paper", "scheme": "dark", "dark_tint": "brand" },
+		"type": { "display": "playfair-display", "body": "instrument-sans", "mono": "spline-sans-mono", "scale": 1.414, "base": 1.0625, "leading": "1.6", "heading": { "weight": "500", "case": "none", "tracking": "-0.01em", "leading": "1.05" } },
+		"rhythm": { "density": "airy", "content": "40rem", "wide": "78rem" },
+		"shape": { "radius": "square", "shadow": "none", "button": "outline" },
+		"motif": "none",
+		"header": { "action": true },
+		"home": { "arc": "notice" },
+		"voice": "Few words, set large. Names, dates and times before adjectives."
+	}
+}

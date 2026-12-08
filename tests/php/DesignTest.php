@@ -601,6 +601,27 @@ final class DesignTest extends TestCase {
 		$this->assertSame( [ 'opening', 'section', 'ticket', 'cta' ], Design\placed( $source, 'starter' ) );
 	}
 
+	public function test_every_font_in_the_library_has_its_files_and_licence(): void {
+		foreach ( self::read( 'scripts/design/fonts.json' ) as $slug => $font ) {
+			$dir = STARTER_PATH . "/scripts/design/fonts/$slug";
+			$this->assertFileExists( "$dir/OFL.txt", (string) $slug );
+			$this->assertStringContainsString( 'SIL Open Font License', (string) file_get_contents( "$dir/OFL.txt" ), (string) $slug );
+			$this->assertFileExists( "$dir/$slug-latin-variable-normal.woff2", (string) $slug );
+			if ( ! empty( $font['italic'] ) ) {
+				$this->assertFileExists( "$dir/$slug-latin-variable-italic.woff2", (string) $slug );
+			}
+			$this->assertContains( $font['kind'], [ 'sans', 'serif', 'display', 'mono' ], (string) $slug );
+		}
+	}
+
+	public function test_directions_cover_every_scheme_and_arcs_are_not_all_funnels(): void {
+		$schemes = array_map( static fn ( array $d ): string => Design\str( $d, 'defaults.palette.scheme' ), self::directions() );
+		$this->assertSame( [], array_diff( Design\CHOICES['scheme'], $schemes ) );
+
+		$last = array_map( static fn ( array $arc ): string => Design\str( (array) end( $arc['entries'] ), 'id' ), self::read( 'scripts/design/arcs.json' ) );
+		$this->assertGreaterThan( 1, count( array_unique( $last ) ), 'not every home page ends on the ask' );
+	}
+
 	public function test_arcs_give_jobs_and_no_blocks(): void {
 		foreach ( self::read( 'scripts/design/arcs.json' ) as $name => $arc ) {
 			foreach ( (array) Design\get( (array) $arc, 'entries' ) as $entry ) {

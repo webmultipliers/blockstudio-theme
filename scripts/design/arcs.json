@@ -35,5 +35,36 @@
 			{ "id": "questions", "job": "The questions clients ask before they call." },
 			{ "id": "ask", "job": "Ask them to get in touch." }
 		]
+	},
+	"front": {
+		"title": "Front page",
+		"summary": "Not a funnel: the page is laid out like a front page, one lead and then many things of unequal size a visitor chooses between. For businesses with news, a programme or a lot going on.",
+		"entries": [
+			{ "id": "lead", "job": "The one thing to know now, given the most room." },
+			{ "id": "index", "job": "Everything else on offer, as a list a visitor can scan and pick from." },
+			{ "id": "signature", "job": "One piece shown at length, in the form the business itself uses." },
+			{ "id": "notes", "job": "Short items side by side: dates, changes, what is new." },
+			{ "id": "ask", "job": "Where to go next, said once." }
+		]
+	},
+	"catalogue": {
+		"title": "Catalogue",
+		"summary": "Not a funnel: one object shown large, then the whole range in the order the business keeps it. For shops, makers and collections where browsing is the point.",
+		"entries": [
+			{ "id": "open", "job": "One object, as large as the screen allows, with its name." },
+			{ "id": "index", "job": "The whole range, grouped the way the business groups it." },
+			{ "id": "signature", "job": "How one thing is made or chosen, told through that thing." },
+			{ "id": "provenance", "job": "Where it comes from and who stands behind it." },
+			{ "id": "ask", "job": "How to get one." }
+		]
+	},
+	"notice": {
+		"title": "Notice",
+		"summary": "Not a funnel and not long: the whole message on the first screen, like a poster, then only what a visitor needs to turn up. For venues, events and places with one thing to say.",
+		"entries": [
+			{ "id": "open", "job": "The whole message on one screen: what, where and when." },
+			{ "id": "programme", "job": "The schedule, menu or line-up, as a table a visitor reads once." },
+			{ "id": "practical", "job": "What a visitor needs to turn up: the place, the hours, the price, how to reach it." }
+		]
 	}
 }

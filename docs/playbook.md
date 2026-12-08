@@ -86,9 +86,11 @@ Type and colour serve the concept, not the other way round.
 composer design -- --directions
 ```
 
-prints the five type-and-colour starting points (editorial, crafted, bold,
-quiet, technical), the home arcs (story, showcase, direct: a list of jobs
-for the home page's sections, not of blocks) and the font library.
+prints the seven type-and-colour starting points (editorial, crafted,
+bold, quiet, technical, night, which is always dark, and print, which is
+light only), the home arcs (a list of jobs for the home page's sections,
+not of blocks: story, showcase and direct lead a visitor to one action;
+front, catalogue and notice are not funnels) and the font library.
 
 The two proposals are two decisions, not one page in two skins. Both use
 the same real headline, the same main action and the same piece of
