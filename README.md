@@ -95,7 +95,7 @@ SITE_URL=http://localhost:8080 npm run lighthouse   # by hand, before a launch
 - `WP_PASS` is the admin password. It defaults to `admin`, which local
   tools that generate a password won't match; `WP_USER` sets the login.
 - `IGNORE_HTTPS_ERRORS=1` accepts a local site's untrusted certificate,
-  for the login and the tests.
+  for the login, the tests and `npm run lighthouse`.
 - If `npm ci` fails because node can't load a library after a Homebrew
   install upgraded one, `brew upgrade node`.
 

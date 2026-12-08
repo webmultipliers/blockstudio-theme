@@ -228,6 +228,11 @@ How it is made, which a site's own art follows:
   makes two drawings one site's.
 - **Drawn on a small grid**: a `viewBox` of 600 by 400, whole numbers in
   steps of ten. A scene is a dozen elements and a person can edit it.
+- **Words in a drawing shrink with it.** A label in the SVG scales with
+  the `viewBox`, so a drawing 680 wide shown at a phone's 390 halves its
+  lettering. Labels a visitor needs go in HTML beside the drawing (a
+  legend, a caption); lettering inside it is texture and may be hidden
+  below `sm`. Look at the drawing at 390 before calling it done.
 - **Decoration is hidden** (`aria-hidden="true"` on the frame,
   `focusable="false"` on the SVG). Art that says something a visitor
   needs gets `role="img"` and an `aria-label` instead. `data-art` names

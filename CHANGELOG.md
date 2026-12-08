@@ -4,6 +4,26 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.10.2
+
+Three small things a site built on 0.10.0 ran into.
+
+- **Sketches are not analysed.** `composer analyse` read the proposal
+  sketches in `docs/design/` as theme markup, so a class name a sketch
+  made up (`order-head`) failed as an unknown Tailwind utility.
+  `docs/**` joins the paths Blockstudio's PHPStan leaves out; sketches
+  are drawings for the owner, not code that ships.
+- **`npm run lighthouse` on a local HTTPS site.** It had no way to
+  accept a local site's self-signed certificate, so it could not run
+  against the sites local tools set up. It now honours
+  `IGNORE_HTTPS_ERRORS=1`, as the browser checks already do.
+- **Lettering in a drawing.** A site's plan drawing labelled its parts
+  inside the SVG, and on a phone the labels shrank with the drawing
+  until they could not be read. Methods, section 9: words a visitor
+  needs go in HTML beside the drawing; lettering inside it is texture.
+
+Checked: `scripts/check.php`, `node --check tests/lighthouse.mjs`, and CI (lint, analyse, PHPUnit, browser checks).
+
 ## 0.10.1
 
 What the first site built on 0.10.0 showed. It read as its own site: its
