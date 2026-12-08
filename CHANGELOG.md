@@ -4,6 +4,18 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.9.5
+
+- **The stylebook list leaves out the home page's opening.** 0.9.3 listed
+  every block the seed names on `pages/stylebook`. The opening carries
+  the home page's `<h1>`, so the stylebook had two and
+  `tests/theme.spec.js` failed on it. `--apply` no longer lists it.
+- The stories in `docs/lessons.md` and this file no longer name the kind
+  of business a test build was for.
+
+Checked: `composer check`; on a scratch project the stylebook test failed
+with the opening listed and passed with it off the list.
+
 ## 0.9.4
 
 Three small things from an outside review that two rounds of proposals
@@ -24,14 +36,8 @@ bear out.
   boilerplate made the build work around. 0.9.3 came from exactly that
   list.
 
-- **The stylebook list leaves out the home page's opening.** 0.9.3 listed
-  every block the seed names on `pages/stylebook`. The opening carries
-  the home page's `<h1>`, so the stylebook had two and
-  `tests/theme.spec.js` failed on it. `--apply` no longer lists it.
-
 Checked: `composer check`; a scratch project's `--sketch` output opened
-in a browser with its fonts and colours applied and no console errors; on a scratch
-project the stylebook test passed once the opening was off the list.
+in a browser with its fonts and colours applied and no console errors.
 
 ## 0.9.3
 
