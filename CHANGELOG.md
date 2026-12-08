@@ -4,6 +4,34 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.9.9
+
+The second half of widening what a site can be: more type, directions
+that are not light-with-a-switch, and home pages that are not funnels.
+
+- **Six more fonts, fourteen in all.** Playfair Display (a high-contrast
+  display serif), Source Serif 4 (a reading serif), Bitter (a slab),
+  Oswald (a condensed grotesque), Instrument Sans (a humanist sans) and
+  Spline Sans Mono. All variable, Latin, SIL Open Font License, with the
+  licence beside each. They sit in `scripts/design/fonts/`, which the
+  release zip leaves out: a site ships only the fonts its seed names.
+- **Two directions.** `night` is always dark (no switch, prints light)
+  and `print` is light only. Every direction used to default to light
+  with a dark switch, so almost every site was.
+- **Three home arcs that are not funnels.** `front` (one lead, then many
+  things of unequal size), `catalogue` (one object large, then the whole
+  range) and `notice` (the whole message on the first screen, then only
+  what a visitor needs to turn up; three sections). The first three arcs
+  all walked a visitor down to one ask.
+- `composer design -- --directions` prints each direction's ground,
+  scheme and button.
+
+No change to the demo site or to an existing project. Checked: `composer
+check` (135 unit tests; new ones hold every font to its files and
+licence, the directions to covering every scheme, and the arcs to not
+all ending on the ask). A sketch was written from each new direction in
+a throwaway project, with its fonts and palette.
+
 ## 0.9.8
 
 Sites built from the same direction shared more than they should: every

@@ -119,7 +119,7 @@ if ( isset( $opts['directions'] ) ) {
 	foreach ( $directions as $name => $direction ) {
 		$d = (array) ( $direction['defaults'] ?? [] );
 		printf(
-			"## %s (`%s`)\n\n%s\n\nSuits: %s\n\nType: %s over %s, scale %s. Rhythm: %s. Ground: %s. Corners: %s, shadows: %s, buttons: %s.\n\n",
+			"## %s (`%s`)\n\n%s\n\nSuits: %s\n\nType: %s over %s, scale %s. Rhythm: %s. Ground: %s, scheme: %s. Corners: %s, shadows: %s, buttons: %s.\n\n",
 			Design\str( $direction, 'title', $name ),
 			$name,
 			Design\str( $direction, 'summary' ),
@@ -129,6 +129,7 @@ if ( isset( $opts['directions'] ) ) {
 			Design\str( $d, 'type.scale' ),
 			Design\str( $d, 'rhythm.density' ),
 			Design\str( $d, 'palette.ground', 'crisp' ),
+			Design\str( $d, 'palette.scheme', 'light-dark' ),
 			Design\str( $d, 'shape.radius' ),
 			Design\str( $d, 'shape.shadow' ),
 			Design\str( $d, 'shape.button', 'solid' )

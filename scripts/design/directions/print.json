@@ -1,0 +1,16 @@
+{
+	"title": "Print",
+	"summary": "Ink on paper: light only, a slab serif over a reading serif, a warm toned sheet, square corners, no shadows and no dark switch.",
+	"suits": "Publishers, makers, archives, shops and trades with a history, anything that would look right as a printed sheet.",
+	"cta_tone": "contrast",
+	"defaults": {
+		"palette": { "neutral": "warm", "ground": "paper", "scheme": "light" },
+		"type": { "display": "bitter", "body": "source-serif-4", "mono": "spline-sans-mono", "scale": 1.25, "base": 1.125, "leading": "1.65", "heading": { "weight": "700", "case": "none", "tracking": "0", "leading": "1.15" } },
+		"rhythm": { "density": "dense", "content": "42rem", "wide": "74rem" },
+		"shape": { "radius": "square", "shadow": "none", "button": "solid" },
+		"motif": "lines",
+		"header": { "action": false },
+		"home": { "arc": "front" },
+		"voice": "Plain statements of fact, in full sentences. Dates, places and names spelled out."
+	}
+}

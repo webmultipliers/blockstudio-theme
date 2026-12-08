@@ -1,10 +1,16 @@
 {
 	"archivo": { "name": "Archivo", "kind": "sans", "stack": "ui-sans-serif, system-ui, sans-serif", "weight": "100 900", "stretch": "62% 125%", "italic": true, "note": "Grotesque with a width axis; sturdy, plain, works at every size." },
+	"bitter": { "name": "Bitter", "kind": "serif", "stack": "ui-serif, Georgia, serif", "weight": "100 900", "italic": true, "note": "Slab serif with even weight: plain-spoken, good on screens." },
 	"bricolage-grotesque": { "name": "Bricolage Grotesque", "kind": "display", "stack": "ui-sans-serif, system-ui, sans-serif", "weight": "200 800", "italic": false, "note": "Characterful grotesque for loud headings. No italic." },
 	"figtree": { "name": "Figtree", "kind": "sans", "stack": "ui-sans-serif, system-ui, sans-serif", "weight": "300 900", "italic": true, "note": "Friendly geometric sans; light weights stay readable." },
 	"fraunces": { "name": "Fraunces", "kind": "serif", "stack": "ui-serif, Georgia, serif", "weight": "100 900", "italic": true, "note": "Soft, old-style display serif with warmth." },
+	"instrument-sans": { "name": "Instrument Sans", "kind": "sans", "stack": "ui-sans-serif, system-ui, sans-serif", "weight": "400 700", "italic": true, "note": "Humanist sans with some character in the letterforms; works for headings and text." },
 	"inter": { "name": "Inter", "kind": "sans", "stack": "ui-sans-serif, system-ui, sans-serif", "weight": "100 900", "italic": true, "note": "Neutral interface sans; disappears into the content." },
 	"jetbrains-mono": { "name": "JetBrains Mono", "kind": "mono", "stack": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", "weight": "100 800", "italic": true, "note": "Monospace for code and technical accents." },
 	"newsreader": { "name": "Newsreader", "kind": "serif", "stack": "ui-serif, Georgia, serif", "weight": "200 800", "italic": true, "note": "Editorial text serif, good for long reading and big headlines." },
-	"space-grotesk": { "name": "Space Grotesk", "kind": "sans", "stack": "ui-sans-serif, system-ui, sans-serif", "weight": "300 700", "italic": false, "note": "Geometric sans with technical quirks. No italic." }
+	"oswald": { "name": "Oswald", "kind": "display", "stack": "ui-sans-serif, system-ui, sans-serif", "weight": "200 700", "italic": false, "note": "Condensed grotesque for posters and tall headlines. No italic." },
+	"playfair-display": { "name": "Playfair Display", "kind": "serif", "stack": "ui-serif, Georgia, serif", "weight": "400 900", "italic": true, "note": "High-contrast display serif: thin hairlines, heavy stems. For headings, not running text." },
+	"source-serif-4": { "name": "Source Serif 4", "kind": "serif", "stack": "ui-serif, Georgia, serif", "weight": "200 900", "italic": true, "note": "Sturdy reading serif that holds up at body size." },
+	"space-grotesk": { "name": "Space Grotesk", "kind": "sans", "stack": "ui-sans-serif, system-ui, sans-serif", "weight": "300 700", "italic": false, "note": "Geometric sans with technical quirks. No italic." },
+	"spline-sans-mono": { "name": "Spline Sans Mono", "kind": "mono", "stack": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", "weight": "300 700", "italic": true, "note": "A softer monospace for labels, data and captions." }
 }
