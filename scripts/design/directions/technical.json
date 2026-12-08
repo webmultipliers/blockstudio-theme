@@ -4,10 +4,10 @@
 	"suits": "Software, engineering, data, developer tools, technical services.",
 	"cta_tone": "contrast",
 	"defaults": {
-		"palette": { "neutral": "cool", "scheme": "light-dark", "dark_tint": "brand" },
-		"type": { "display": "space-grotesk", "body": "inter", "mono": "jetbrains-mono", "scale": 1.25, "base": 1, "heading": { "weight": "600", "case": "none", "tracking": "-0.02em", "leading": "1.1" } },
+		"palette": { "neutral": "cool", "ground": "crisp", "scheme": "light-dark", "dark_tint": "brand" },
+		"type": { "display": "space-grotesk", "body": "inter", "mono": "jetbrains-mono", "scale": 1.25, "base": 1, "leading": "1.55", "heading": { "weight": "600", "case": "none", "tracking": "-0.02em", "leading": "1.1" } },
 		"rhythm": { "density": "even", "content": "44rem", "wide": "76rem" },
-		"shape": { "radius": "soft", "shadow": "soft" },
+		"shape": { "radius": "soft", "shadow": "soft", "button": "solid" },
 		"motif": "grid",
 		"header": { "action": true },
 		"home": { "arc": "direct" },

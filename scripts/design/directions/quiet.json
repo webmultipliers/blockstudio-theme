@@ -4,10 +4,10 @@
 	"suits": "Practitioners, consultants, clinics, law and finance firms, anyone whose clients want calm.",
 	"cta_tone": "contrast",
 	"defaults": {
-		"palette": { "neutral": "cool", "scheme": "light-dark", "dark_tint": "neutral" },
-		"type": { "display": "figtree", "body": "figtree", "mono": "system", "scale": 1.2, "base": 1.0625, "heading": { "weight": "500", "case": "none", "tracking": "0", "leading": "1.2" } },
+		"palette": { "neutral": "cool", "ground": "crisp", "scheme": "light-dark", "dark_tint": "neutral" },
+		"type": { "display": "figtree", "body": "figtree", "mono": "system", "scale": 1.2, "base": 1.0625, "leading": "1.7", "heading": { "weight": "500", "case": "none", "tracking": "0", "leading": "1.2" } },
 		"rhythm": { "density": "airy", "content": "38rem", "wide": "64rem" },
-		"shape": { "radius": "soft", "shadow": "none" },
+		"shape": { "radius": "soft", "shadow": "none", "button": "outline" },
 		"motif": "none",
 		"header": { "action": false },
 		"home": { "arc": "direct" },

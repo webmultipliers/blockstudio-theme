@@ -372,7 +372,7 @@ if ( ! is_file( $seed_file ) ) {
 
 		// The seed owns these theme.json paths; a hand edit to one is drift.
 		foreach ( Starter\Design\drift( $theme, Starter\Design\tokens( $seed, $catalogue ) ) as $path ) {
-			$fail( "$root/theme.json", "settings.$path is not what design.json produces. The seed owns it: change design.json and run `composer design -- --apply`." );
+			$fail( "$root/theme.json", Starter\Design\owned_path( $path ) . " is not what design.json produces. The seed owns it: change design.json and run `composer design -- --apply`." );
 		}
 
 		// The header and footer: the boilerplate's blocks with the seed's layout,

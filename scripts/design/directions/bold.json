@@ -4,10 +4,10 @@
 	"suits": "Events, campaigns, gyms, young brands, products that want to be remembered.",
 	"cta_tone": "primary",
 	"defaults": {
-		"palette": { "neutral": "tinted", "scheme": "light-dark", "dark_tint": "brand" },
-		"type": { "display": "bricolage-grotesque", "body": "archivo", "mono": "system", "scale": 1.414, "base": 1.0625, "heading": { "weight": "800", "case": "uppercase", "tracking": "-0.02em", "leading": "0.95" } },
+		"palette": { "neutral": "tinted", "ground": "stark", "scheme": "light-dark", "dark_tint": "brand" },
+		"type": { "display": "bricolage-grotesque", "body": "archivo", "mono": "system", "scale": 1.414, "base": 1.0625, "leading": "1.5", "heading": { "weight": "800", "case": "uppercase", "tracking": "-0.02em", "leading": "0.95" } },
 		"rhythm": { "density": "dense", "content": "46rem", "wide": "80rem" },
-		"shape": { "radius": "square", "shadow": "hard" },
+		"shape": { "radius": "square", "shadow": "hard", "button": "solid" },
 		"motif": "grid",
 		"header": { "action": true },
 		"home": { "arc": "direct" },

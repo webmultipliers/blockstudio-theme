@@ -210,6 +210,21 @@ The answers file is the input and `design.json` the output: the check
 reads only `design.json`, and re-running `--answers` rebuilds it. A
 relative path is read from the folder you typed the command in.
 
+- **The page itself.** `palette.ground` is how light the page is and how
+  hard its edges are: `crisp` (near white, soft rules), `paper` (a toned
+  sheet; with `neutral` `warm` it is parchment, `cool` a grey stock) or
+  `stark` (pure white and black, rules as dark as the text). The dark
+  palette follows. Every ground is derived to pass the contrast pairs.
+- **Buttons.** `shape.button` is what every button and button-looking
+  link on the site is: `solid`, `outline`, `pill` or `underlined`. For a
+  button the four do not cover, set single values in
+  `shape.button_values` (`radius`, `paddingBlock`, `paddingInline`,
+  `background`, `text`, `borderWidth`, `hoverBackground`, `hoverText`; the
+  four colours take a palette role such as `accent`). `type.leading` is
+  the line height of running text.
+- **A second ground.** `on-accent` is the colour for words on the accent
+  (`bg-accent text-on-accent`), so the accent can be a badge or a band
+  and not only a text colour.
 - **Colour scheme.** `palette.scheme` is `light-dark` (light, with a
   switch), `light` (no dark palette) or `dark` (always dark on screen and
   in the editor, no switch; it prints light). For a dark site use `dark`,

@@ -4,10 +4,10 @@
 	"suits": "Writers, publishers, galleries, firms whose thinking is the product.",
 	"cta_tone": "contrast",
 	"defaults": {
-		"palette": { "neutral": "neutral", "scheme": "light-dark", "dark_tint": "neutral" },
-		"type": { "display": "newsreader", "body": "inter", "mono": "system", "scale": 1.333, "base": 1.125, "heading": { "weight": "500", "case": "none", "tracking": "-0.015em", "leading": "1.1" } },
+		"palette": { "neutral": "neutral", "ground": "paper", "scheme": "light-dark", "dark_tint": "neutral" },
+		"type": { "display": "newsreader", "body": "inter", "mono": "system", "scale": 1.333, "base": 1.125, "leading": "1.7", "heading": { "weight": "500", "case": "none", "tracking": "-0.015em", "leading": "1.1" } },
 		"rhythm": { "density": "airy", "content": "40rem", "wide": "76rem" },
-		"shape": { "radius": "square", "shadow": "none" },
+		"shape": { "radius": "square", "shadow": "none", "button": "underlined" },
 		"motif": "lines",
 		"header": { "action": false },
 		"home": { "arc": "story" },

@@ -19,7 +19,8 @@
 				{ "slug": "line", "name": "Line", "color": "#e4e4e7" },
 				{ "slug": "primary", "name": "Primary", "color": "#1d4ed8" },
 				{ "slug": "on-primary", "name": "On primary", "color": "#ffffff" },
-				{ "slug": "accent", "name": "Accent", "color": "#b45309" }
+				{ "slug": "accent", "name": "Accent", "color": "#b45309" },
+				{ "slug": "on-accent", "name": "On accent", "color": "#ffffff" }
 			]
 		},
 		"custom": {
@@ -43,7 +44,8 @@
 				"line": "#2e2e33",
 				"primary": "#8ab4ff",
 				"on-primary": "#0c0c0f",
-				"accent": "#fbbf24"
+				"accent": "#fbbf24",
+				"on-accent": "#0c0c0f"
 			},
 			"contrast": [
 				[ "contrast", "base", 4.5 ],
@@ -54,7 +56,8 @@
 				[ "on-primary", "primary", 4.5 ],
 				[ "accent", "base", 4.5 ],
 				[ "primary", "surface", 4.5 ],
-				[ "accent", "surface", 4.5 ]
+				[ "accent", "surface", 4.5 ],
+				[ "on-accent", "accent", 4.5 ]
 			],
 			"heading": {
 				"weight": "700",
@@ -185,7 +188,7 @@
 			},
 			"button": {
 				"color": { "background": "var(--wp--preset--color--primary)", "text": "var(--wp--preset--color--on-primary)" },
-				"border": { "radius": "var(--wp--custom--radius--md)" },
+				"border": { "radius": "var(--wp--custom--radius--md)", "width": "0", "style": "solid", "color": "currentColor" },
 				"spacing": { "padding": { "top": "0.75em", "bottom": "0.75em", "left": "1.25em", "right": "1.25em" } },
 				"typography": { "fontWeight": "600", "textDecoration": "none" },
 				":hover": { "color": { "background": "var(--wp--preset--color--contrast)", "text": "var(--wp--preset--color--base)" } },

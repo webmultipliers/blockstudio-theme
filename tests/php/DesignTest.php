@@ -80,6 +80,108 @@ final class DesignTest extends TestCase {
 		}
 	}
 
+	/**
+	 * @return array<string, array{string, string, string}>
+	 */
+	public static function grounds(): array {
+		$out = [];
+		foreach ( Design\CHOICES['ground'] as $ground ) {
+			foreach ( Design\CHOICES['neutral'] as $neutral ) {
+				foreach ( [ 'pale' => '#fde68a', 'dark' => '#0f172a', 'vivid' => '#e11d48' ] as $label => $hex ) {
+					$out[ "$ground, $neutral, $label" ] = [ $ground, $neutral, $hex ];
+				}
+			}
+		}
+		return $out;
+	}
+
+	#[DataProvider( 'grounds' )]
+	public function test_every_ground_meets_every_contrast_pair_in_both_schemes( string $ground, string $neutral, string $primary ): void {
+		$palette = Design\palette(
+			[
+				'palette' => [
+					'primary' => $primary,
+					'neutral' => $neutral,
+					'ground'  => $ground,
+				],
+			]
+		);
+
+		foreach ( [ $palette['light'], (array) $palette['dark'] ] as $roles ) {
+			$this->assertSame( Design\ROLES, array_keys( $roles ) );
+			foreach ( Design\CONTRAST as [ $text, $on, $min ] ) {
+				$this->assertGreaterThanOrEqual( $min, Tokens\contrast( $roles[ $text ], $roles[ $on ] ), "$text on $on" );
+			}
+		}
+	}
+
+	public function test_the_ground_changes_how_light_the_page_is(): void {
+		$base = static fn ( string $ground ): float => (float) Tokens\luminance(
+			Design\palette(
+				[
+					'palette' => [
+						'primary' => '#7a3b1d',
+						'neutral' => 'warm',
+						'ground'  => $ground,
+					],
+				]
+			)['light']['base']
+		);
+
+		$this->assertSame( '#ffffff', Design\palette( [ 'palette' => [ 'ground' => 'stark', 'neutral' => 'warm' ] ] )['light']['base'] );
+		$this->assertSame( '#000000', Design\palette( [ 'palette' => [ 'ground' => 'stark' ] ] )['light']['contrast'] );
+		$this->assertLessThan( $base( 'crisp' ), $base( 'paper' ) );
+		$this->assertSame( Design\palette( [ 'palette' => [ 'primary' => '#7a3b1d' ] ] ), Design\palette( [ 'palette' => [ 'primary' => '#7a3b1d', 'ground' => 'crisp' ] ] ) );
+	}
+
+	public function test_on_accent_is_whichever_of_page_and_text_reads_better(): void {
+		$roles = Design\palette( [ 'palette' => [ 'primary' => '#1d4ed8', 'roles' => [ 'accent' => '#fde047' ] ] ] )['light'];
+		$this->assertSame( $roles['contrast'], $roles['on-accent'] );
+
+		$roles = Design\palette( [ 'palette' => [ 'primary' => '#1d4ed8', 'roles' => [ 'accent' => '#7c2d12' ] ] ] )['light'];
+		$this->assertSame( $roles['base'], $roles['on-accent'] );
+
+		$roles = Design\palette( [ 'palette' => [ 'primary' => '#1d4ed8', 'roles' => [ 'accent' => '#7c2d12', 'on-accent' => '#fde047' ] ] ] )['light'];
+		$this->assertSame( '#fde047', $roles['on-accent'] );
+	}
+
+	public function test_the_seed_owns_the_button_and_the_body_leading(): void {
+		$tokens = static fn ( array $seed ): array => Design\tokens( $seed, self::read( 'scripts/design/fonts.json' ) );
+		$theme  = self::read( 'theme.json' );
+
+		$this->assertEquals( $tokens( [] )['styles.elements.button'], Design\get( $theme, 'styles.elements.button' ), 'the boilerplate keeps the button it had' );
+		$this->assertSame( '1.6', $tokens( [] )['styles.typography.lineHeight'] );
+		$this->assertSame( '1.75', $tokens( [ 'type' => [ 'leading' => '1.75' ] ] )['styles.typography.lineHeight'] );
+
+		$seen = [];
+		foreach ( Design\CHOICES['button'] as $kind ) {
+			$button = $tokens( [ 'shape' => [ 'button' => $kind ] ] )['styles.elements.button'];
+			// Colours are palette variables, so a band that repoints the palette repoints its buttons.
+			$this->assertMatchesRegularExpression( '/^(transparent|var\(--wp--preset--color--[a-z-]+\))$/', $button['color']['background'], $kind );
+			$this->assertStringStartsWith( 'var(--wp--preset--color--', $button['color']['text'], $kind );
+			$this->assertSame( $button[':hover'], $button[':focus'], $kind );
+			$seen[] = serialize( $button );
+		}
+		$this->assertCount( count( Design\CHOICES['button'] ), array_unique( $seen ), 'each kind is a different button' );
+
+		$custom = $tokens( [ 'shape' => [ 'button' => 'pill', 'button_values' => [ 'paddingBlock' => '1em', 'text' => 'on-accent', 'unknown' => 'x' ] ] ] )['styles.elements.button'];
+		$this->assertSame( '1em', $custom['spacing']['padding']['top'] );
+		$this->assertSame( 'var(--wp--preset--color--on-accent)', $custom['color']['text'] );
+
+		$applied = Design\apply( $theme, $tokens( [ 'shape' => [ 'button' => 'underlined' ], 'type' => [ 'leading' => '1.7' ] ] ) );
+		$this->assertSame( '0 0 2px', Design\get( $applied, 'styles.elements.button.border.width' ) );
+		$this->assertSame( '1.7', Design\get( $applied, 'styles.typography.lineHeight' ) );
+		$this->assertSame( Design\get( $theme, 'styles.elements.link' ), Design\get( $applied, 'styles.elements.link' ), 'nothing else in styles moves' );
+	}
+
+	public function test_an_adopted_theme_keeps_its_own_button_and_leading(): void {
+		$tokens = static fn ( array $seed ): array => Design\tokens( $seed, self::read( 'scripts/design/fonts.json' ) );
+
+		$this->assertArrayNotHasKey( 'styles.elements.button', $tokens( [ 'status' => 'adopted' ] ) );
+		$this->assertArrayNotHasKey( 'styles.typography.lineHeight', $tokens( [ 'status' => 'adopted' ] ) );
+		$this->assertArrayHasKey( 'styles.elements.button', $tokens( [ 'status' => 'adopted', 'shape' => [ 'button' => 'pill' ] ] ) );
+	}
+
 	public function test_explicit_roles_win_and_are_not_reported_as_moved(): void {
 		// Not the project's design.json: a site's seed usually derives its roles.
 		$seed                     = self::seed( 'quiet', '#1d4ed8' );
