@@ -17,7 +17,7 @@
 		"document": { "kb": 80 },
 		"script": { "kb": 80, "requests": 6 },
 		"stylesheet": { "kb": 20, "requests": 1 },
-		"font": { "kb": 100, "requests": 2 },
+		"font": { "kb": 100, "requests": 3 },
 		"image": { "kb": 50 },
 		"third-party": { "requests": 4 }
 	}

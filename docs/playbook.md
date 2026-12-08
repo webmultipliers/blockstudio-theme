@@ -92,6 +92,14 @@ next ("the price list runs down the left margin like a ledger";
 behind the headline and out of the page"). The sketch draws it, and
 the build keeps it at phone width.
 
+The concept does not stop at the home page. At least one move is on an
+inner page, carried by a block that page has of its own: the services
+page as the sheet's schedule of works, the order page as the docket. A
+home section placed again does not count, and neither do the title and
+text column every inner page stands in: without such a move, every
+inner page comes out as a title, a column of prose and a home block
+repeated.
+
 The opening is where the concept is seen first, so the headline and the
 concept's object share the first screen, at desktop and at phone width.
 A headline on an empty ground with the drawing in a strip below it has
@@ -124,8 +132,9 @@ Write **two** proposals for the owner, each with:
   missing or below its contrast floor) and
   `docs/design/a.html`, which starts with short names for the tokens, a
   reset and the concept's moves as comments. Draw the header, the opening
-  and one home section in it as plain HTML, with the art; every move that
-  is in the header or on the home page is drawn, so the owner judges what
+  and one home section in it as plain HTML, with the art, and below them
+  the top of the inner page a move is on; every move in the header, on
+  the home page or on that page is drawn, so the owner judges what
   the concept says and not a description of it. It changes nothing else,
   so two sketches sit side by side. Send the owner screenshots of both,
   taken at the same two widths (desktop and phone).
@@ -160,7 +169,10 @@ lettering is cut, how tightly it is set.
   exist) in `assets/fonts/` with its licence file beside it, and name it
   in the family's `fontFace` (`"src": ["file:./assets/fonts/<file>"]`). A
   system stack needs no file. `composer design -- --prune` deletes font
-  files theme.json no longer names.
+  files theme.json no longer names. The Lighthouse budget
+  (`tests/lighthouse-budget.json`) allows three font files, 100 KB
+  together: one variable file per family, or an italic in place of one
+  family's file with that family on a system stack.
 - **Sizes** (`settings.typography.fontSizes`): six, `small`, `medium`,
   `large`, `x-large`, `xx-large`, `huge`. Each has a `size`; the larger
   ones a `fluid` `min` and `max` so they shrink on a phone. How far
@@ -238,7 +250,8 @@ The rules the check holds a designed site to (`status: "set"`):
 
 - **A concept with three to six moves**, each naming a block of this
   site's and where it shows (`header`, `footer`, `home#<entry id>` or a
-  page slug). The block must be placed there.
+  page slug). The block must be placed there. One of them is on an inner
+  page, in a block that is neither a home section nor the inner frame.
 - **The header and the home page's opening are always the site's own.**
   `header.block` and the first home entry never name a reference block.
 - **Other home sections are the site's own by default.** A reference
@@ -261,6 +274,10 @@ Two things the seed carries that no check can supply:
   or the page the form is on). The page the main action leads to needs
   it. If the brief does not say, ask (see "When to ask"); the seed cannot
   be applied without it, and `none` is an answer the owner gives.
+  `--apply` writes it to `site.json`, which the release zip carries; a
+  block that shows it prints it with `\Starter\Site\contact()` (the
+  method, the value and a ready `href`), and the check fails a block or
+  part that types the value itself.
 - **`site.name`** becomes the site's title on deploy: `--apply` writes it
   to `scripts/deploy.json`, which `scripts/post-deploy.sh` reads (the
   release zip carries that file and not `design.json`). Spell it the way
@@ -328,7 +345,8 @@ its own:
 1. **The header** (`header.block`). Methods, section 6, lists what the
    browser tests hold any header to.
 2. **The home page's opening.** The move a visitor sees first.
-3. **The other blocks the moves name**, then the rest of `home.entries`,
+3. **The other blocks the moves name**, the inner page's one included,
+   then the rest of `home.entries`,
    then the footer, then the inner pages' title and text column
    (methods, section 7).
 4. Look at the home page beside the sketch the owner picked, at desktop
@@ -425,6 +443,8 @@ file. The fix is always in the seed or the page, never in the check:
 | `N of M home sections are not this site's own` | more than a third reused, or wrapped in the boilerplate's band | Design them for this site |
 | `is the boilerplate's block, used unchanged, with no reason` | a reference block in `blockstudio/` the seed does not name | Add it to `reuse` with the reason, or write the site's own |
 | `concept.moves[N] is at ..., carried by "x", but ...` | a move with nothing behind it | Place the block there, or change the move |
+| `concept.moves has none on an inner page` | the concept stops at the home page | Give one move a page slug and a block of that page's own, and sketch it |
+| `types the site's contact` | the address copied into a block's default | Print it with `\Starter\Site\contact()` |
 | `has the job of the boilerplate's x, word for word` | a reference block under a new name | Say what a visitor comes away with, and design for it |
 | `pages/x has no section from a block of this site's` | an inner page made only of prose | Design or share a section, or mark the page `plain` with the reason |
 | `pages/x places y, also on the home page` | a shared section with no reason | Give the page `shares` with the reason |

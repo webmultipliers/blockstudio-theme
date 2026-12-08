@@ -4,6 +4,41 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.10.3
+
+What else the site built on 0.10.0 showed. Its home page was its own;
+its inner pages were a title, a column of prose with the right half
+empty, and a home section placed again, because every move of its
+concept was on the home page or in the header. Its contact address was
+typed into three blocks' defaults. And the Lighthouse budget allowed two
+font files where the playbook asks for three families.
+
+- **The concept reaches an inner page.** A designed site's seed needs
+  one move whose `where` is a page and whose block that page has of its
+  own: not a home section placed again, and not the title or text column
+  every inner page stands in (`concept.moves has none on an inner
+  page`). A site whose other pages are all `plain` is exempt. The
+  playbook (step 3) asks for it, the sketch file `--sketch` starts asks
+  for the top of that page below the home page, and `--apply` places the
+  move's block in a page it scaffolds.
+- **The contact lives in one place.** `--apply` writes the seed's
+  `site.contact` to `site.json`, which the release zip carries, and
+  blocks print it with `Starter\Site\contact()` (`inc/site.php`: the
+  method, the value and a ready `href`: `mailto:`, `tel:`, the form's
+  page). The check fails a designed site whose `site.json` differs from
+  the seed, or whose blocks or parts type the value themselves. Methods,
+  section 8, shows the call.
+- **Three font files.** `tests/lighthouse-budget.json` allows three font
+  requests (still 100 KB together), one per family; the playbook says so
+  where it asks for the three families.
+
+Checked: PHPUnit (68 pass: new tests for the inner-page rule, the
+contact in one place and `inc/site.php`'s links; the lifecycle test
+reads `site.json` after the first apply); `scripts/check.php`; a scratch
+project from `new-project.php` refused a proposal with no inner-page
+move, scaffolded the move's block into a new page, and failed a block
+that typed the address and a `site.json` edited away from the seed.
+
 ## 0.10.2
 
 Three small things a site built on 0.10.0 ran into.

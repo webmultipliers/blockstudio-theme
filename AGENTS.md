@@ -41,7 +41,7 @@ Don't revisit these without the owner asking.
 | Navigation | `inc/nav.php`. A page link shows once its page is published. |
 | SEO | The SEO plugin's job. The theme prints no meta tags; page.json `description` becomes the excerpt. |
 | JavaScript | Only enhances. Interactivity API for behaviour; every page works without JS. A block's store is named after the block (`starter/site-header`). |
-| PHP structure | Human Made's bootstrap pattern: each `inc/` file is one namespace under `Starter\`; a file that hooks does it in its `bootstrap()`, and `functions.php` calls them all. Helper files (`tokens`, `blocks`, `nav`) have no hooks and no `bootstrap()`. Loading a file never hooks anything. |
+| PHP structure | Human Made's bootstrap pattern: each `inc/` file is one namespace under `Starter\`; a file that hooks does it in its `bootstrap()`, and `functions.php` calls them all. Helper files (`tokens`, `blocks`, `nav`, `site`) have no hooks and no `bootstrap()`. Loading a file never hooks anything. |
 | Hosting | Code that runs on WordPress VIP: VIP coding standards, no writes outside the temp and uploads directories, no uncached queries on the front end. |
 
 ## How rendering works
@@ -120,7 +120,9 @@ that field), a `link` through `Starter\Blocks\link_value( $a, 'id' )`, a
 `wp_get_attachment_image()`), and an element a URL fragment opens gets its
 id from `Starter\Blocks\anchor()`. They take the fields and the key
 because a repeater row written in a page or pattern can leave a field out,
-and Blockstudio does not fill it from the default.
+and Blockstudio does not fill it from the default. How people get in
+touch (the address, the number, the form's page) comes from
+`Starter\Site\contact()`, never a block's own default.
 
 ## Templates, parts, patterns, pages
 
@@ -237,18 +239,21 @@ What the theme takes from them, and where it shows:
   required contrast pairs, three font families with their files, six
   sizes, six spacing steps, four radii, two shadows); the part layouts
   and the home page's sections match `design.json`; a designed
-  site's seed has a concept whose moves are each placed where they say,
+  site's seed has a concept whose moves are each placed where they say
+  (one of them on an inner page, in a block of that page's own),
   its own header and home opening, a reason for every reference block it
   reuses (at most a third of the home sections), a section of its own or
   a reason on every other page (the title and text column the seed names
-  under `inner` frame every page and do not count), a contact method, `scripts/deploy.json` carrying its title, no `[design: ...]` stub left, no block
+  under `inner` frame every page and do not count), a contact method
+  carried in `site.json` and typed in no block or part,
+  `scripts/deploy.json` carrying its title, no `[design: ...]` stub left, no block
   that is a reference block copied and renamed, and differs from
   `docs/baseline/boilerplate.json` on at least two of palette, type and
   home; no `[write: ...]` left in `pages/`).
 - `composer test`: PHPUnit on the theme's pure PHP (`tests/php`):
   `inc/tokens.php` (presets, kebab-case slugs, the Tailwind theme, WCAG
   contrast), `inc/blocks.php` (field reads, rows, band, link and
-  attachment values) and `scripts/design/lib.php` (what theme.json must
+  attachment values), `inc/site.php` (the contact's link) and `scripts/design/lib.php` (what theme.json must
   hold whatever its values, a proposal's tokens laid over it, page stories, the distance
   from the boilerplate, the rules for a designed site, the copy measure),
   the tools run for real on a throwaway copy (`LifecycleTest`: new

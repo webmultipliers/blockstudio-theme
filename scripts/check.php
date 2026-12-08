@@ -362,6 +362,20 @@ if ( ! is_file( $seed_file ) ) {
 			if ( ( $deploy['site_title'] ?? null ) !== Starter\Design\str( $seed, 'site.name' ) ) {
 				$fail( "$root/scripts/deploy.json", 'does not carry design.json\'s site.name as "site_title", so a deploy would not set the site\'s title. Run `composer design -- --apply`.' );
 			}
+
+			// How people get in touch lives in one file the blocks read
+			// (Starter\Site\contact()), not typed into each block that shows it.
+			$site_json = is_file( "$root/site.json" ) ? (array) $json( "$root/site.json" ) : [];
+			if ( ( $site_json['contact'] ?? null ) !== Starter\Design\site_contact( $seed ) ) {
+				$fail( "$root/site.json", 'does not carry design.json\'s site.contact, which the blocks read through Starter\Site\contact(). Run `composer design -- --apply`.' );
+			}
+			$contact_sources = [];
+			foreach ( array_merge( glob( "$root/blockstudio/*/block.json" ) ?: [], glob( "$root/blockstudio/*/index.php" ) ?: [], glob( "$root/parts/*/index.php" ) ?: [] ) as $contact_file ) {
+				$contact_sources[ $contact_file ] = (string) file_get_contents( $contact_file );
+			}
+			foreach ( Starter\Design\typed_contact( $seed, $contact_sources ) as $contact_file ) {
+				$fail( $contact_file, 'types the site\'s contact (' . Starter\Design\str( $seed, 'site.contact.value' ) . '). Print it with \\Starter\\Site\\contact() instead, so it changes in one place: site.json, written from design.json by `composer design -- --apply`.' );
+			}
 		}
 
 		// theme.json holds every name the blocks read. The values are the
