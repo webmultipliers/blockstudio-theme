@@ -7,24 +7,21 @@ before you write a block, and `docs/lessons.md` when a rule surprises you. When 
 and `scripts/check.php` win: fix this file in the same pull request.
 
 The boilerplate gives you rails: tokens, templates, checks, accessibility,
-deploys. It does not give you a look, and its blocks are not parts to
-assemble a site from. They are worked examples of the methods (in a new
-project they sit in `reference/`, outside the running theme). A site that
-comes out as the boilerplate in new colours has failed, however green its
-checks are: each site starts from a concept of its own and gets a header,
-an opening and sections written for it.
+deploys. Its blocks are worked examples of the methods, not parts to
+assemble a site from (in a new project they sit in `reference/`, outside
+the running theme). A site that comes out as the boilerplate in new
+colours has failed, however green its checks are.
 
 ## The rails
 
-Never break these. Each is enforced or explained elsewhere; they are
-repeated here because a site built without them fails late and expensively.
+Never break these. `AGENTS.md` has each in full; they are listed here
+because a site built without them fails late and expensively.
 
-1. **Nothing about the look comes with the theme.** There are no
-   directions, palettes, fonts or page outlines to pick from. Every
-   colour, typeface, size and section is decided for the site in front of
-   you, from its brief and its concept. `design.json` records what the
-   site is about and how it is put together (concept, header, footer, the
-   home page's sections); the check holds the theme to it.
+1. **Nothing about the look comes with the theme.** There is nothing to
+   pick from: every colour, typeface, size and section is decided for the
+   site in front of you, from its brief and its concept (step 3).
+   `design.json` records what the site is about and how it is put
+   together; the check holds the theme to it.
 2. **`theme.json` is the only place a value lives.** No colour literal
    anywhere else (the check fails); no new CSS file for something a token
    or a block already does.
@@ -35,7 +32,7 @@ repeated here because a site built without them fails late and expensively.
    (`scripts/post-deploy.sh`). Never write page content into the database.
 5. **No build step.** No bundler, no CSS compile. Tailwind classes go
    literally in markup and Blockstudio compiles them on the server.
-6. **Dark mode is a second palette**, derived by the seed (or none, for a
+6. **Dark mode is a second palette** in `theme.json` (or none, for a
    light-only scheme), never `dark:` variants.
 7. **JavaScript only enhances.** Every page works without it.
 8. **Copy states facts.** No invented testimonials, client logos, awards,
@@ -167,7 +164,7 @@ The tool checks only that each name has a value and that the contrast
 pairs pass. Whether the values are right for this business is your
 judgement and the owner's.
 
-Then **wait for the owner's pick.**Then **wait for the owner's pick.** Never choose for them, even when one
+Then **wait for the owner's pick.** Never choose for them, even when one
 looks obvious. If they reject both, ask what they disliked and propose two
 more. If both are weak in your own judgement, say so and redo them before
 sending either.
@@ -238,7 +235,8 @@ The rules the check holds a designed site to (`status: "set"`):
 - **Every other page** has a section from a block of this site's (one
   written for it, or one shared from the home page with `shares` and the
   reason), or is `plain` with the reason. The two blocks that frame every
-  inner page (`inner.title`, `inner.body`) are not such a section.
+  inner page (`inner.title`, `inner.body`; `docs/methods.md`, section 7)
+  are not such a section.
 
 Two things the seed carries that no check can supply:
 
@@ -252,16 +250,15 @@ Two things the seed carries that no check can supply:
   release zip carries that file and not `design.json`). Spell it the way
   the header should.
 
-Everything in the answers but `tokens` becomes `design.json`. The tokens
-are laid over `theme.json` (a list, such as the palette, replaces the
-whole list; `null` removes a key), and from then on a value is changed in
-`theme.json`, followed by `composer tokens`. Nothing is filled in for a
-site: a proposal without tokens, with a name missing, or with a pair
-below its contrast floor is refused whole, and nothing is written.
-
-The answers file is the input and `design.json` the output: the check
-reads only `design.json`, and re-running `--answers` rebuilds it. A
-relative path is read from the folder you typed the command in.
+The answers file is the input. Everything in it but `tokens` becomes
+`design.json`, which is all the check reads; re-running `--answers`
+rebuilds it. The tokens are laid over `theme.json` (a list, such as the
+palette, replaces the whole list; `null` removes a key), and from then on
+a value is changed in `theme.json`, followed by `composer tokens`.
+Nothing is filled in for a site: a proposal without tokens, with a name
+missing, or with a pair below its contrast floor is refused whole, and
+nothing is written. A relative path is read from the folder you typed
+the command in.
 
 `--apply`:
 
@@ -273,30 +270,23 @@ relative path is read from the folder you typed the command in.
 - writes a stub in `blockstudio/` for every block the seed names that
   does not exist yet. A stub holds a `[design: ...]` line with the block's
   job, and the check fails while one is left. The two that frame the
-  inner pages (`inner.title`, `inner.body`; `page-title` and `page-body`
-  unless the answers name them) already work as stubs: one prints the
-  page's title as its `<h1>`, the other holds the page's words;
+  inner pages (`page-title` and `page-body` unless the answers name
+  them) already work as stubs;
 - scaffolds `pages/home/index.php` from `home.entries`, once, in a new
   project whose home page is still exactly the file
   `scripts/new-project.php` left; a home page anyone has edited is kept,
   and the check then says where it and the seed disagree. It creates
-  missing pages inside the title
-  and text column blocks, with `[write: ...]` markers where copy goes. It
-  never rewrites a page after that; to change the story later, edit the
-  page and the seed together;
+  missing pages inside the title and text column blocks, with
+  `[write: ...]` markers where copy goes. It never rewrites a page after
+  that; to change the story later, edit the page and the seed together;
 - lists the site's blocks on `pages/stylebook`, under the tokens, once
-  (not the home page's opening, which carries that page's `<h1>`). A
-  block written later is added there by hand.
+  (not the home page's opening, which carries that page's `<h1>`).
 
 Read what it prints: the list of what is left.
 Commit `design.json`, `theme.json`, `tailwind.css` and the fonts together.
 
-An existing project is not touched by any of this: its blocks stay where
-they are, and `composer design -- --adopt` writes a seed with
-`status: "adopted"`, which keeps the rules it was built under. A seed
-from before 0.10.0 loses its `direction`, `palette`, `type`, `rhythm`,
-`shape` and `motif` keys on the next `--apply`; `theme.json` keeps the
-values it has.
+An existing project is not touched by any of this; `docs/runbook.md`
+says how it gets a seed and keeps the rules it was built under.
 
 ### 5. Design the site's blocks
 
@@ -335,31 +325,15 @@ use one exactly as it is, name it in `reuse` with the reason and apply
 again. Do not wrap the site's sections in the reference `section` band:
 the check counts a wrapped section as the band.
 
-**Art.** No stock photographs, and no grey boxes. What stands in until
-the owner's photographs arrive is drawn for this site, from
-`concept.stands_in` (`docs/methods.md`, section 9, with a worked example).
-The bar:
+**Art.** What stands in until the owner's photographs arrive is drawn
+for this site, from `concept.stands_in`. Methods, section 9, says how it
+is made and the bar it has to meet. No check measures that bar: whether
+art is good is a judgement the owner makes at the sketch and again at
+the finished page, and the pull request shows the art in light and dark.
+Run `npm run lighthouse` with the art in place.
 
-- it comes from one of the concept's moves. A wave, a grid or a dot
-  pattern that would suit any business does not count;
-- it appears in at least two places on the home page, in different forms
-  (a scene in the opening and a small mark on a section; two scenes in
-  one hand);
-- every colour is a token, so it follows the palette and the dark palette;
-- it is in the sketch (step 3), so the owner sees it before the build.
-
-No check measures this: whether art is good is a judgement. The owner
-makes it at the sketch and again at the finished page, and the pull
-request shows the art in light and dark. Run `npm run lighthouse` with
-the art in place.
-
-Content shown on more than one page (a product range on the home page and
-its own page) lives once: in a block of the site's own, as the defaults of
-its fields, which both pages place without attributes; or in a pattern,
-`bs-patterns/<name>/`, placed in each page with
-`<block name="core/pattern" slug="blockstudio/starter-<name>" />` (the
-check reads a placed pattern as the sections inside it). Two hand-kept
-copies drift.
+Content shown on more than one page (a product range on the home page
+and on its own page) lives once (methods, section 8).
 
 Blocks the templates already place, so a page never needs them:
 `brand`, `theme-toggle`, `list-intro`, `author-intro`, `category-intro`,
@@ -367,19 +341,17 @@ Blocks the templates already place, so a page never needs them:
 `search-form`, `attachment`, `stylebook`.
 
 After adding blocks or pages: `composer agents`, and commit
-`docs/blockstudio-contract.md`. `--apply` listed the seed's blocks on
-`pages/stylebook/index.php`; add any block written since, so the owner
-sees each one beside the tokens.
+`docs/blockstudio-contract.md`. Add any block written since `--apply` to
+`pages/stylebook/index.php`, so the owner sees each one beside the
+tokens.
 
 ### 6. Pages and navigation
 
 - `pages/home` is the front page and `pages/blog` the posts page; keep
   those names. Delete `blog` only if the site has no posts, and say so.
 - Keep `pages/stylebook` (private; it is how the owner checks the design).
-- Inner pages carry the concept too: each has a section from a block of
-  this site's (written for the page, or shared from the home page), or
-  is `plain` in the seed with the reason. The owner judges inner pages
-  as well as the home page.
+- Inner pages carry the concept too, by the rule in step 4. The owner
+  judges them as well as the home page.
 - Links go in `inc/nav.php` (`primary` for the header, `footer`).
 
 ### 7. Write the copy
@@ -391,10 +363,9 @@ business name spelled the same way. Specific advice the brief did not give
 check fails while one is left). Each home section does the `job` the seed
 gives it.
 
-**Images.** No stock photos, ever. Until the owner sends real ones, the
-site's drawn art stands in (step 5), never an empty grey box. List the
-photographs the owner owes in `imagery.owed` in the seed, each with what
-it should show, so the pull request can name them.
+**Images.** List the photographs the owner owes in `imagery.owed` in the
+seed, each with what it should show, so the pull request can name them.
+Until they arrive, the site's drawn art stands in (step 5).
 
 ### 8. Check, fix, repeat
 
@@ -405,10 +376,9 @@ SITE_URL=http://localhost:8080 WP_PASS=... npx playwright test tests/demo.spec.j
 SITE_URL=http://localhost:8080 npm run lighthouse       # before launch, and after adding images
 ```
 
-`tests/theme.spec.js` needs the test content from `tests/fixtures.sh`,
-which you don't want on a site you will show anyone, and there is no undo
-for it. A demo site runs `demo.spec.js` only; the full suite runs in CI or
-on a throwaway install. Replace `tests/demo.spec.js` with one `checkPage()`
+`README.md` (Checks) has the options these commands take, and why
+`tests/theme.spec.js` and its fixtures run in CI or on a throwaway
+install, never on a site you will show anyone. Replace `tests/demo.spec.js` with one `checkPage()`
 per page the site ships, and one test of the site's main task as a
 visitor does it: from the home page at phone width, follow the main
 action, and assert that the page it leads to says what to do and shows
@@ -459,7 +429,7 @@ look at the sketches are for.
 - `composer check` passes with no findings (no errors and no warnings).
 - The browser tests pass at desktop and phone width.
 - Every page from the brief exists in `pages/` and, where it should, in
-  `inc/nav.php`; no `[write: ...]` is left.
+  `inc/nav.php`.
 - A person who has not read the seed can finish the site's main task
   from the home page on a phone. A main action that leads nowhere useful
   is not done, whatever the checks say.
@@ -472,8 +442,8 @@ look at the sketches are for.
   own, every move in the concept can be pointed at on the page it names,
   and the inner pages carry the same concept.
 - The pull request has: the proposal the owner picked and why, with both
-  sketches; each reused block and its reason; the colour notes `--apply`
-  printed; what was hard (the moves that were difficult to build, and
+  sketches; each reused block and its reason; where each token's value
+  came from; what was hard (the moves that were difficult to build, and
   anything the boilerplate made the build work around, so it can be fixed
   there); screenshots
   of the home page and one inner page at desktop and phone width, light
@@ -501,10 +471,8 @@ where a wrong guess is expensive to undo:
 - the kind of business or the site's main goal is unclear;
 - brand colours or light-only versus dark matter to them and aren't given;
 - a page they clearly need can't be inferred;
-- how people get in touch is not in the brief (an email address, a phone
-  number, a form, a street address): the page the main action leads to
-  is empty without it, and an invented one is worse than none. It goes in
-  `site.contact`;
+- how people get in touch is not in the brief (`site.contact`, step 4):
+  an invented one is worse than none;
 - the brief asks for something the theme leaves to plugins (forms, shop,
   booking engine, SEO, analytics, consent).
 

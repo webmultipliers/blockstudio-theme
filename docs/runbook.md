@@ -140,6 +140,13 @@ fails until it has one. Nothing on the site needs to change:
    home section.
 3. `composer check`. Commit `design.json` alone.
 
+An adopted seed has `status: "adopted"`: the site keeps its blocks where
+they are and the rules it was built under, and the rules for a site that
+designs its own blocks (`docs/playbook.md`, step 4) do not apply to it.
+A seed written before 0.10.0 loses its `direction`, `palette`, `type`,
+`rhythm`, `shape` and `motif` keys on the next
+`composer design -- --apply`; `theme.json` keeps the values it has.
+
 The distance rule applies to an adopted site too, so a site that really is
 the boilerplate in new colours fails it; that is the point. Change
 theme.json (type) or the home page's composition, in its own pull request with

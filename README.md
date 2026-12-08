@@ -100,7 +100,9 @@ SITE_URL=http://localhost:8080 npm run lighthouse   # by hand, before a launch
   install upgraded one, `brew upgrade node`.
 
 With PHP's built-in server, pass `tests/router.php`:
-`php -S localhost:8080 -t /path/to/wordpress tests/router.php`. CI runs
+`php -S localhost:8080 -t /path/to/wordpress tests/router.php`.
+`npm run lighthouse` takes `CHROME_PATH=...` if Playwright's own Chromium
+is not installed. CI runs
 everything but Lighthouse on every pull request; [AGENTS.md](AGENTS.md#checks)
 says what each check covers.
 

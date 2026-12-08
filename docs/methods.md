@@ -83,10 +83,9 @@ same job is done two ways on the same site.
 
 No colour, size or font is written in a block. Classes name tokens from
 `theme.json` (`bg-surface`, `text-contrast`, `border-line`, `gap-m`,
-`max-w-wide`, `font-display`); CSS reads `var(--wp--preset--*)`. The seed
-owns those tokens, so a block written this way takes the site's palette,
-type and rhythm with no further work, and follows the dark palette and
-print styles:
+`max-w-wide`, `font-display`); CSS reads `var(--wp--preset--*)`. A block
+written this way takes the site's palette, type and spacing with no
+further work, and follows the dark palette and print styles:
 
 ![The split layout again, on the dark palette, with no dark classes in the block](methods/tokens-dark.png)
 
@@ -94,11 +93,11 @@ print styles:
 - The check fails a colour literal anywhere outside `theme.json`.
 - If the concept needs a value the tokens lack, add the token to
   `theme.json`, not a literal.
-- Space is the one scale Tailwind keeps: the six rhythm tokens (`gap-m`,
+- Space is the one scale Tailwind keeps: the six spacing tokens (`gap-m`,
   `py-xl`) set the distance between things a visitor reads as separate,
   and Tailwind's numbers (`gap-2`, `px-3`, `h-11`) only the small fixed
   sizes inside one control, such as a button's padding or an icon. A
-  number between sections or cards is a rhythm the seed cannot move.
+  number between sections or cards is a distance `theme.json` cannot move.
 
 ## 5. Works without JavaScript
 
@@ -157,7 +156,7 @@ neighbours are flush.
 The reference `section` is one way to make a band and wrap other blocks.
 A site section that sits inside it is counted as the band, not as the
 site's (the check says so): give the site's sections their own outer
-element, edges and rhythm.
+element, edges and spacing.
 
 Inner pages are on the full-width template, which prints no title, so
 two blocks of the site's own frame every one of them: the title
@@ -174,7 +173,9 @@ are the frame and not the section the check asks each page for.
 
 Words shown on two pages are a block's field defaults, placed in both
 pages with no attributes; or a pattern in `bs-patterns/<name>/`, placed
-with `<block name="core/pattern" slug="blockstudio/starter-<name>" />`.
+with `<block name="core/pattern" slug="blockstudio/starter-<name>" />`
+(the check reads a placed pattern as the sections inside it). Two
+hand-kept copies drift.
 
 Words in a template or part source are compiled once and never
 translated. Text every site shows comes from a block, through `__()`.
@@ -220,16 +221,21 @@ How it is made, which a site's own art follows:
 </svg>
 ```
 
-The bar for a site's art (the playbook repeats it): it comes from one of
-the concept's moves, so a pattern that would suit any business does not
-count; it appears in at least two places on the home page in different
-forms; every colour is a token; and it is in the sketch, so the owner
-sees it before the build. The demo's scenes are about this boilerplate
-and belong to no other site: a letterpress studio draws its press and
-its paper, not a folder tree.
+The bar for a site's art:
 
-The reference `placeholder` (the palette and the seed's motif at the
-image's shape) is what a slot shows when nothing has been drawn for it
+- it comes from one of the concept's moves. A wave, a grid or a dot
+  pattern that would suit any business does not count;
+- it appears in at least two places on the home page, in different forms
+  (a scene in the opening and a small mark on a section; two scenes in
+  one hand);
+- every colour is a token, so it follows the palette and the dark palette;
+- it is in the sketch, so the owner sees it before the build.
+
+The demo's scenes are about this boilerplate and belong to no other
+site: a site draws what its own business makes or does.
+
+The reference `placeholder` (the palette and theme.json's
+`custom.motif` at the image's shape) is what a slot shows when nothing has been drawn for it
 yet. It is a fallback, not art.
 
 ## What the check compares
