@@ -147,6 +147,8 @@ final class DesignTest extends TestCase {
 		$this->assertStringNotContainsString( 'roll', Design\studio_prompt( 'critic' ) );
 		// A design that is different but weak goes back to its designer.
 		$this->assertStringContainsString( '`refine`', Design\studio_prompt( 'critic' ) );
+		// It is shown the references, and cuts a design that reproduces one.
+		$this->assertStringContainsString( '`refs` folder', Design\studio_prompt( 'critic' ) );
 	}
 
 	public function test_overlay_merges_keys_and_replaces_lists(): void {
