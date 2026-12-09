@@ -80,45 +80,108 @@ sketching, not after.
 
 ### 3. Propose two designs, and wait
 
-A design is a **concept** first: one sentence on what this site is, as an
-object or a place ("a printer's specimen sheet", "the shop's job board").
-From it come three to six **moves**, things a visitor can see and point at
-(crop marks at the corners of the opening; the wordmark set like an
-imprint), each with the place it shows and the block that carries it.
-Type and colour serve the concept, not the other way round.
+A design is a **concept** first: one organising idea, said in a
+sentence, that decides at least three of what the first screen shows,
+the order of the page, how the main action is treated and what the
+imagery is. It need not be an object or a place. A page built on one
+huge word, on a field of one colour, on the owner's photographs, on a
+single number from the brief or on how the business's day runs has a
+concept as much as one built on a thing from the trade; a concept that
+turns the page into a paper document from the trade is the habit, and
+it is used only when a first screen drawn that way wins on its merits
+(below). From the concept come three to six **moves**, things a visitor
+can see and point at, each with the place it shows and the block that
+carries it. Type and colour serve the concept, not the other way round.
+
+#### Draw first screens before you decide
+
+Two proposals written by one agent in one sitting are one idea twice:
+the same reading of the brief, the same habits, and everything this
+repository says about tokens and blocks already in mind. So the first
+screens are drawn before the concept is settled, by processes that know
+none of it, and the proposals are written from what was drawn.
+
+1. **Roll.** Write the site's brief (step 1) to a file and run
+   `composer design -- --roll --brief=brief.md`. It makes a studio
+   folder outside the theme with a folder per candidate (`t1` to `t4`),
+   one for the control and one for the critic, and prints the next
+   steps. Each candidate gets three numbers: where the headline sits on
+   a three by three grid, how much of the first screen is solid colour,
+   and how many times larger the largest type is than the smallest. They
+   are pressure to leave the habitual page, not a look, and the folder's
+   `PROMPT.md` says what a designer does when a number cannot be kept.
+2. **Gather.** Find five real pages or pieces of print worth learning
+   from for this business, at most two from its own trade, and list
+   them in the studio's `refs.json`. `npm run studio -- refs DIR`
+   screenshots them into each designer's folder. A reference that will
+   not load is dropped; fewer than three is said in the run record, and
+   the run goes on.
+3. **Draw.** Each candidate folder is one designer: a separate process
+   started in that folder, which reads its `PROMPT.md` and writes
+   `thumb.html`. The tool prints the command when `DESIGN_AGENT` names
+   one that runs without questions. A designer is given
+   `docs/design/brief.md` and never `AGENTS.md`, this file or the
+   theme: what it does not know it cannot repeat. Without such a
+   command, write each thumbnail yourself, one folder at a time,
+   reading only that folder; the run record says `prompt-only`, and the
+   owner is told the designers were not blind. The control is drawn the
+   same way with no roll and no references: the page anyone would make.
+4. **Measure.** `npm run studio -- render DIR` screenshots every
+   thumbnail at desktop and phone width, measures contrast, sideways
+   scroll on a phone and whether the action is on the phone's first
+   screen, and writes a contact sheet. A candidate that fails gets its
+   `REFINE.md` and one more try from the same designer.
+5. **Cut.** The critic is one more process, started in the critic
+   folder, that sees only the pictures. It groups the candidates by
+   layout and cuts any that could be swapped with the control or with
+   another candidate without the business noticing. Fewer than two left
+   standing: `composer design -- --more --studio=DIR` rolls four more,
+   once. Still fewer than two: stop and tell the owner what was tried.
+6. **Pick two.** The two proposals grow from two surviving candidates
+   in different layout groups, never from the control.
+   `composer design -- --pick=tN --studio=DIR` records the run in
+   `docs/design/studio.json` for each one you take forward, and the
+   proposal's `design.json` carries its roll. Send the owner the
+   contact sheet with the proposals, cut candidates included.
+
+A site of one page, or an owner who has already given the design, skips
+the studio: say so with the proposals. What follows applies to a
+proposal however it was reached, and it is where the rails come back:
+a thumbnail is a picture of a first screen, and the proposal is that
+picture made into something this theme can build.
 
 A move can be an ornament (a sawn edge on a bar, a mark beside a
 heading), but ornaments alone give the familiar page in new clothes:
 full-width bands, each a centred column with its heading at the top
 left. So at least one move is about **how the page is laid out**,
-taken from the concept's object: what crosses the column, where the art
-sits against the words, what the grid is, how one section meets the
-next ("the price list runs down the left margin like a ledger";
-"each section is a card pinned at a slight angle"; "the drawing runs
-behind the headline and out of the page"). The sketch draws it, and
+taken from the concept: what crosses the column, where the image sits
+against the words, what the grid is, how one section meets the next
+("the prices run down the left edge of every section"; "each section
+starts on a full screen of one colour"; "the headline runs off the
+right edge and the next section finishes it"). The sketch draws it, and
 the build keeps it at phone width.
 
 The concept does not stop at the home page. At least one move is on an
-inner page, carried by a block that page has of its own: the services
-page as the sheet's schedule of works, the order page as the docket. A
+inner page, carried by a block that page has of its own, which does
+there what the concept does on the home page. A
 home section placed again does not count, and neither do the title and
 text column every inner page stands in: without such a move, every
 inner page comes out as a title, a column of prose and a home block
 repeated.
 
-The opening is where the concept is seen first, so the headline and the
-concept's object share the first screen, at desktop and at phone width.
-A headline on an empty ground with the drawing in a strip below it has
-put the concept second. On a phone that usually means a shorter lede, the
-drawing behind or beside the headline, or the drawing first; check the
-phone screenshot of the sketch, not only the desktop one.
+The opening is where the concept is seen first, so the headline and
+whatever carries the concept share the first screen, at desktop and at
+phone width. A headline on an empty ground with the image in a strip
+below it has put the concept second. On a phone that usually means a
+shorter lede, the image behind or beside the headline, or the image
+first; check the phone screenshot of the sketch, not only the desktop
+one.
 
 How the opening is arranged is a decision too. The habit is a headline at
 the top left, a paragraph, a button beside an underlined link, and the
 art to the right or below: the familiar page again, whatever the art.
-Take the arrangement from the concept's object (the headline written on
-the sheet, the name on the door, the words set inside the drawing), and
-do not give both proposals the same one. The header already carries the
+Take the arrangement from the concept and from the thumbnail the
+proposal grew from, and do not give both proposals the same one. The header already carries the
 main action on a phone, so the opening does not repeat it there as the
 next thing on the screen.
 
@@ -138,9 +201,10 @@ instruction from the owner that answers it. Two sections resting on the
 same evidence are one section; a section with none is left out, or the
 material is asked for. No outline is supplied: the sections, their order
 and their number come from this business, and a home page need not walk
-a visitor down to one request. The same goes for art: say what a drawing
-explains, and check it is one the method can draw (methods, section 9,
-"What can be drawn"). A concept whose object can only be shown as a
+a visitor down to one request. The same goes for imagery: say what each
+image is for, and check it is a kind the site can carry (methods,
+section 9). A drawing is one the method can draw ("What can be drawn");
+a concept whose object can only be shown as a
 likeness (the instrument, the dish, the building) shows it as a slot
 for the owner's photograph, designed and captioned, with diagrams and
 marks around it; a sketch that draws the likeness is redone before it
@@ -171,8 +235,10 @@ theme.json's own shape (`settings` and `styles`), laid over theme.json
 when the proposal is applied. The boilerplate's theme.json shows the
 shape and the names; its values are the demo's, and a site keeps none of
 them by default. Decide each from the concept and the brief. Ask what
-the concept's object is made of: what colour its paper is, how its
-lettering is cut, how tightly it is set.
+the concept needs of each: which colour has to cover a whole screen and
+still hold text, how large the largest line has to go, how tightly the
+page is set. A proposal grown from a thumbnail starts from the colours,
+families and sizes that thumbnail used, corrected until the pairs pass.
 
 - **Colour** (`settings.color.palette`): nine roles, a `#hex` each.
   `base` is the page and `surface` a quiet band on it; `contrast` is the
@@ -197,8 +263,8 @@ lettering is cut, how tightly it is set.
   (running text), `display` (headings) and `mono` (code: theme.json sets
   `<code>` and `<pre>` in it). Choose the typefaces this business would be
   set in. `mono` is not a label face: small labels, dates and figures are
-  set in the site's own families unless the concept's object is typed or
-  stamped, and a system stack is enough for code. A monospaced label in
+  set in the site's own families unless the concept is about something
+  typed or stamped, and a system stack is enough for code. A monospaced label in
   spaced capitals on every site is the same detail on every site. Any font under an open licence will do:
   put its `.woff2` (a variable file and the Latin subset, where they
   exist) in `assets/fonts/` with its licence file beside it, and name it
@@ -395,10 +461,12 @@ use one exactly as it is, name it in `reuse` with the reason and apply
 again. Do not wrap the site's sections in the reference `section` band:
 the check counts a wrapped section as the band.
 
-**Art.** What stands in until the owner's photographs arrive is drawn
+**Imagery.** A site's imagery is whatever its concept calls for: a
+field of colour, type, the owner's photographs, a pattern, a drawing,
+or none. Methods, section 9, has the rule for each. What stands in until the owner's photographs arrive is drawn
 for this site, from `concept.stands_in`, where the method can draw it,
-and is a designed slot for the photograph where it cannot. Methods,
-section 9, says how it is made, what can be drawn and the bar it has to
+and is a designed slot for the photograph where it cannot. The same
+section says how it is made, what can be drawn and the bar it has to
 meet. No check measures that bar: whether
 art is good is a judgement the owner makes at the sketch and again at
 the finished page, and the pull request shows the art in light and dark.

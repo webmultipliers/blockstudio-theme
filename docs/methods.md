@@ -169,6 +169,15 @@ bays). Widths still come from the tokens (`max-w-content`,
 `max-w-wide`, the spacing scale), so the page follows the theme when it
 changes.
 
+Geometry the utilities cannot say goes in the block's own `style.css`:
+a grid with named areas, an overlap, a rotation, an element pinned to
+an edge of the screen, a shape cut with `clip-path`. Only geometry.
+A colour there is still `var(--wp--preset--color--*)`, a length that is
+a space is still a spacing token, and a type size is always a token:
+a headline larger than the scale holds means a larger step in
+theme.json, not a `font-size` in a block. Whatever it does at desktop
+width, the block still fits a phone without sideways scroll.
+
 The reference `section` is one way to make a band and wrap other blocks.
 A site section that sits inside it is counted as the band, not as the
 site's (the check says so): give the site's sections their own outer
@@ -218,12 +227,28 @@ home page and on the order page), not to fill a page.
 Words in a template or part source are compiled once and never
 translated. Text every site shows comes from a block, through `__()`.
 
-## 9. Art is drawn, from the palette
+## 9. Imagery, and art drawn from the palette
 
-No stock photographs, and no grey boxes. What stands in until the owner's
-photographs arrive comes from `concept.stands_in`: drawn for the site
-where this method can draw it, and a slot designed for the photograph
-where it cannot (below, "What can be drawn").
+No stock photographs, and no grey boxes. Beyond that, what a site's
+imagery is comes from its concept, and a drawing is one kind among
+several. Each kind has one rule:
+
+- **A field of colour**: a ground from the palette, by its token, with
+  the text on it in a pair the contrast check holds.
+- **Type as the image**: real text in the page, at a size from the
+  scale, never lettering exported as a picture.
+- **The owner's photograph**: through `wp_get_attachment_image()` with
+  its alt text. One not yet supplied is a slot designed for it and
+  listed in `imagery.owed` (below).
+- **A pattern or texture**: made in CSS or inline SVG from tokens, and
+  hidden from assistive technology.
+- **A drawing**: the method in the rest of this section.
+- **No image**: the type and the layout carry the page.
+
+What stands in until the owner's photographs arrive comes from
+`concept.stands_in`: drawn for the site where this method can draw it,
+and a slot designed for the photograph where it cannot (below, "What
+can be drawn").
 
 The demo site's art is the worked example: `demo-art`, a component the
 `media` block renders for a row that names a scene. Two scenes about what
@@ -297,7 +322,7 @@ it: the measures, labels and marks that a diagram can carry. A slot that
 is plainly waiting for a photograph reads as intended; a drawing that
 almost works reads as a mistake.
 
-The bar for a site's art:
+The bar for a site's art, where it draws any:
 
 - it is a diagram or a mark the method can draw, not a likeness (above);
 - it comes from one of the concept's moves. A wave, a grid or a dot
