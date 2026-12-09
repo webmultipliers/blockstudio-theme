@@ -132,7 +132,9 @@ landmarks, so any design passes that keeps them:
 - a menu that folds on phones is a `<details>`/`<summary>` or a button
   with `aria-expanded`; Escape closes it and focus returns to the control;
 - the main action's link carries `data-header-action` and stays on screen
-  at phone width without opening the menu;
+  at phone width without opening the menu. The opening below it then
+  need not show the same button at phone width: two of one action, one
+  under the other, is the first thing a phone visitor would see;
 - with a `light-dark` scheme, the `theme-toggle` component is in the
   header or the footer. Its corners are the radius tokens and its words
   take the font and weight around it; for any other look, style

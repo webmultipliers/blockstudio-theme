@@ -103,7 +103,18 @@ repeated.
 The opening is where the concept is seen first, so the headline and the
 concept's object share the first screen, at desktop and at phone width.
 A headline on an empty ground with the drawing in a strip below it has
-put the concept second.
+put the concept second. On a phone that usually means a shorter lede, the
+drawing behind or beside the headline, or the drawing first; check the
+phone screenshot of the sketch, not only the desktop one.
+
+How the opening is arranged is a decision too. The habit is a headline at
+the top left, a paragraph, a button beside an underlined link, and the
+art to the right or below: the familiar page again, whatever the art.
+Take the arrangement from the concept's object (the headline written on
+the sheet, the name on the door, the words set inside the drawing), and
+do not give both proposals the same one. The header already carries the
+main action on a phone, so the opening does not repeat it there as the
+next thing on the screen.
 
 The two proposals are two decisions, not one page in two skins. Both use
 the same real headline, the same main action and the same piece of
