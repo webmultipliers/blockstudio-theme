@@ -127,6 +127,7 @@ that carries its own Blockstudio. Versions with a suffix are pre-releases.
 | `templates/`, `parts/` | The native `index.html` and the Blockstudio templates and parts. |
 | `bs-patterns/`, `pages/` | Inserter patterns; file-backed pages. |
 | `site.json` | How people get in touch, written by `composer design -- --apply` from `design.json` and read by blocks through `Starter\Site\contact()`. A designed site only. |
+| `docs/design/brief.md`, `scripts/design/studio.mjs` | The studio: the one page a first-screen designer is given, and `npm run studio` (reference screenshots, rendering and measuring candidates, the contact sheet) for the folder `composer design -- --roll` writes outside the theme. `composer design -- --help` has the steps. |
 | `design.json` | What the site is about and how it is put together: concept, header and footer blocks, home story (`composer design`). Colours, fonts and sizes are in `theme.json`. |
 | `reference/` | In a new project only: the boilerplate's blocks and patterns, kept to read, not loaded. |
 | `scripts/` | `post-deploy.sh` and `reset-staging.php` ship; `check.php`, `tokens.php`, `new-project.php` and `design.php` (with `design/`: the rules it checks) are development tools. |

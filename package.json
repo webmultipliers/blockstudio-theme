@@ -5,6 +5,7 @@
 	"license": "GPL-2.0-or-later",
 	"scripts": {
 		"test": "playwright test",
+		"studio": "node scripts/design/studio.mjs",
 		"lighthouse": "node tests/lighthouse.mjs"
 	},
 	"devDependencies": {

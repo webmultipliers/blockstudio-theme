@@ -4,6 +4,68 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.11.0
+
+Twelve proposals across six briefs came out as one page: a pale sheet, a
+thin line drawing of something from the trade, the headline at the top
+left with a dark button beside an underlined link. The causes were the
+theme's own: one agent designing in words straight after reading every
+rule, with no randomness and nothing from outside. This release adds the
+tools for drawing first screens apart from the rules; the playbook is
+rewritten around them in the next one.
+
+- **A studio outside the theme.** `composer design -- --roll
+  --brief=FILE` draws a seed and, for each of four candidates, three
+  numeric constraints (the grid cell the headline starts in, the share
+  of the first screen that is a colour field, the ratio of the largest
+  type to the running text). No two candidates share a headline cell and
+  each takes its other two numbers from a different quarter of the
+  range. It offers no style and no list of looks. It writes a folder
+  outside the theme, with a folder per process holding the site's
+  brief, the one page `docs/design/brief.md` and a `PROMPT.md` the tool
+  wrote, and refuses a folder inside the theme: an agent started there
+  is given `AGENTS.md` before it draws. `DESIGN_AGENT` names the command
+  that starts a headless agent in a folder; without it the run is
+  recorded as `isolation: "prompt-only"`. A fifth process, the control,
+  draws the page anyone would make, to be measured against. `--more`
+  rolls a second round, once; `--pick` keeps the run in
+  `docs/design/studio.json`, and the picked candidate's seed is carried
+  in `design.json` as `roll` the way `origin` is.
+- **`npm run studio`** (`scripts/design/studio.mjs`; Playwright and axe,
+  no new dependency). `refs` screenshots each reference in the studio's
+  `refs.json` and hands the pictures to the designers; a page that does
+  not load is marked and the run goes on. `render` draws every
+  candidate with the two device profiles of `playwright.config.js`,
+  cuts the ones that fail contrast, scroll sideways on the phone or
+  keep the marked action off the phone's first screen, marks one whose
+  fonts did not load as unmeasured, and writes a contact sheet for the
+  owner and one desktop-and-phone pair per candidate for the critic.
+- **A colour used only as a ground need not pass as text.** Seven
+  contrast pairs are always required: text and secondary text on the
+  page and on the quiet band, the words on `primary` and on `accent`,
+  and `primary` on the page at 3:1 for the focus ring. `primary` and
+  `accent` on `base` and `surface` are required once theme.json's
+  styles or a block set that role as a text colour
+  (`Design\required_contrast()`); the message names where. Links are
+  `primary`, so those pairs stay required until a design sets links in
+  another role. Before, a bright accent meant as a field was refused at
+  `--apply` until it was dull enough to be text nobody set. No floor
+  changed, and the browser run still measures every page with axe.
+- **The tool no longer teaches one kind of concept.** The message for a
+  missing `concept.idea` gave a paper object as its example, and the
+  playbook's sample answers were a design; both now describe the fields.
+
+No stored value changes; an existing theme.json that holds the ten pairs
+still passes. Checked: PHPUnit, 72 tests (a roll repeats from its seed
+and spreads its candidates; a ground colour is accepted and the same
+colour as link text is refused, in theme.json and in a block's class or
+stylesheet; a designer's prompt names nothing about the theme;
+`LifecycleTest` rolls a studio, is refused one inside the theme, picks,
+and finds the roll in `design.json` after the apply); `scripts/check.php`;
+`studio.mjs` run by hand on five thumbnails made to pass, fail each
+measurement, load a missing font and be absent, and on one reference
+that loads and one that does not.
+
 ## 0.10.4
 
 What two more rounds of design proposals showed, all four proposals

@@ -3,6 +3,9 @@
  * `composer design`: land a site's design once, in design.json and
  * theme.json, and set the theme up for it.
  *
+ *     composer design -- --roll --brief=brief.md      start a studio: a folder outside the theme, with a random roll for each of four first screens
+ *     composer design -- --more --studio=DIR          roll four more candidates into that studio, once
+ *     composer design -- --pick=t2 --studio=DIR       record the owner's pick and keep the run in docs/design/studio.json
  *     composer design -- --answers=a.json --sketch=a  write docs/design/a.css, a proposal's tokens, and change nothing else
  *     composer design -- --answers=answers.json     write the seed (and the proposal's tokens) and apply it
  *     composer design -- --apply                    re-apply design.json after editing it by hand
@@ -41,6 +44,24 @@
  * the one value the deploy takes from the seed (the site's title), because
  * design.json is not in the release zip, and regenerates tailwind.css.
  *
+ * A studio is where first screens are drawn before anything is decided,
+ * by agents that are told nothing about how this theme is built. --roll
+ * draws a seed and, from it, three numeric constraints for each candidate
+ * (where the headline starts, how much of the screen is a colour field,
+ * how large the largest type is); it offers no style to pick. It writes a
+ * folder outside the theme (--studio=DIR, or one in the system's temp
+ * folder; --seed=N repeats a draw) holding the site's brief, the one page
+ * docs/design/brief.md, and a folder per process: t1 to t4, `control` (the
+ * page anyone would make, to be measured against) and `critic`. Each holds
+ * a PROMPT.md this tool wrote. Start one agent process per folder, with
+ * that folder as its working directory, so that AGENTS.md is never loaded:
+ * DESIGN_AGENT is the command that does it on this machine (with the flags
+ * that let it write a file without asking), and the tool prints each line.
+ * Without it the run is marked `isolation: "prompt-only"`. `npm run studio`
+ * (scripts/design/studio.mjs) takes the reference screenshots, renders and
+ * measures the candidates and makes the contact sheet. The picked
+ * candidate's seed is kept in design.json as `roll`.
+ *
  * --sketch and --answers first print the release the project started from
  * (design.json `origin`) and, when GitHub has a newer one, say so: one
  * request, 3 s at most, silent on failure. DESIGN_OFFLINE=1 skips it.
@@ -62,7 +83,7 @@ require __DIR__ . '/design/lib.php';
 use Starter\Design;
 
 $root = STARTER_PATH;
-$opts = getopt( '', [ 'answers:', 'sketch:', 'apply', 'adopt', 'prune', 'baseline', 'help' ] );
+$opts = getopt( '', [ 'answers:', 'sketch:', 'apply', 'adopt', 'prune', 'baseline', 'help', 'roll', 'more', 'brief:', 'seed:', 'studio:', 'pick:' ] );
 
 if ( isset( $opts['help'] ) ) {
 	$doc = (string) file_get_contents( __FILE__ );
@@ -162,6 +183,179 @@ if ( isset( $opts['adopt'] ) ) {
 	exit( 0 );
 }
 
+// --- The studio: --roll, --more, --pick -----------------------------------------
+
+/**
+ * One process's folder in a studio: its prompt, the site's brief, the one
+ * page, and its roll when it has one.
+ *
+ * @param string            $studio The studio folder.
+ * @param string            $id     t1, control, critic.
+ * @param string            $role   designer, control or critic.
+ * @param array<mixed>|null $roll   The candidate's constraints.
+ */
+function starter_design_studio_folder( string $studio, string $id, string $role, ?array $roll = null ): void {
+	if ( ! is_dir( "$studio/$id" ) && ! mkdir( "$studio/$id", 0755, true ) ) {
+		starter_design_fail( "Could not create $studio/$id." );
+	}
+	file_put_contents( "$studio/$id/PROMPT.md", Design\studio_prompt( $role ) );
+	copy( "$studio/site.md", "$studio/$id/site.md" );
+	copy( "$studio/brief.md", "$studio/$id/brief.md" );
+	if ( null !== $roll ) {
+		file_put_contents( "$studio/$id/roll.json", Design\json( $roll ) . "\n" );
+	}
+	if ( 'designer' === $role && is_file( "$studio/refs.json" ) ) {
+		copy( "$studio/refs.json", "$studio/$id/refs.json" );
+		foreach ( glob( "$studio/refs/*.png" ) ?: [] as $shot ) {
+			if ( ! is_dir( "$studio/$id/refs" ) ) {
+				mkdir( "$studio/$id/refs", 0755, true );
+			}
+			copy( $shot, "$studio/$id/refs/" . basename( $shot ) );
+		}
+	}
+}
+
+/**
+ * How to start each process, printed for whoever runs the studio.
+ *
+ * @param string       $studio The studio folder.
+ * @param list<string> $ids    The folders to start.
+ */
+function starter_design_studio_lines( string $studio, array $ids ): string {
+	$agent = getenv( 'DESIGN_AGENT' );
+	$out   = '';
+	foreach ( $ids as $id ) {
+		$out .= is_string( $agent ) && '' !== trim( $agent )
+			? "  ( cd '" . str_replace( "'", "'\\''", "$studio/$id" ) . "' && $agent \"Read PROMPT.md and do what it says.\" )\n"
+			: "  $studio/$id: a fresh agent told only \"Read PROMPT.md in $studio/$id and do what it says. Read nothing else.\"\n";
+	}
+	return $out;
+}
+
+if ( isset( $opts['roll'] ) ) {
+	$brief = starter_design_path( isset( $opts['brief'] ) && is_string( $opts['brief'] ) ? $opts['brief'] : '' );
+	if ( '' === $brief || ! is_readable( $brief ) || ! is_file( "$root/docs/design/brief.md" ) ) {
+		starter_design_fail( 'Usage: composer design -- --roll --brief=FILE [--seed=N] [--studio=DIR]. FILE is the site\'s brief as the owner gave it, with the real name, headline and facts; docs/design/brief.md is the one page every designer is given.' );
+	}
+	$seed   = isset( $opts['seed'] ) && is_numeric( $opts['seed'] ) ? (int) $opts['seed'] : random_int( 1, 999999 );
+	$studio = rtrim( isset( $opts['studio'] ) && is_string( $opts['studio'] ) ? $opts['studio'] : sys_get_temp_dir() . "/design-studio-$seed", '/' );
+	if ( ! is_dir( $studio ) && ! mkdir( $studio, 0755, true ) ) {
+		starter_design_fail( "Could not create the studio folder $studio." );
+	}
+	$studio = (string) realpath( $studio );
+	if ( str_starts_with( $studio . '/', (string) realpath( $root ) . '/' ) ) {
+		starter_design_fail( "The studio folder $studio is inside the theme. An agent started there is given AGENTS.md before it draws anything; choose a folder outside the theme." );
+	}
+	if ( is_file( "$studio/studio.json" ) ) {
+		starter_design_fail( "$studio already holds a run. `--more --studio=$studio` adds a round to it; another --studio starts a new one." );
+	}
+
+	copy( $brief, "$studio/site.md" );
+	copy( "$root/docs/design/brief.md", "$studio/brief.md" );
+	file_put_contents( "$studio/refs.json", "[]\n" );
+	$isolation  = is_string( getenv( 'DESIGN_AGENT' ) ) && '' !== trim( (string) getenv( 'DESIGN_AGENT' ) ) ? 'process' : 'prompt-only';
+	$candidates = [];
+	foreach ( Design\roll( $seed ) as $i => $roll ) {
+		$id = 't' . ( $i + 1 );
+		starter_design_studio_folder( $studio, $id, 'designer', $roll );
+		$candidates[] = [
+			'id'      => $id,
+			'round'   => 1,
+			'control' => false,
+			'roll'    => $roll,
+		];
+	}
+	starter_design_studio_folder( $studio, 'control', 'control' );
+	starter_design_studio_folder( $studio, 'critic', 'critic' );
+	$candidates[] = [
+		'id'      => 'control',
+		'round'   => 1,
+		'control' => true,
+	];
+	file_put_contents(
+		"$studio/studio.json",
+		Design\json(
+			[
+				'seed'       => $seed,
+				'isolation'  => $isolation,
+				'references' => [
+					'asked'  => 0,
+					'loaded' => 0,
+				],
+				'candidates' => $candidates,
+				'picked'     => null,
+			]
+		) . "\n"
+	);
+
+	echo "Studio: $studio (seed $seed, isolation: $isolation)\n\n";
+	echo "1. References, before anyone draws. Find five real ones (two from the trade, two from unrelated fields, one purely typographic or abstract) and list them in $studio/refs.json as\n   [ { \"id\": \"r1\", \"url\": \"a specific page or image\", \"offers\": \"...\", \"take\": \"...\", \"leave\": \"...\" } ]\n   then: npm run studio -- refs $studio\n\n";
+	echo "2. Draw. One process per folder, none seeing another:\n" . starter_design_studio_lines( $studio, [ 't1', 't2', 't3', 't4', 'control' ] ) . "\n";
+	echo "3. Measure: npm run studio -- render $studio\n   It cuts what fails contrast, scrolls sideways on a phone or hides the action, writes $studio/contact-sheet.png for the owner and the pairs the critic sees.\n\n";
+	echo "4. Judge:\n" . starter_design_studio_lines( $studio, [ 'critic' ] ) . "   then `npm run studio -- render $studio` again to put the verdicts on the contact sheet.\n\n";
+	echo "5. Refine each survivor in its own folder (render writes REFINE.md there), at most two rounds, rendering after each.\n";
+	if ( 'prompt-only' === $isolation ) {
+		echo "\nDESIGN_AGENT is not set, so the designers are kept apart by instruction only and the record says so. Set it to the command that starts a headless agent here (with the flags that let it write files without asking) for a blind run.\n";
+	}
+	exit( 0 );
+}
+
+if ( isset( $opts['more'] ) || isset( $opts['pick'] ) ) {
+	$studio = rtrim( isset( $opts['studio'] ) && is_string( $opts['studio'] ) ? $opts['studio'] : '', '/' );
+	if ( '' === $studio || ! is_file( "$studio/studio.json" ) ) {
+		starter_design_fail( 'Give the studio folder `composer design -- --roll` printed: --studio=DIR. No studio.json at ' . ( '' === $studio ? '(none given)' : $studio ) . '.' );
+	}
+	$run = starter_design_read( "$studio/studio.json" );
+
+	// The candidates drawn so far, by id, with the round each came in.
+	$drawn = [];
+	foreach ( (array) Design\get( $run, 'candidates' ) as $candidate ) {
+		if ( is_array( $candidate ) && '' !== Design\str( $candidate, 'id' ) && true !== ( $candidate['control'] ?? false ) ) {
+			$drawn[ Design\str( $candidate, 'id' ) ] = is_int( $candidate['round'] ?? null ) ? $candidate['round'] : 1;
+		}
+	}
+	$run_seed = Design\get( $run, 'seed' );
+	if ( ! is_int( $run_seed ) || ! $drawn ) {
+		starter_design_fail( "$studio/studio.json holds no seed or no candidates. Start again with `composer design -- --roll`." );
+	}
+
+	if ( isset( $opts['more'] ) ) {
+		if ( max( $drawn ) > 1 ) {
+			starter_design_fail( 'This studio has had its second round. Two rounds that give fewer than two designs worth choosing is a result: tell the owner, with the contact sheet.' );
+		}
+		$list = (array) Design\get( $run, 'candidates' );
+		$ids  = [];
+		foreach ( Design\roll( $run_seed + 1 ) as $i => $roll ) {
+			$id = 't' . ( count( $drawn ) + $i + 1 );
+			starter_design_studio_folder( $studio, $id, 'designer', $roll );
+			$list[] = [
+				'id'      => $id,
+				'round'   => 2,
+				'control' => false,
+				'roll'    => $roll,
+			];
+			$ids[]  = $id;
+		}
+		$run['candidates'] = $list;
+		file_put_contents( "$studio/studio.json", Design\json( $run ) . "\n" );
+		echo "Second round, four more:\n" . starter_design_studio_lines( $studio, $ids ) . "Then render and judge again.\n";
+		exit( 0 );
+	}
+
+	$pick = is_string( $opts['pick'] ) ? $opts['pick'] : '';
+	if ( ! isset( $drawn[ $pick ] ) ) {
+		starter_design_fail( "No candidate `$pick` in $studio/studio.json. The control cannot be picked." );
+	}
+	$run['picked'] = $pick;
+	if ( ! is_dir( "$root/docs/design" ) ) {
+		mkdir( "$root/docs/design", 0755, true );
+	}
+	file_put_contents( "$studio/studio.json", Design\json( $run ) . "\n" );
+	file_put_contents( "$root/docs/design/studio.json", Design\json( $run ) . "\n" );
+	echo "Picked $pick. The run is kept in docs/design/studio.json (not in the release zip), and the next `--answers` records the roll in design.json.\n";
+	exit( 0 );
+}
+
 // --- Building a seed ------------------------------------------------------------
 
 /**
@@ -183,7 +377,7 @@ function starter_design_seed( array $answers ): array {
 		$seed['inner'] = Design\FRAME;
 	}
 
-	$order = [ 'status', 'origin', 'site', 'concept', 'voice', 'header', 'footer', 'inner', 'reuse', 'cta_tone', 'home', 'pages', 'imagery', 'assumptions' ];
+	$order = [ 'status', 'origin', 'roll', 'site', 'concept', 'voice', 'header', 'footer', 'inner', 'reuse', 'cta_tone', 'home', 'pages', 'imagery', 'assumptions' ];
 	$out   = [];
 	foreach ( $order as $key ) {
 		if ( array_key_exists( $key, $seed ) ) {
@@ -332,6 +526,19 @@ if ( isset( $opts['answers'] ) ) {
 	$answers = starter_design_read( starter_design_path( (string) $opts['answers'] ) );
 	if ( ! isset( $answers['origin'] ) && is_array( $previous['origin'] ?? null ) ) {
 		$answers['origin'] = $previous['origin'];
+	}
+	// The roll the picked design came from: from the answers, else the seed
+	// being replaced, else the studio run kept when the owner picked.
+	if ( ! isset( $answers['roll'] ) ) {
+		$kept = is_file( "$root/docs/design/studio.json" ) ? starter_design_read( "$root/docs/design/studio.json" ) : [];
+		if ( is_array( $previous['roll'] ?? null ) ) {
+			$answers['roll'] = $previous['roll'];
+		} elseif ( is_int( $kept['seed'] ?? null ) && is_string( $kept['picked'] ?? null ) ) {
+			$answers['roll'] = [
+				'seed'      => $kept['seed'],
+				'candidate' => $kept['picked'],
+			];
+		}
 	}
 	$seed = starter_design_seed( $answers );
 	if ( '' !== $scaffold_home ) {
