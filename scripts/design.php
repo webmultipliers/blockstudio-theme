@@ -100,6 +100,8 @@ function starter_design_fail( string $message ): never {
 	exit( 1 );
 }
 
+// The block namespace. scripts/new-project.php rewrites this word with the project's.
+$ns = 'starter';
 
 // --- --prune ----------------------------------------------------------------
 
