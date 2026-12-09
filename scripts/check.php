@@ -353,7 +353,7 @@ if ( ! is_file( $seed_file ) ) {
 	}
 
 	// Where the design's inputs came from (docs/design/lineage.json, written by
-	// `composer design -- --refs` and `--pick`): references never ship, and
+	// the design studio, Blockstudio Bench, when the owner picks): references never ship, and
 	// whatever does ship is credited on pages/credits.
 	if ( is_file( "$root/docs/design/lineage.json" ) ) {
 		foreach ( Starter\Design\lineage_problems( (array) $json( "$root/docs/design/lineage.json" ), is_dir( "$root/pages/credits" ) ) as $problem ) {

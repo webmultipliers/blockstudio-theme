@@ -130,7 +130,7 @@ that carries its own Blockstudio. Versions with a suffix are pre-releases.
 | `templates/`, `parts/` | The native `index.html` and the Blockstudio templates and parts. |
 | `bs-patterns/`, `pages/` | Inserter patterns; file-backed pages. |
 | `site.json` | How people get in touch, written by `composer design -- --apply` from `design.json` and read by blocks through `Starter\Site\contact()`. A designed site only. |
-| `docs/design/studio.json`, `docs/design/lineage.json` | What the design studio hands over when the owner picks: the run, and every input the designers were shown with its rights. The studio itself is [Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench)'s since 0.13.0; `docs/design/brief.md`, `scripts/design/studio.mjs` and the `--roll`, `--refs`, `--more` and `--pick` commands stay through 0.13.x for runs already started, and go in 0.14.0. |
+| `docs/design/studio.json`, `docs/design/lineage.json` | What the design studio hands over when the owner picks: the run, and every input the designers were shown with its rights. Written by [Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench); a design the owner gave directly needs neither. |
 | `design.json` | What the site is about and how it is put together: concept, header and footer blocks, home story (`composer design`). Colours, fonts and sizes are in `theme.json`. |
 | `reference/` | In a new project only: the boilerplate's blocks and patterns, kept to read, not loaded. |
 | `scripts/` | `post-deploy.sh` and `reset-staging.php` ship; `check.php`, `tokens.php`, `new-project.php` and `design.php` (with `design/`: the rules it checks) are development tools. |

@@ -166,44 +166,11 @@ final class LifecycleTest extends TestCase {
 
 		file_put_contents( "$dir/answers.json", (string) json_encode( $answers ) );
 
-		// A studio is drawn outside the theme; the owner's pick is kept with the project.
-		$studio = sys_get_temp_dir() . '/studio-test-' . bin2hex( random_bytes( 4 ) );
-		file_put_contents( "$dir/brief.md", "# Sample Studio\n\nA sample brief.\n" );
-		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --roll --brief=brief.md --seed=7 --studio=docs/design/studio' );
-		$this->assertSame( 1, $code, 'roll: a studio inside the theme is refused' );
-		$this->assertStringContainsString( 'inside the theme', $out );
-		self::remove( "$dir/docs/design/studio" );
-		[ $code, $out ] = self::tool( $dir, "scripts/design.php --roll --brief=brief.md --seed=7 --studio=$studio" );
-		$this->assertSame( 0, $code, "roll: $out" );
-		$this->assertSame( [ 'PROMPT.md', 'brief.md', 'roll.json', 'site.md' ], array_values( array_diff( (array) scandir( "$studio/t3" ), [ '.', '..' ] ) ), 'roll: a designer is handed four files and no more' );
-
-		// References: the owner's file with a rights basis is handed to every
-		// designer and the critic; one without is refused; a page's address
-		// is refused before anything is fetched.
-		copy( "$dir/screenshot.png", "$studio/owner/bench.png" );
-		copy( "$dir/screenshot.png", "$studio/owner/street.png" );
-		file_put_contents( "$studio/owner/owner.json", (string) json_encode( [ [ 'file' => 'bench.png', 'what' => 'The bench', 'basis' => 'owner' ], [ 'file' => 'street.png', 'what' => 'The street', 'photographer' => 'A friend' ] ] ) );
-		file_put_contents( "$studio/refs.json", (string) json_encode( [ [ 'id' => 'r1', 'url' => 'https://example.com/' ] ] ) );
-		[ $code, $out ] = self::tool( $dir, "scripts/design.php --refs --studio=$studio" );
-		$this->assertSame( 0, $code, "refs: $out" );
-		$this->assertStringContainsString( 'refused own-002: has no rights basis', $out );
-		$this->assertStringContainsString( 'refused r1: gives a url', $out );
-		$this->assertFileExists( "$studio/t2/refs/bench.png" );
-		$this->assertFileExists( "$studio/critic/refs/bench.png" );
-		$this->assertFileDoesNotExist( "$studio/t2/refs/street.png" );
-		$this->assertSame( [ 'own-001' ], array_column( self::json( "$studio/lineage.json" )['entries'], 'id' ) );
-
-		$this->assertFileDoesNotExist( "$studio/control/roll.json" );
-		$run = self::json( "$studio/studio.json" );
-		$this->assertSame( [ 7, 'prompt-only', 5 ], [ $run['seed'], $run['isolation'], count( $run['candidates'] ) ] );
-		$this->assertSame( self::json( "$studio/t3/roll.json" ), $run['candidates'][2]['roll'] );
-		[ $code, $out ] = self::tool( $dir, "scripts/design.php --pick=control --studio=$studio" );
-		$this->assertSame( 1, $code, 'pick: the control cannot be picked' );
-		[ $code, $out ] = self::tool( $dir, "scripts/design.php --pick=t3 --studio=$studio" );
-		$this->assertSame( 0, $code, "pick: $out" );
-		$this->assertSame( 't3', self::json( "$dir/docs/design/studio.json" )['picked'] );
-		$this->assertSame( 'owner', self::json( "$dir/docs/design/lineage.json" )['entries'][0]['kind'], 'pick: where the inputs came from is kept with the project' );
-		self::remove( $studio );
+		// The design studio (Blockstudio Bench) hands over the owner's pick as
+		// two files; --answers records the pick in design.json.
+		mkdir( "$dir/docs/design", 0755, true );
+		file_put_contents( "$dir/docs/design/studio.json", (string) json_encode( [ 'seed' => 7, 'picked' => 't3', 'candidates' => [] ] ) );
+		file_put_contents( "$dir/docs/design/lineage.json", (string) json_encode( [ 'entries' => [ [ 'id' => 'own-001', 'kind' => 'owner', 'ships' => false ] ] ] ) );
 
 		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --answers=answers.json --sketch=a' );
 		$this->assertSame( 0, $code, "sketch: $out" );

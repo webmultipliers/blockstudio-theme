@@ -9,7 +9,6 @@
 
 namespace Starter\Tests;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Starter\Design;
 use Starter\Tokens;
@@ -110,125 +109,6 @@ final class DesignTest extends TestCase {
 		rmdir( $dir );
 	}
 
-	public function test_a_roll_repeats_from_its_seed_and_spreads_its_candidates(): void {
-		$this->assertSame( Design\roll( 81734 ), Design\roll( 81734 ) );
-		$this->assertNotSame( Design\roll( 81734 ), Design\roll( 81735 ) );
-
-		foreach ( [ 1, 42, 81734, 999999 ] as $seed ) {
-			$roll  = Design\roll( $seed );
-			$cells = array_map( static fn ( array $one ): string => implode( ',', $one['headline'] ), $roll );
-			$this->assertCount( 4, array_unique( $cells ), "seed $seed: no two candidates share a headline cell" );
-
-			$fields = array_map( static fn ( array $one ): int => (int) min( 3, floor( ( $one['field'] - 0.001 ) / 0.25 ) ), $roll );
-			$this->assertGreaterThanOrEqual( 3, count( array_unique( $fields ) ), "seed $seed: the field shares come from different quarters" );
-			foreach ( $roll as $one ) {
-				$this->assertGreaterThanOrEqual( 0, $one['field'] );
-				$this->assertLessThanOrEqual( 1, $one['field'] );
-				$this->assertGreaterThanOrEqual( 1.2, $one['type_ratio'] );
-				$this->assertLessThanOrEqual( 12, $one['type_ratio'] );
-			}
-			$this->assertGreaterThan( 2, max( array_column( $roll, 'type_ratio' ) ) / min( array_column( $roll, 'type_ratio' ) ), "seed $seed: the type ratios are spread" );
-		}
-		$this->assertCount( 8, array_unique( array_map( static fn ( array $one ): string => implode( ',', $one['headline'] ), Design\roll( 7, 8 ) ) ) );
-	}
-
-	/** @return array<string, array{0: string, 1: bool}> */
-	public static function licences(): array {
-		return [
-			'CC0'                 => [ 'CC0', true ],
-			'public domain flag'  => [ 'true', true ],
-			'public domain mark'  => [ 'Public Domain Mark 1.0', true ],
-			'CC BY'               => [ 'CC BY 4.0', true ],
-			'CC BY-SA'            => [ 'CC BY-SA 3.0', true ],
-			'non-commercial'      => [ 'CC BY-NC 4.0', false ],
-			'no derivatives'      => [ 'CC BY-ND 4.0', false ],
-			'NC and SA'           => [ 'CC BY-NC-SA 2.0', false ],
-			'all rights reserved' => [ 'All rights reserved', false ],
-			'unknown'             => [ 'Rights unknown', false ],
-			'flag off'            => [ 'false', false ],
-			'empty'               => [ '', false ],
-			'something else'      => [ 'Copyright the museum', false ],
-		];
-	}
-
-	#[DataProvider( 'licences' )]
-	public function test_the_licence_gate_takes_only_what_a_business_may_adapt( string $raw, bool $ok ): void {
-		$this->assertSame( $ok, Design\licence_verdict( $raw )[0], $raw );
-	}
-
-	public function test_a_collection_record_is_judged_by_its_own_rights_field(): void {
-		$cma = [
-			'data' => [
-				'title'                => 'Tea Storage Jar',
-				'url'                  => 'https://clevelandart.org/art/1978.6',
-				'share_license_status' => 'CC0',
-				'images'               => [ 'web' => [ 'url' => 'https://openaccess-cdn.clevelandart.org/1978.6/1978.6_web.jpg' ] ],
-			],
-		];
-		$found = Design\ref_from_record( 'cleveland', '1978.6', $cma );
-		$this->assertSame( [ '', 'CC0-1.0', 'share_license_status=CC0' ], [ $found['problem'], $found['licence'], $found['rights_raw'] ] );
-
-		$copyrighted = $cma;
-		$copyrighted['data']['share_license_status'] = 'Copyrighted';
-		$this->assertNotSame( '', Design\ref_from_record( 'cleveland', '1', $copyrighted )['problem'] );
-
-		$unsaid = $cma;
-		unset( $unsaid['data']['share_license_status'] );
-		$this->assertStringContainsString( 'no rights field', Design\ref_from_record( 'cleveland', '1', $unsaid )['problem'], 'a record that does not say is not guessed' );
-
-		$elsewhere = $cma;
-		$elsewhere['data']['images']['web']['url'] = 'https://example.com/jar.jpg';
-		$this->assertStringContainsString( 'not where', Design\ref_from_record( 'cleveland', '1', $elsewhere )['problem'], 'an image is fetched only from the collection' );
-
-		$met = [ 'isPublicDomain' => false, 'primaryImageSmall' => 'https://images.metmuseum.org/a.jpg', 'title' => 'A' ];
-		$this->assertNotSame( '', Design\ref_from_record( 'met', '1', $met )['problem'] );
-		$met['isPublicDomain'] = true;
-		$this->assertSame( 'public domain', Design\ref_from_record( 'met', '1', $met )['licence'] );
-
-		$aic = [ 'data' => [ 'id' => 20392, 'title' => 'Tea Bowl', 'is_public_domain' => true, 'image_id' => 'abc' ] ];
-		$this->assertSame( 'https://www.artic.edu/iiif/2/abc/full/843,/0/default.jpg', Design\ref_from_record( 'artic', '20392', $aic )['image'] );
-		$this->assertStringContainsString( 'not a collection', Design\ref_from_record( 'pinterest', '1', [] )['problem'] );
-	}
-
-	public function test_a_reference_names_an_object_and_the_one_thing_it_gives(): void {
-		$ref = [ 'source' => 'met', 'object' => '436535', 'attribute' => 'texture', 'reason' => 'The brushwork.', 'query' => 'field', 'rank' => 44 ];
-		$this->assertSame( [], Design\ref_problems( $ref ) );
-		$this->assertStringContainsString( 'not a reference', implode( "\n", Design\ref_problems( [ 'url' => 'https://example.com/' ] + $ref ) ) );
-		$this->assertNotSame( [], Design\ref_problems( [ 'attribute' => 'look' ] + $ref ) );
-		$this->assertNotSame( [], Design\ref_problems( [ 'rank' => 0 ] + $ref ) );
-	}
-
-	public function test_a_board_spreads_across_collections_and_down_the_results(): void {
-		$ref  = static fn ( string $source, int $rank ): array => [ 'source' => $source, 'rank' => $rank ];
-		$this->assertSame( [], Design\board_warnings( [ $ref( 'met', 40 ), $ref( 'artic', 5 ), $ref( 'cleveland', 60 ) ] ) );
-		$this->assertStringContainsString( 'from met', implode( "\n", Design\board_warnings( [ $ref( 'met', 40 ), $ref( 'met', 50 ), $ref( 'cleveland', 60 ) ] ) ) );
-		$this->assertStringContainsString( 'first 20', implode( "\n", Design\board_warnings( [ $ref( 'met', 4 ), $ref( 'artic', 5 ), $ref( 'cleveland', 60 ) ] ) ) );
-		$this->assertStringContainsString( 'thin', implode( "\n", Design\board_warnings( [ $ref( 'met', 40 ) ] ) ) );
-	}
-
-	public function test_an_owners_photograph_needs_a_basis_and_a_release_for_people(): void {
-		$dir = sys_get_temp_dir() . '/owner-' . bin2hex( random_bytes( 4 ) );
-		mkdir( $dir );
-		touch( "$dir/a.jpg" );
-		$item = [ 'file' => 'a.jpg', 'what' => 'The bench', 'basis' => 'owner' ];
-		$this->assertSame( [], Design\owner_problems( $item, $dir ) );
-		$this->assertStringContainsString( 'no rights basis', implode( "\n", Design\owner_problems( [ 'basis' => '' ] + $item, $dir ) ) );
-		$this->assertStringContainsString( 'no copy', implode( "\n", Design\owner_problems( [ 'basis' => 'licence', 'photographer' => 'A' ] + $item, $dir ) ) );
-		$this->assertStringContainsString( 'no release', implode( "\n", Design\owner_problems( [ 'people' => true ] + $item, $dir ) ) );
-		$this->assertSame( [], Design\owner_problems( [ 'people' => true, 'redacted' => true ] + $item, $dir ) );
-		$this->assertNotSame( [], Design\owner_problems( [ 'file' => '../a.jpg' ] + $item, $dir ) );
-		unlink( "$dir/a.jpg" );
-		rmdir( $dir );
-	}
-
-	public function test_each_designer_is_dealt_a_different_pair(): void {
-		$dealt = Design\deal( [ 'r1', 'r2', 'r3', 'r4' ], [ 't1', 't2', 't3', 't4' ] );
-		$pairs = array_map( static fn ( array $pair ): string => implode( '+', $pair ), $dealt );
-		$this->assertCount( 4, array_unique( $pairs ) );
-		$this->assertSame( [ 2, 2, 2, 2 ], array_values( array_count_values( array_merge( ...array_values( $dealt ) ) ) ), 'each reference handed out as evenly as the count allows' );
-		$this->assertSame( [ 't1' => [ 'r1', 'r2' ] ], Design\deal( [ 'r1', 'r2' ], [ 't1' ] ), 'fewer than three: everyone sees them all' );
-	}
-
 	public function test_what_ships_is_credited_and_references_never_ship(): void {
 		$this->assertSame( 'Archivo, under the SIL Open Font License 1.1.', Design\font_credit( 'Archivo', (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/fonts/archivo-OFL.txt' ) ) );
 		$this->assertSame( [], Design\lineage_problems( [ 'entries' => [ [ 'id' => 'r1', 'kind' => 'reference', 'ships' => false ] ] ], false ) );
@@ -237,25 +117,6 @@ final class DesignTest extends TestCase {
 		$this->assertStringContainsString( 'pages/credits', implode( "\n", Design\lineage_problems( [ 'entries' => [ [ 'credit' => 'Photo: the owner.' ] + $owner ] ], false ) ) );
 		$this->assertSame( [], Design\lineage_problems( [ 'entries' => [ [ 'credit' => 'Photo: the owner.' ] + $owner ] ], true ) );
 		$this->assertStringContainsString( 'never part of the site', implode( "\n", Design\lineage_problems( [ 'entries' => [ [ 'id' => 'r1', 'kind' => 'reference', 'ships' => true ] ] ], true ) ) );
-	}
-
-	public function test_a_designer_is_told_its_roll_and_nothing_about_the_theme(): void {
-		$designer = Design\studio_prompt( 'designer' );
-		foreach ( array_keys( Design\ROLL_AXES ) as $axis ) {
-			$this->assertStringContainsString( "`$axis`", $designer );
-		}
-		foreach ( [ 'designer', 'control', 'critic' ] as $role ) {
-			$prompt = Design\studio_prompt( $role );
-			$this->assertNotSame( '', $prompt );
-			$this->assertDoesNotMatchRegularExpression( '/AGENTS|playbook|methods|theme\.json|Tailwind|Blockstudio|WordPress/i', $prompt, $role );
-		}
-		// The control has no roll and no references; the critic is shown neither.
-		$this->assertStringNotContainsString( 'roll.json', Design\studio_prompt( 'control' ) );
-		$this->assertStringNotContainsString( 'roll', Design\studio_prompt( 'critic' ) );
-		// A design that is different but weak goes back to its designer.
-		$this->assertStringContainsString( '`refine`', Design\studio_prompt( 'critic' ) );
-		// It is shown the references, and cuts a design that reproduces one.
-		$this->assertStringContainsString( '`refs` folder', Design\studio_prompt( 'critic' ) );
 	}
 
 	public function test_overlay_merges_keys_and_replaces_lists(): void {
