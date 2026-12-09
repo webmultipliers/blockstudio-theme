@@ -1154,7 +1154,38 @@ function cautions( array $seed ): array {
 	if ( is_array( $last ) && 'cta' === str( $last, 'block' ) && 'statement' === str( $seed, 'footer.layout' ) ) {
 		$out[] = 'The home page ends on a cta band and the footer is "statement", which is a closing ask of its own: the page asks twice in a row. Use a compact or columns footer, or end home on another section.';
 	}
+	$contact = str( $seed, 'site.contact.value' );
+	if ( '' !== $contact && placeholder_contact( $contact ) ) {
+		$out[] = "site.contact is \"$contact\", a placeholder address (example.com, .example, .test, .invalid, 555-01xx): ask the owner for the real one before launch.";
+	}
 	return $out;
+}
+
+/**
+ * Whether a contact value is one of the reserved stand-ins (RFC 2606 names,
+ * the 555-01xx numbers kept for fiction) rather than a real address.
+ *
+ * @param string $value The contact's value: an address, a number or a page.
+ */
+function placeholder_contact( string $value ): bool {
+	return (bool) preg_match( '/(^|[@.\/])example\.(com|net|org)\b|\.(example|test|invalid)\b|555[-. ]?01\d\d/i', $value );
+}
+
+/**
+ * The style.css Description for a designed site: what the business is, from
+ * design.json site.business, on one line, with nothing that would end the
+ * comment it sits in.
+ *
+ * @param array<string, mixed> $seed The design seed.
+ */
+function theme_description( array $seed ): string {
+	$business = trim( (string) preg_replace( '/\s+/', ' ', str( $seed, 'site.business' ) ) );
+	$business = str_replace( '*/', "*\u{2009}/", $business );
+	if ( '' === $business ) {
+		return '';
+	}
+	$name = str( $seed, 'site.name' );
+	return '' === $name ? "The theme for $business" : "The theme for $name: " . lcfirst( $business );
 }
 
 // ---------------------------------------------------------------------------
