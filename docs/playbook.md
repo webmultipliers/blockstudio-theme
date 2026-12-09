@@ -111,8 +111,12 @@ none of it, and the proposals are written from what was drawn.
    are pressure to leave the habitual page, not a look, and the folder's
    `PROMPT.md` says what a designer does when a number cannot be kept.
 2. **Gather.** Find five real pages or pieces of print worth learning
-   from for this business, at most two from its own trade, and list
-   them in the studio's `refs.json`. `npm run studio -- refs DIR`
+   from for this business and list them in the studio's `refs.json`.
+   None is another business's site in the same trade: a competitor is
+   never a reference. The trade may still give one or two that are not
+   a business's own face (a manual, a standard, a reference article, a
+   supplier's catalogue). The critic sees the references too, and cuts
+   a design that follows one closely. `npm run studio -- refs DIR`
    screenshots them and hands each designer a different two, so what
    one reference pictures cannot become every candidate's image. A reference that will
    not load is dropped; fewer than three is said in the run record, and

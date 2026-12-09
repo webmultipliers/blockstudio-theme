@@ -11,7 +11,8 @@
  * `refs` never fails a run: a page that does not load is marked, and the
  * record says how many did. Designers are handed pictures, not notes, and
  * each a different two: when every designer saw the same references, every
- * designer drew the picture one of them showed.
+ * designer drew the picture one of them showed. The critic is handed all
+ * of them, so it can cut a design that follows one too closely.
  *
  * `render` draws each candidate's `thumb.html` (and `thumb-dark.html`) with
  * the two device profiles the browser tests use (playwright.config.js) and
@@ -116,6 +117,14 @@ if ( 'refs' === command ) {
 			fs.copyFileSync( path.join( studio, 'refs', `${ ref.id }.png` ), path.join( folder, 'refs', `${ ref.id }.png` ) );
 		}
 	}
+	// The critic sees every reference, to cut a design that follows one.
+	const criticRefs = path.join( studio, 'critic', 'refs' );
+	fs.rmSync( criticRefs, { recursive: true, force: true } );
+	fs.mkdirSync( criticRefs, { recursive: true } );
+	for ( const ref of loaded ) {
+		fs.copyFileSync( path.join( studio, 'refs', `${ ref.id }.png` ), path.join( criticRefs, `${ ref.id }.png` ) );
+	}
+
 	record.references = { asked: refs.length, loaded: loaded.length };
 	writeJson( recordPath, record );
 

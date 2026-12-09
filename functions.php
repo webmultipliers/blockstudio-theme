@@ -12,7 +12,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Theme version. Change it together with `Version:` in style.css and a CHANGELOG.md entry. */
-define( 'STARTER_VERSION', '0.11.2' );
+define( 'STARTER_VERSION', '0.11.3' );
 define( 'STARTER_PATH', get_template_directory() );
 define( 'STARTER_URL', get_template_directory_uri() );
 

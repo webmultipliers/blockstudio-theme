@@ -4,6 +4,26 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.11.3
+
+The studio's references are for learning from, never for copying, and
+something now checks that.
+
+- **No competitor is a reference.** The steps `--roll` prints and the
+  playbook say a reference is never another business's site in the same
+  trade. Sources from the trade that are not a business's own face (a
+  manual, a standard, a reference article, a supplier's catalogue) may
+  still be used, at most two.
+- **The critic sees the references.** `npm run studio -- refs` copies
+  every loaded reference to `critic/refs/`, and the critic cuts a
+  candidate that follows one closely (its layout, its picture or its
+  words could be taken for that page's) and names the page. Before, only
+  the designer's prompt guarded against it.
+
+References stay in the studio folder outside the theme; the site keeps
+only their ids. Checked with PHPUnit and `php scripts/check.php`, and
+the refs step run on a studio of four designers.
+
 ## 0.11.2
 
 Three fixes from the first full run of the studio, which moved the
