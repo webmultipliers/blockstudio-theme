@@ -4,6 +4,7 @@
  * theme.json, and set the theme up for it.
  *
  *     composer design -- --roll --brief=brief.md      start a studio: a folder outside the theme, with a random roll for each of four first screens
+ *     composer design -- --refs --studio=DIR          fetch the studio's references (the owner's files, open-collection objects) and hand them out
  *     composer design -- --more --studio=DIR          roll four more candidates into that studio, once
  *     composer design -- --pick=t2 --studio=DIR       record the owner's pick and keep the run in docs/design/studio.json
  *     composer design -- --answers=a.json --sketch=a  write docs/design/a.css, a proposal's tokens, and change nothing else
@@ -12,6 +13,7 @@
  *     composer design -- --adopt                    write a seed for an existing theme, changing nothing
  *     composer design -- --prune                    delete font files theme.json no longer names
  *     composer design -- --baseline                 freeze the boilerplate's fingerprint (boilerplate only)
+ *     composer design -- --credits                  write pages/credits from the font licences and docs/design/lineage.json
  *
  * The tool has no opinion on what a site looks like. It offers no
  * directions, palettes, fonts or page outlines to pick from: the agent
@@ -58,9 +60,20 @@
  * DESIGN_AGENT is the command that does it on this machine (with the flags
  * that let it write a file without asking), and the tool prints each line.
  * Without it the run is marked `isolation: "prompt-only"`. `npm run studio`
- * (scripts/design/studio.mjs) takes the reference screenshots, renders and
- * measures the candidates and makes the contact sheet. The picked
- * candidate's seed is kept in design.json as `roll`.
+ * (scripts/design/studio.mjs) renders and measures the candidates and makes
+ * the contact sheet. The picked candidate's seed is kept in design.json as
+ * `roll`.
+ *
+ * --refs gives the designers something to look at that nobody's rights are
+ * taken from. Never a web page: first the owner's own material (owner/,
+ * each file with how it is theirs to give and a release for anyone in it),
+ * then objects from open collections (Design\REF_SOURCES), fetched by id
+ * from each collection's API, each item's own rights field read and passed
+ * only for CC0, public domain or CC BY. Each reference names the one thing
+ * it gives, the search it came from and its rank there. Every input goes in
+ * the studio's lineage.json, which --pick carries into docs/design/; nothing
+ * fetched ever ships. --credits writes pages/credits from the fonts' licence
+ * files and what lineage.json marks as shipped.
  *
  * --sketch and --answers first print the release the project started from
  * (design.json `origin`) and, when GitHub has a newer one, say so: one
@@ -83,7 +96,7 @@ require __DIR__ . '/design/lib.php';
 use Starter\Design;
 
 $root = STARTER_PATH;
-$opts = getopt( '', [ 'answers:', 'sketch:', 'apply', 'adopt', 'prune', 'baseline', 'help', 'roll', 'more', 'brief:', 'seed:', 'studio:', 'pick:' ] );
+$opts = getopt( '', [ 'answers:', 'sketch:', 'apply', 'adopt', 'prune', 'baseline', 'help', 'roll', 'more', 'brief:', 'seed:', 'studio:', 'pick:', 'refs', 'credits' ] );
 
 if ( isset( $opts['help'] ) ) {
 	$doc = (string) file_get_contents( __FILE__ );
@@ -204,15 +217,102 @@ function starter_design_studio_folder( string $studio, string $id, string $role,
 	if ( null !== $roll ) {
 		file_put_contents( "$studio/$id/roll.json", Design\json( $roll ) . "\n" );
 	}
-	if ( 'designer' === $role && is_file( "$studio/refs.json" ) ) {
-		copy( "$studio/refs.json", "$studio/$id/refs.json" );
-		foreach ( glob( "$studio/refs/*.png" ) ?: [] as $shot ) {
-			if ( ! is_dir( "$studio/$id/refs" ) ) {
-				mkdir( "$studio/$id/refs", 0755, true );
-			}
-			copy( $shot, "$studio/$id/refs/" . basename( $shot ) );
+}
+
+/**
+ * Fetch one URL for the studio, or null. cURL where PHP has it (it follows
+ * the machine's proxy settings), a stream otherwise. Collections ask callers
+ * to say who they are.
+ *
+ * @param string $url An https URL on an allowlisted host.
+ */
+function starter_design_fetch( string $url ): ?string {
+	$agent = 'theme-design-studio/1.0 (reference fetcher)';
+	if ( function_exists( 'curl_init' ) ) {
+		$handle = curl_init( $url );
+		if ( false === $handle ) {
+			return null;
+		}
+		curl_setopt_array(
+			$handle,
+			[
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_FOLLOWLOCATION => false,
+				CURLOPT_TIMEOUT        => 30,
+				CURLOPT_USERAGENT      => $agent,
+				CURLOPT_HTTPHEADER     => [ "AIC-User-Agent: $agent" ],
+				CURLOPT_PROTOCOLS      => CURLPROTO_HTTPS,
+			]
+		);
+		$body = curl_exec( $handle );
+		$code = (int) curl_getinfo( $handle, CURLINFO_HTTP_CODE );
+		return is_string( $body ) && 200 === $code ? $body : null;
+	}
+	$context = stream_context_create(
+		[
+			'http' => [
+				'timeout'         => 30, // phpcs:ignore WordPressVIPMinimum.Performance.RemoteRequestTimeout.timeout_timeout -- a command-line tool fetching a collection's image once, never a page request.
+				'follow_location' => 0,
+				'header'          => "User-Agent: $agent\r\nAIC-User-Agent: $agent\r\n",
+			],
+		]
+	);
+	$body = @file_get_contents( $url, false, $context );
+	return is_string( $body ) ? $body : null;
+}
+
+/**
+ * Hand each designer its references: every usable file of the owner's, and
+ * two from the collections, different for each designer. The critic gets all
+ * of them, to cut a design that follows one.
+ *
+ * @param string       $studio The studio folder.
+ * @param array<mixed> $run    The run record.
+ * @param list<array<mixed>> $refs  Accepted collection references (lineage entries).
+ * @param list<array<mixed>> $owner Usable owner files (lineage entries).
+ * @return array<string, list<string>> The ids each designer was handed.
+ */
+function starter_design_hand_out( string $studio, array $run, array $refs, array $owner ): array {
+	$designers = [];
+	foreach ( (array) Design\get( $run, 'candidates' ) as $candidate ) {
+		if ( is_array( $candidate ) && true !== ( $candidate['control'] ?? false ) && '' !== Design\str( $candidate, 'id' ) ) {
+			$designers[] = Design\str( $candidate, 'id' );
 		}
 	}
+	$by_id = [];
+	foreach ( array_merge( $refs, $owner ) as $entry ) {
+		$by_id[ Design\str( $entry, 'id' ) ] = $entry;
+	}
+	$dealt = Design\deal( array_values( array_map( static fn ( array $ref ): string => Design\str( $ref, 'id' ), $refs ) ), $designers );
+	$out   = [];
+	foreach ( array_merge( $designers, [ 'critic' ] ) as $id ) {
+		$given = 'critic' === $id ? array_keys( $by_id ) : array_merge( array_column( $owner, 'id' ), $dealt[ $id ] ?? [] );
+		$dir   = "$studio/$id/refs";
+		foreach ( glob( "$dir/*" ) ?: [] as $old ) {
+			unlink( $old );
+		}
+		if ( ! is_dir( $dir ) ) {
+			mkdir( $dir, 0755, true );
+		}
+		$list = [];
+		foreach ( $given as $ref_id ) {
+			$entry = $by_id[ $ref_id ];
+			copy( "$studio/" . Design\str( $entry, 'file' ), "$dir/" . basename( Design\str( $entry, 'file' ) ) );
+			$list[] = array_filter(
+				[
+					'id'        => $ref_id,
+					'file'      => 'refs/' . basename( Design\str( $entry, 'file' ) ),
+					'what'      => 'owner' === Design\str( $entry, 'kind' ) ? Design\str( $entry, 'what' ) : trim( Design\str( $entry, 'title' ) . ', ' . Design\str( $entry, 'creator' ) . ', ' . Design\str( $entry, 'date' ), ', ' ),
+					'from'      => 'owner' === Design\str( $entry, 'kind' ) ? 'the business itself' : Design\str( $entry, 'source_name' ),
+					'attribute' => Design\str( $entry, 'attribute_contributed' ),
+					'reason'    => Design\str( $entry, 'reason' ),
+				]
+			);
+		}
+		file_put_contents( "$studio/$id/refs.json", Design\json( $list ) . "\n" );
+		$out[ $id ] = $given;
+	}
+	return $out;
 }
 
 /**
@@ -253,6 +353,8 @@ if ( isset( $opts['roll'] ) ) {
 	copy( $brief, "$studio/site.md" );
 	copy( "$root/docs/design/brief.md", "$studio/brief.md" );
 	file_put_contents( "$studio/refs.json", "[]\n" );
+	mkdir( "$studio/owner", 0755, true );
+	file_put_contents( "$studio/owner/owner.json", "[]\n" );
 	$isolation  = is_string( getenv( 'DESIGN_AGENT' ) ) && '' !== trim( (string) getenv( 'DESIGN_AGENT' ) ) ? 'process' : 'prompt-only';
 	$candidates = [];
 	foreach ( Design\roll( $seed ) as $i => $roll ) {
@@ -289,13 +391,160 @@ if ( isset( $opts['roll'] ) ) {
 	);
 
 	echo "Studio: $studio (seed $seed, isolation: $isolation)\n\n";
-	echo "1. References, before anyone draws. Find five real ones (at most two from the trade that are not a business's own site, such as a manual, a standard or a supplier's catalogue; two from unrelated fields; one purely typographic or abstract). Never another business in this trade: a competitor's site is not a reference. List them in $studio/refs.json as\n   [ { \"id\": \"r1\", \"url\": \"a specific page or image\", \"offers\": \"...\", \"take\": \"...\", \"leave\": \"...\" } ]\n   then: npm run studio -- refs $studio\n   Each designer is handed a different two, so one reference cannot become every candidate's picture, and the critic is handed all of them.\n\n";
+	echo "1. References, before anyone draws. Never a website: no page is screenshotted, a competitor's least of all.\n   First the owner's own material: photographs of the place, the work, the tools, the materials, the signs and the paperwork, in $studio/owner/ and described in $studio/owner/owner.json as\n   [ { \"file\": \"bench.jpg\", \"what\": \"...\", \"photographer\": \"...\", \"basis\": \"owner|employee|licence|assignment\", \"document\": \"the licence, for licence or assignment\", \"people\": false } ]\n   Then up to ten objects from open collections (" . implode( ', ', array_keys( Design\REF_SOURCES ) ) . "), found by searching them with words from the brief (its materials, objects, place, era, process) and chosen from well down the results, in $studio/refs.json as\n   [ { \"id\": \"r1\", \"source\": \"cleveland\", \"object\": \"1978.6\", \"attribute\": \"" . implode( '|', Design\REF_ATTRIBUTES ) . "\", \"reason\": \"the one thing it gives, and why\", \"query\": \"the search\", \"rank\": 43 } ]\n   then: composer design -- --refs --studio=$studio\n   It reads each object's own rights field, refuses anything not CC0, public domain or CC BY, records every source in $studio/lineage.json, hands each designer the owner's files and a different two objects, and the critic all of them.\n\n";
 	echo "2. Draw. One process per folder, none seeing another:\n" . starter_design_studio_lines( $studio, [ 't1', 't2', 't3', 't4', 'control' ] ) . "\n";
 	echo "3. Measure: npm run studio -- render $studio\n   It cuts what fails contrast, scrolls sideways on a phone or hides the action, writes $studio/contact-sheet.png for the owner and the pairs the critic sees.\n\n";
 	echo "4. Judge:\n" . starter_design_studio_lines( $studio, [ 'critic' ] ) . "   then `npm run studio -- render $studio` again to put the verdicts on the contact sheet. A candidate the critic sends to `refine` goes back to its designer (step 5) and then to the critic once more.\n\n";
 	echo "5. Refine each survivor, and each candidate sent to refine, in its own folder (render writes REFINE.md there), at most two rounds, rendering after each.\n";
 	if ( 'prompt-only' === $isolation ) {
 		echo "\nDESIGN_AGENT is not set, so the designers are kept apart by instruction only and the record says so. Set it to the command that starts a headless agent here (with the flags that let it write files without asking) for a blind run.\n";
+	}
+	exit( 0 );
+}
+
+if ( isset( $opts['refs'] ) ) {
+	$studio = rtrim( isset( $opts['studio'] ) && is_string( $opts['studio'] ) ? $opts['studio'] : '', '/' );
+	if ( '' === $studio || ! is_file( "$studio/studio.json" ) ) {
+		starter_design_fail( 'Give the studio folder `composer design -- --roll` printed: --studio=DIR. No studio.json at ' . ( '' === $studio ? '(none given)' : $studio ) . '.' );
+	}
+	$run     = starter_design_read( "$studio/studio.json" );
+	$lineage = is_file( "$studio/lineage.json" ) ? starter_design_read( "$studio/lineage.json" ) : [];
+	$kept    = [];
+	foreach ( (array) Design\get( $lineage, 'entries' ) as $entry ) {
+		if ( is_array( $entry ) && '' !== Design\str( $entry, 'id' ) ) {
+			$kept[ Design\str( $entry, 'id' ) ] = $entry;
+		}
+	}
+
+	// The owner's own material first: files in owner/, each described in
+	// owner/owner.json with how it is the owner's to give.
+	$owner    = [];
+	$refused  = [];
+	$owner_in = is_file( "$studio/owner/owner.json" ) ? starter_design_read( "$studio/owner/owner.json" ) : [];
+	foreach ( array_values( array_filter( $owner_in, 'is_array' ) ) as $i => $item ) {
+		$id       = 'own-' . str_pad( (string) ( $i + 1 ), 3, '0', STR_PAD_LEFT );
+		$problems = Design\owner_problems( $item, "$studio/owner" );
+		if ( $problems ) {
+			$refused[] = [ 'id' => $id, 'file' => Design\str( $item, 'file' ), 'why' => $problems ];
+			continue;
+		}
+		$owner[] = array_filter(
+			[
+				'id'           => $id,
+				'kind'         => 'owner',
+				'file'         => 'owner/' . Design\str( $item, 'file' ),
+				'what'         => Design\str( $item, 'what' ),
+				'photographer' => Design\str( $item, 'photographer' ),
+				'basis'        => Design\str( $item, 'basis' ),
+				'document'     => Design\str( $item, 'document' ),
+				'people'       => true === ( $item['people'] ?? false ),
+				'releases'     => (array) ( $item['releases'] ?? [] ),
+				'redacted'     => true === ( $item['redacted'] ?? false ),
+				'ships'        => false,
+			],
+			static fn ( $value ): bool => '' !== $value && [] !== $value
+		);
+	}
+
+	// Then the collections, each object fetched from its record by id.
+	$refs  = [];
+	$list  = starter_design_read( "$studio/refs.json" );
+	$asked = count( array_filter( $list, 'is_array' ) );
+	if ( ! is_dir( "$studio/refs" ) ) {
+		mkdir( "$studio/refs", 0755, true );
+	}
+	foreach ( array_values( array_filter( $list, 'is_array' ) ) as $i => $ref ) {
+		$id       = preg_match( '/^r\d+$/', Design\str( $ref, 'id' ) ) ? Design\str( $ref, 'id' ) : 'r' . ( $i + 1 );
+		$problems = Design\ref_problems( $ref );
+		if ( $problems ) {
+			$refused[] = [ 'id' => $id, 'why' => $problems ];
+			continue;
+		}
+		$source = Design\str( $ref, 'source' );
+		$object = Design\str( $ref, 'object' );
+		$file   = "refs/$id.jpg";
+		$entry  = $kept[ $id ] ?? [];
+		if ( Design\str( $entry, 'source' ) !== $source || Design\str( $entry, 'object_id' ) !== $object || ! is_file( "$studio/$file" ) ) {
+			$known  = Design\REF_SOURCES[ $source ] ?? null;
+			$body   = null === $known ? null : starter_design_fetch( sprintf( $known['record'], rawurlencode( $object ) ) );
+			$record = is_string( $body ) ? json_decode( $body, true ) : null;
+			if ( ! is_array( $record ) ) {
+				$refused[] = [ 'id' => $id, 'why' => [ "the record for $source $object could not be read" ] ];
+				continue;
+			}
+			$found = Design\ref_from_record( $source, $object, $record );
+			if ( '' !== $found['problem'] ) {
+				$refused[] = [ 'id' => $id, 'why' => [ $found['problem'] ] ];
+				continue;
+			}
+			$image = starter_design_fetch( $found['image'] );
+			if ( null === $image || ! str_starts_with( $image, "\xFF\xD8\xFF" ) ) {
+				$refused[] = [ 'id' => $id, 'why' => [ 'its image could not be fetched' ] ];
+				continue;
+			}
+			file_put_contents( "$studio/$file", $image );
+			$entry = [
+				'id'          => $id,
+				'kind'        => 'reference',
+				'source_type' => 'collection',
+				'source'      => $source,
+				'source_name' => $known['name'] ?? $source,
+				'object_id'   => $object,
+				'source_url'  => $found['page'],
+				'image_url'   => $found['image'],
+				'title'       => $found['title'],
+				'creator'     => $found['creator'],
+				'date'        => $found['date'],
+				'rights_raw'  => $found['rights_raw'],
+				'licence'     => $found['licence'],
+				'licence_url' => $found['licence_url'],
+				'fetched_at'  => gmdate( 'Y-m-d\TH:i:s\Z' ),
+				'file'        => $file,
+				'ships'       => false,
+			];
+		}
+		$entry['query']                 = Design\str( $ref, 'query' );
+		$entry['rank']                  = $ref['rank'];
+		$entry['attribute_contributed'] = Design\str( $ref, 'attribute' );
+		$entry['reason']                = Design\str( $ref, 'reason' );
+		$refs[]                         = $entry;
+	}
+
+	$given    = starter_design_hand_out( $studio, $run, $refs, $owner );
+	$warnings = Design\board_warnings( $refs );
+	if ( ! $owner ) {
+		$warnings[] = 'Nothing from the owner. The business\'s own photographs, objects, signs and paperwork come first: ask for them, and put them in owner/ with owner/owner.json.';
+	}
+
+	$entries = array_merge( $owner, $refs );
+	foreach ( $kept as $id => $entry ) {
+		if ( ! in_array( Design\str( $entry, 'kind' ), [ 'owner', 'reference' ], true ) ) {
+			$entries[] = $entry;
+		}
+	}
+	file_put_contents( "$studio/lineage.json", Design\json( [ 'entries' => $entries ] ) . "\n" );
+	$list = (array) Design\get( $run, 'candidates' );
+	foreach ( $list as $i => $candidate ) {
+		if ( is_array( $candidate ) && isset( $given[ Design\str( $candidate, 'id' ) ] ) ) {
+			$list[ $i ]['dealt'] = $given[ Design\str( $candidate, 'id' ) ];
+		}
+	}
+	$run['candidates'] = $list;
+	$run['references'] = [
+		'owner'    => count( $owner ),
+		'asked'    => $asked,
+		'accepted' => count( $refs ),
+		'refused'  => $refused,
+		'warnings' => $warnings,
+	];
+	file_put_contents( "$studio/studio.json", Design\json( $run ) . "\n" );
+
+	echo count( $owner ) . ' of the owner\'s files and ' . count( $refs ) . " collection references accepted. Each designer has the owner's files and a different two references; the critic has all of them.\n";
+	foreach ( $refused as $one ) {
+		echo '  refused ' . $one['id'] . ': ' . implode( '; ', $one['why'] ) . "\n";
+	}
+	foreach ( $warnings as $warning ) {
+		echo "  $warning\n";
 	}
 	exit( 0 );
 }
@@ -338,7 +587,7 @@ if ( isset( $opts['more'] ) || isset( $opts['pick'] ) ) {
 		}
 		$run['candidates'] = $list;
 		file_put_contents( "$studio/studio.json", Design\json( $run ) . "\n" );
-		echo "Second round, four more:\n" . starter_design_studio_lines( $studio, $ids ) . "Then render and judge again.\n";
+		echo "Second round, four more. Hand them references first: composer design -- --refs --studio=$studio\n" . starter_design_studio_lines( $studio, $ids ) . "Then render and judge again.\n";
 		exit( 0 );
 	}
 
@@ -352,7 +601,18 @@ if ( isset( $opts['more'] ) || isset( $opts['pick'] ) ) {
 	}
 	file_put_contents( "$studio/studio.json", Design\json( $run ) . "\n" );
 	file_put_contents( "$root/docs/design/studio.json", Design\json( $run ) . "\n" );
-	echo "Picked $pick. The run is kept in docs/design/studio.json (not in the release zip), and the next `--answers` records the roll in design.json.\n";
+	if ( is_file( "$studio/lineage.json" ) ) {
+		$theirs  = starter_design_read( "$studio/lineage.json" );
+		$ours    = is_file( "$root/docs/design/lineage.json" ) ? starter_design_read( "$root/docs/design/lineage.json" ) : [];
+		$entries = [];
+		foreach ( array_merge( (array) Design\get( $ours, 'entries' ), (array) Design\get( $theirs, 'entries' ) ) as $entry ) {
+			if ( is_array( $entry ) && '' !== Design\str( $entry, 'id' ) ) {
+				$entries[ Design\str( $entry, 'id' ) ] = $entry;
+			}
+		}
+		file_put_contents( "$root/docs/design/lineage.json", Design\json( [ 'entries' => array_values( $entries ) ] ) . "\n" );
+	}
+	echo "Picked $pick. The run is kept in docs/design/studio.json and where its inputs came from in docs/design/lineage.json (neither is in the release zip), and the next `--answers` records the roll in design.json.\n";
 	exit( 0 );
 }
 
@@ -476,6 +736,74 @@ function starter_design_origin( string $root ): void {
 	if ( '' !== $latest && preg_match( '/^\d+(\.\d+)*$/', $latest ) && version_compare( $latest, $version, '>' ) ) {
 		echo "A newer release is out: $latest. Its changelog may change what a proposal must hold; read it before sketching, and bring the changes into this project first (https://github.com/$repo/releases).\n";
 	}
+}
+
+// --- --credits ----------------------------------------------------------------
+
+if ( isset( $opts['credits'] ) ) {
+	$theme   = starter_design_read( "$root/theme.json" );
+	$seed    = is_file( "$root/design.json" ) ? starter_design_read( "$root/design.json" ) : [];
+	$lineage = is_file( "$root/docs/design/lineage.json" ) ? starter_design_read( "$root/docs/design/lineage.json" ) : [];
+	$lines   = [];
+
+	// Fonts: every family with files, credited from the licence file beside them.
+	foreach ( (array) Design\get( $theme, 'settings.typography.fontFamilies' ) as $family ) {
+		if ( ! is_array( $family ) || ! ( $family['fontFace'] ?? [] ) ) {
+			continue;
+		}
+		$name   = Design\str( $family, 'name' );
+		$prefix = strtolower( (string) preg_replace( '/[^A-Za-z0-9]+/', '-', $name ) );
+		$credit = '';
+		foreach ( glob( "$root/assets/fonts/$prefix-*.txt" ) ?: [] as $licence ) {
+			$credit = Design\font_credit( $name, (string) file_get_contents( $licence ) );
+		}
+		if ( '' === $credit ) {
+			starter_design_fail( "No licence file for the font $name in assets/fonts/ (named $prefix-<licence>.txt). Every font ships with its licence." );
+		}
+		$lines[ $credit ] = true;
+	}
+	// Everything else the site ships that is not its own: the owner's
+	// photographs, and anything else lineage.json marks as shipped.
+	foreach ( (array) Design\get( $lineage, 'entries' ) as $entry ) {
+		if ( is_array( $entry ) && true === ( $entry['ships'] ?? false ) && '' !== Design\str( $entry, 'credit' ) ) {
+			$lines[ Design\str( $entry, 'credit' ) ] = true;
+		}
+	}
+
+	$items = '';
+	foreach ( array_keys( $lines ) as $line ) {
+		$items .= '  <li>' . htmlspecialchars( (string) $line, ENT_NOQUOTES ) . "</li>\n";
+	}
+	$words = "<p>What this site uses that was made by someone else, and the terms it is used under.</p>\n<ul>\n$items</ul>\n";
+	$title = Design\str( $seed, 'inner.title' );
+	$body  = Design\str( $seed, 'inner.body' );
+	$frame = 'set' === Design\str( $seed, 'status' ) && '' !== $title && '' !== $body;
+	if ( ! is_dir( "$root/pages/credits" ) ) {
+		mkdir( "$root/pages/credits", 0755, true );
+	}
+	file_put_contents(
+		"$root/pages/credits/page.json",
+		Design\json(
+			array_filter(
+				[
+					'name'         => 'credits',
+					'title'        => 'Credits',
+					'slug'         => 'credits',
+					'postType'     => 'page',
+					'postStatus'   => 'publish',
+					'templateLock' => 'all',
+					'pageTemplate' => $frame ? 'full-width' : '',
+					'description'  => 'Who made the fonts and photographs this site uses, and under what terms.',
+				]
+			)
+		) . "\n"
+	);
+	file_put_contents(
+		"$root/pages/credits/index.php",
+		$frame ? "<bs:$ns-$title title=\"Credits\" />\n<bs:$ns-$body>\n" . preg_replace( '/^/m', '  ', $words ) . "</bs:$ns-$body>\n" : $words
+	);
+	echo 'Wrote pages/credits with ' . count( $lines ) . ' ' . ( 1 === count( $lines ) ? 'line' : 'lines' ) . ". Link it from the footer in inc/nav.php; it is generated, so run this again rather than editing it.\n";
+	exit( 0 );
 }
 
 // --- --sketch -----------------------------------------------------------------

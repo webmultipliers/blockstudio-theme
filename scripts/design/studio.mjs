@@ -1,18 +1,14 @@
 #!/usr/bin/env node
 /**
- * The studio's eyes: `npm run studio -- <command> <studio folder>`.
+ * The studio's eyes: `npm run studio -- render <studio folder>`.
  *
- *     npm run studio -- refs DIR     screenshot each reference in DIR/refs.json and hand the pictures to the designers
  *     npm run studio -- render DIR   render and measure every candidate, make the contact sheet and the critic's pairs
  *
  * DIR is the folder `composer design -- --roll` printed. It is outside the
  * theme on purpose (see scripts/design.php).
  *
- * `refs` never fails a run: a page that does not load is marked, and the
- * record says how many did. Designers are handed pictures, not notes, and
- * each a different two: when every designer saw the same references, every
- * designer drew the picture one of them showed. The critic is handed all
- * of them, so it can cut a design that follows one too closely.
+ * References are not this file's job: `composer design -- --refs` fetches
+ * them from open collections by object id, never by screenshotting a page.
  *
  * `render` draws each candidate's `thumb.html` (and `thumb-dark.html`) with
  * the two device profiles the browser tests use (playwright.config.js) and
@@ -37,8 +33,8 @@ const [ command, given ] = process.argv.slice( 2 );
 const studio = given ? path.resolve( given ) : '';
 const recordPath = path.join( studio, 'studio.json' );
 
-if ( ! [ 'refs', 'render' ].includes( command ) || ! studio || ! fs.existsSync( recordPath ) ) {
-	console.error( 'Usage: npm run studio -- refs|render DIR, where DIR is the studio folder `composer design -- --roll` printed' + ( studio ? ` (no studio.json in ${ studio })` : '' ) + '.' );
+if ( 'render' !== command || ! studio || ! fs.existsSync( recordPath ) ) {
+	console.error( 'Usage: npm run studio -- render DIR, where DIR is the studio folder `composer design -- --roll` printed' + ( studio ? ` (no studio.json in ${ studio })` : '' ) + '.' );
 	process.exit( 1 );
 }
 
@@ -61,81 +57,6 @@ const profiles = Object.fromEntries(
 );
 
 const browser = await chromium.launch();
-
-if ( 'refs' === command ) {
-	const refs = readJson( path.join( studio, 'refs.json' ), [] );
-	fs.mkdirSync( path.join( studio, 'refs' ), { recursive: true } );
-	const context = await browser.newContext( { viewport: { width: 1280, height: 800 } } );
-
-	for ( const ref of refs ) {
-		ref.loaded = false;
-		if ( ! ref.id || ! /^https?:\/\//.test( ref.url || '' ) ) {
-			continue;
-		}
-		const page = await context.newPage();
-		try {
-			const response = await page.goto( ref.url, { waitUntil: 'load', timeout: 20000 } );
-			if ( response && response.ok() ) {
-				await page.screenshot( { path: path.join( studio, 'refs', `${ ref.id }.png` ) } );
-				ref.loaded = true;
-			}
-		} catch {
-			// Marked as not loaded; the run goes on.
-		}
-		await page.close();
-	}
-	await context.close();
-
-	writeJson( path.join( studio, 'refs.json' ), refs );
-	const loaded = refs.filter( ( ref ) => ref.loaded );
-
-	// Deal two to each designer: no two designers the same pair while pairs
-	// last, and each reference handed out as evenly as the count allows.
-	const pairs = loaded.flatMap( ( one, at ) => loaded.slice( at + 1 ).map( ( two ) => [ one, two ] ) );
-	const used = new Map( loaded.map( ( ref ) => [ ref.id, 0 ] ) );
-	for ( const candidate of record.candidates.filter( ( one ) => ! one.control ) ) {
-		let dealt = loaded;
-		if ( pairs.length ) {
-			const load = ( pair ) => used.get( pair[ 0 ].id ) + used.get( pair[ 1 ].id );
-			const pick = pairs.reduce( ( best, pair ) => ( load( pair ) < load( best ) ? pair : best ) );
-			pairs.splice( pairs.indexOf( pick ), 1 );
-			if ( ! pairs.length ) {
-				pairs.push( ...loaded.flatMap( ( one, at ) => loaded.slice( at + 1 ).map( ( two ) => [ one, two ] ) ) );
-			}
-			dealt = pick;
-		}
-		for ( const ref of dealt ) {
-			used.set( ref.id, used.get( ref.id ) + 1 );
-		}
-		candidate.dealt = dealt.map( ( ref ) => ref.id );
-
-		const folder = path.join( studio, candidate.id );
-		fs.rmSync( path.join( folder, 'refs' ), { recursive: true, force: true } );
-		fs.mkdirSync( path.join( folder, 'refs' ), { recursive: true } );
-		writeJson( path.join( folder, 'refs.json' ), dealt );
-		for ( const ref of dealt ) {
-			fs.copyFileSync( path.join( studio, 'refs', `${ ref.id }.png` ), path.join( folder, 'refs', `${ ref.id }.png` ) );
-		}
-	}
-	// The critic sees every reference, to cut a design that follows one.
-	const criticRefs = path.join( studio, 'critic', 'refs' );
-	fs.rmSync( criticRefs, { recursive: true, force: true } );
-	fs.mkdirSync( criticRefs, { recursive: true } );
-	for ( const ref of loaded ) {
-		fs.copyFileSync( path.join( studio, 'refs', `${ ref.id }.png` ), path.join( criticRefs, `${ ref.id }.png` ) );
-	}
-
-	record.references = { asked: refs.length, loaded: loaded.length };
-	writeJson( recordPath, record );
-
-	console.log( `${ loaded.length } of ${ refs.length } references loaded; each designer was handed a different two.` );
-	for ( const ref of refs.filter( ( one ) => ! one.loaded ) ) {
-		console.log( `  not loaded: ${ ref.id || '(no id)' } ${ ref.url || '(no url)' }` );
-	}
-	if ( loaded.length < 3 ) {
-		console.log( 'Fewer than three: the references are thin. Replace the ones that did not load, or the designers work from the brief and their rolls, and the record says so.' );
-	}
-}
 
 /**
  * Draw one file with one profile, save the first screen and measure it.
