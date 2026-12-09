@@ -2,6 +2,9 @@
 /**
  * The studio's eyes: `npm run studio -- render <studio folder>`.
  *
+ * Moved to Blockstudio Bench in 0.13.0 (`studio render`); kept through
+ * 0.13.x so a run already started can finish, removed in 0.14.0.
+ *
  *     npm run studio -- render DIR   render and measure every candidate, make the contact sheet and the critic's pairs
  *
  * DIR is the folder `composer design -- --roll` printed. It is outside the
@@ -28,6 +31,8 @@ const require = createRequire( import.meta.url );
 const { chromium } = require( '@playwright/test' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;
 const config = require( '../../playwright.config.js' );
+
+console.error( 'Moved: `npm run studio -- render` is Blockstudio Bench\'s now (`studio render`, https://github.com/webmultipliers/blockstudio-bench). It still works in 0.13.x and is removed in 0.14.0.\n' );
 
 const [ command, given ] = process.argv.slice( 2 );
 const studio = given ? path.resolve( given ) : '';
@@ -196,7 +201,7 @@ h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}p{margin:2px 0
 section{border-top:1px solid GrayText;padding:16px 0}section.picked{border-top:4px solid CanvasText}
 .shots{display:flex;gap:16px;align-items:flex-start;margin-bottom:8px}
 img{border:1px solid GrayText;display:block}img.desktop{width:880px}img.phone{width:230px}
-</style><h1>Contact sheet · seed ${ escape( record.seed ) } · isolation: ${ escape( record.isolation ) } · references ${ escape( record.references.loaded ) } of ${ escape( record.references.asked ) }</h1>${ record.critic ? `<p>${ escape( record.critic.apart ) }</p>` : '' }${ rows }`;
+</style><h1>Contact sheet · seed ${ escape( record.seed ) } · isolation: ${ escape( record.isolation ) } · references ${ escape( record.references.loaded ?? ( record.references.accepted ?? 0 ) + ( record.references.owner ?? 0 ) ) } of ${ escape( record.references.asked ) }</h1>${ record.critic ? `<p>${ escape( record.critic.apart ) }</p>` : '' }${ rows }`;
 	fs.writeFileSync( path.join( studio, 'contact-sheet.html' ), sheet );
 	const context = await browser.newContext( { viewport: { width: 1200, height: 900 } } );
 	const page = await context.newPage();

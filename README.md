@@ -40,7 +40,10 @@ taught us, in one place. [docs/lessons.md](docs/lessons.md) has every lesson;
    renames blocks, tags, namespace and constants, and prints the theme
    header it wrote (`--dry-run` lists files). Write the Description in
    `style.css` yourself.
-3. Land the design: write the proposal the owner picked as an answers
+3. Draw first screens and let the owner pick, in
+   [Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench),
+   which makes the site's folder with this theme in it. Then land the
+   design: write the proposal the owner picked as an answers
    file (the playbook says how each value is decided), then
    `composer design -- --answers=FILE --apply`. It writes `design.json`,
    the proposal's tokens to `theme.json`, a stub for each block the site
@@ -127,7 +130,7 @@ that carries its own Blockstudio. Versions with a suffix are pre-releases.
 | `templates/`, `parts/` | The native `index.html` and the Blockstudio templates and parts. |
 | `bs-patterns/`, `pages/` | Inserter patterns; file-backed pages. |
 | `site.json` | How people get in touch, written by `composer design -- --apply` from `design.json` and read by blocks through `Starter\Site\contact()`. A designed site only. |
-| `docs/design/brief.md`, `scripts/design/studio.mjs` | The studio: the one page a first-screen designer is given, and `npm run studio` (rendering and measuring candidates, the contact sheet) for the folder `composer design -- --roll` writes outside the theme. Its references are the owner's own material and open-collection objects, fetched by id through a licence gate by `composer design -- --refs` and recorded in `lineage.json`; no web page is ever screenshotted. `composer design -- --help` has the steps. |
+| `docs/design/studio.json`, `docs/design/lineage.json` | What the design studio hands over when the owner picks: the run, and every input the designers were shown with its rights. The studio itself is [Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench)'s since 0.13.0; `docs/design/brief.md`, `scripts/design/studio.mjs` and the `--roll`, `--refs`, `--more` and `--pick` commands stay through 0.13.x for runs already started, and go in 0.14.0. |
 | `design.json` | What the site is about and how it is put together: concept, header and footer blocks, home story (`composer design`). Colours, fonts and sizes are in `theme.json`. |
 | `reference/` | In a new project only: the boilerplate's blocks and patterns, kept to read, not loaded. |
 | `scripts/` | `post-deploy.sh` and `reset-staging.php` ship; `check.php`, `tokens.php`, `new-project.php` and `design.php` (with `design/`: the rules it checks) are development tools. |
