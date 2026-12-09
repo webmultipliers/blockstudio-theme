@@ -101,32 +101,22 @@ repository says about tokens and blocks already in mind. So the first
 screens are drawn before the concept is settled, by processes that know
 none of it, and the proposals are written from what was drawn.
 
-The theme has no studio of its own. The one this is written for is
-[Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench):
-Bench makes the site's folder, takes the brief, rolls a run outside the
-theme, has each first screen drawn by a process that sees only its own
-folder, gathers references (the owner's own photographs first, then
-objects from open collections, licence checked, never a website),
-measures every candidate at desktop and phone width, has a critic cut the
-ones that could be swapped with the control or with each other, and shows
-the owner the result. The site's `CLAUDE.md` that Bench writes has the
-commands.
+The theme has no studio of its own. Drawing first screens is
+[Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench)'s
+job, outside the theme; how it is run is in Bench and in the `CLAUDE.md`
+it writes for the site. What reaches the theme is the owner's pick, as
+two files:
 
-What reaches the theme is the owner's pick, as two files:
-
-- `docs/design/studio.json`: the run (seed, every candidate's roll,
-  measurements and the critic's verdicts) with `picked` set. The next
-  `composer design -- --answers` records `seed` and `picked` in
+- `docs/design/studio.json`, with `picked` set. The next
+  `composer design -- --answers` records its `seed` and `picked` in
   `design.json` as `roll`.
 - `docs/design/lineage.json`: every input the designers were shown, with
-  its rights as the collection gave them. A reference never ships (the
-  check fails if one is marked `ships`); an owner's photograph that ships
-  needs a `credit`, and `--credits` writes `pages/credits` from them.
+  its rights. A reference never ships (the check fails if one is marked
+  `ships`); an owner's photograph that ships needs a `credit`, and
+  `--credits` writes `pages/credits` from them.
 
-The two proposals grow from two surviving candidates in different layout
-groups, never from the control. Look at each one's `desktop.png`,
-`phone.png`, `thumb.html` and `notes.json` in its run folder, and send the
-owner the contact sheet with the proposals, cut candidates included.
+The two proposals grow from two first screens the studio kept, in
+different layouts, never from the control.
 
 A site of one page, or an owner who has already given the design, skips
 the studio: say so with the proposals. What follows applies to a

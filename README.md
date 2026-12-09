@@ -40,11 +40,12 @@ taught us, in one place. [docs/lessons.md](docs/lessons.md) has every lesson;
    renames blocks, tags, namespace and constants, and prints the theme
    header it wrote (`--dry-run` lists files). Write the Description in
    `style.css` yourself.
-3. Draw first screens and let the owner pick, in
+3. Propose two designs and let the owner pick (playbook step 3; first
+   screens can be drawn beforehand in
    [Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench),
-   which makes the site's folder with this theme in it. Then land the
-   design: write the proposal the owner picked as an answers
-   file (the playbook says how each value is decided), then
+   outside the theme). Then land the design: write the proposal the owner
+   picked as an answers file (the playbook says how each value is
+   decided), then
    `composer design -- --answers=FILE --apply`. It writes `design.json`,
    the proposal's tokens to `theme.json`, a stub for each block the site
    will design, and scaffolds the home page. An existing site gets a seed with `composer design -- --adopt`.
@@ -130,7 +131,7 @@ that carries its own Blockstudio. Versions with a suffix are pre-releases.
 | `templates/`, `parts/` | The native `index.html` and the Blockstudio templates and parts. |
 | `bs-patterns/`, `pages/` | Inserter patterns; file-backed pages. |
 | `site.json` | How people get in touch, written by `composer design -- --apply` from `design.json` and read by blocks through `Starter\Site\contact()`. A designed site only. |
-| `docs/design/studio.json`, `docs/design/lineage.json` | What the design studio hands over when the owner picks: the run, and every input the designers were shown with its rights. Written by [Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench); a design the owner gave directly needs neither. |
+| `docs/design/studio.json`, `docs/design/lineage.json` | Optional. What a design studio hands over when the owner picks: the pick, and every input the designers were shown with its rights. Written by [Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench); a design the owner gave directly needs neither. |
 | `design.json` | What the site is about and how it is put together: concept, header and footer blocks, home story (`composer design`). Colours, fonts and sizes are in `theme.json`. |
 | `reference/` | In a new project only: the boilerplate's blocks and patterns, kept to read, not loaded. |
 | `scripts/` | `post-deploy.sh` and `reset-staging.php` ship; `check.php`, `tokens.php`, `new-project.php` and `design.php` (with `design/`: the rules it checks) are development tools. |
