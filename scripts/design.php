@@ -289,11 +289,11 @@ if ( isset( $opts['roll'] ) ) {
 	);
 
 	echo "Studio: $studio (seed $seed, isolation: $isolation)\n\n";
-	echo "1. References, before anyone draws. Find five real ones (two from the trade, two from unrelated fields, one purely typographic or abstract) and list them in $studio/refs.json as\n   [ { \"id\": \"r1\", \"url\": \"a specific page or image\", \"offers\": \"...\", \"take\": \"...\", \"leave\": \"...\" } ]\n   then: npm run studio -- refs $studio\n\n";
+	echo "1. References, before anyone draws. Find five real ones (two from the trade, two from unrelated fields, one purely typographic or abstract) and list them in $studio/refs.json as\n   [ { \"id\": \"r1\", \"url\": \"a specific page or image\", \"offers\": \"...\", \"take\": \"...\", \"leave\": \"...\" } ]\n   then: npm run studio -- refs $studio\n   Each designer is handed a different two, so one reference cannot become every candidate's picture.\n\n";
 	echo "2. Draw. One process per folder, none seeing another:\n" . starter_design_studio_lines( $studio, [ 't1', 't2', 't3', 't4', 'control' ] ) . "\n";
 	echo "3. Measure: npm run studio -- render $studio\n   It cuts what fails contrast, scrolls sideways on a phone or hides the action, writes $studio/contact-sheet.png for the owner and the pairs the critic sees.\n\n";
-	echo "4. Judge:\n" . starter_design_studio_lines( $studio, [ 'critic' ] ) . "   then `npm run studio -- render $studio` again to put the verdicts on the contact sheet.\n\n";
-	echo "5. Refine each survivor in its own folder (render writes REFINE.md there), at most two rounds, rendering after each.\n";
+	echo "4. Judge:\n" . starter_design_studio_lines( $studio, [ 'critic' ] ) . "   then `npm run studio -- render $studio` again to put the verdicts on the contact sheet. A candidate the critic sends to `refine` goes back to its designer (step 5) and then to the critic once more.\n\n";
+	echo "5. Refine each survivor, and each candidate sent to refine, in its own folder (render writes REFINE.md there), at most two rounds, rendering after each.\n";
 	if ( 'prompt-only' === $isolation ) {
 		echo "\nDESIGN_AGENT is not set, so the designers are kept apart by instruction only and the record says so. Set it to the command that starts a headless agent here (with the flags that let it write files without asking) for a blind run.\n";
 	}

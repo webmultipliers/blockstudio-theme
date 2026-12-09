@@ -19,7 +19,9 @@ is your concern yet.
 6. **On a phone, that action is on the first screen** without opening a
    menu.
 7. **Fonts are open-licence, three files at most.** Name each family and
-   where it comes from. A system font needs no file.
+   where it comes from. A system font needs no file. A monospaced face
+   is for code: labels, dates and figures are set in the design's own
+   families.
 
 ## What is open
 

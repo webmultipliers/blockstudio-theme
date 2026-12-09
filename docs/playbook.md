@@ -113,7 +113,8 @@ none of it, and the proposals are written from what was drawn.
 2. **Gather.** Find five real pages or pieces of print worth learning
    from for this business, at most two from its own trade, and list
    them in the studio's `refs.json`. `npm run studio -- refs DIR`
-   screenshots them into each designer's folder. A reference that will
+   screenshots them and hands each designer a different two, so what
+   one reference pictures cannot become every candidate's image. A reference that will
    not load is dropped; fewer than three is said in the run record, and
    the run goes on.
 3. **Draw.** Each candidate folder is one designer: a separate process
@@ -134,7 +135,13 @@ none of it, and the proposals are written from what was drawn.
 5. **Cut.** The critic is one more process, started in the critic
    folder, that sees only the pictures. It groups the candidates by
    layout and cuts any that could be swapped with the control or with
-   another candidate without the business noticing. Fewer than two left
+   another candidate without the business noticing. One that is
+   different but weak it sends to `refine` with the change to make:
+   that designer follows its `REFINE.md`, you render, and the critic
+   looks once more. Two survivors that show the same kind of image are
+   one idea about what the site shows; the critic says so, and a
+   proposal grown from the second finds its own imagery before it is
+   sent. Fewer than two left
    standing: `composer design -- --more --studio=DIR` rolls four more,
    once. Still fewer than two: stop and tell the owner what was tried.
 6. **Pick two.** The two proposals grow from two surviving candidates
