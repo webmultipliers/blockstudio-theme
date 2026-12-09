@@ -101,79 +101,35 @@ repository says about tokens and blocks already in mind. So the first
 screens are drawn before the concept is settled, by processes that know
 none of it, and the proposals are written from what was drawn.
 
-1. **Roll.** Write the site's brief (step 1) to a file and run
-   `composer design -- --roll --brief=brief.md`. It makes a studio
-   folder outside the theme with a folder per candidate (`t1` to `t4`),
-   one for the control and one for the critic, and prints the next
-   steps. Each candidate gets three numbers: where the headline sits on
-   a three by three grid, how much of the first screen is solid colour,
-   and how many times larger the largest type is than the smallest. They
-   are pressure to leave the habitual page, not a look, and the folder's
-   `PROMPT.md` says what a designer does when a number cannot be kept.
-2. **Gather.** Never a website. No page is screenshotted for the
-   designers, a competitor's least of all: nobody agreed to it, and a
-   design that follows one page cannot be shown to be its own. What the
-   designers look at comes from two places, in this order:
-   - **The owner's own material**, asked for at the start: photographs
-     of the place, the work, the tools, the raw materials and surfaces,
-     the signs and the printed things (menus, invoices, packaging), and
-     the street outside. They go in the studio's `owner/`, each described
-     in `owner/owner.json` with who took it and how it is the owner's to
-     give (`basis`: taken by the owner or an employee, or a licence or
-     assignment from the photographer, with `document` naming the copy).
-     A file with no basis is refused, and one showing people needs their
-     releases or is cropped or blurred first (`redacted`).
-   - **Objects from open collections**, to fill what the owner's material
-     leaves out. Search a collection the tool reads (`met`, `artic`,
-     `cleveland`) with words from the brief: its materials, objects,
-     place, era and process. Choose from well down the results, not the
-     first page, and from more than one collection. Each object goes in
-     `refs.json` with its `source` and `object` id, the one `attribute`
-     it gives (colour, type, density, composition, motif or texture), the
-     `reason`, and the `query` and `rank` it was found at.
+The studio that does this is
+[Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench)'s,
+since theme 0.13.0 (it was `composer design -- --roll` and friends here).
+Bench makes the site's folder, takes the brief, rolls a run outside the
+theme, has each first screen drawn by a process that sees only its own
+folder, gathers references (the owner's own photographs first, then
+objects from open collections, licence checked, never a website),
+measures every candidate at desktop and phone width, has a critic cut the
+ones that could be swapped with the control or with each other, and shows
+the owner the result. The site's `CLAUDE.md` that Bench writes has the
+commands. The theme's own `--roll`, `--refs`, `--more`, `--pick` and
+`npm run studio` still work in 0.13.x, print where they moved, and go in
+0.14.0.
 
-   `composer design -- --refs --studio=DIR` reads each object's own
-   rights field and refuses anything that is not CC0, public domain or
-   CC BY. It hands every designer the owner's files and a different two
-   objects, so one object cannot become every candidate's image, gives
-   the critic all of them, and records every input in the studio's
-   `lineage.json`. It warns when one collection gives more than 40% of
-   the board or more than half come from the first 20 results. Nothing it
-   fetches ever ships in the site: an object is looked at, not used.
-3. **Draw.** Each candidate folder is one designer: a separate process
-   started in that folder, which reads its `PROMPT.md` and writes
-   `thumb.html`. The tool prints the command when `DESIGN_AGENT` names
-   one that runs without questions. A designer is given
-   `docs/design/brief.md` and never `AGENTS.md`, this file or the
-   theme: what it does not know it cannot repeat. Without such a
-   command, write each thumbnail yourself, one folder at a time,
-   reading only that folder; the run record says `prompt-only`, and the
-   owner is told the designers were not blind. The control is drawn the
-   same way with no roll and no references: the page anyone would make.
-4. **Measure.** `npm run studio -- render DIR` screenshots every
-   thumbnail at desktop and phone width, measures contrast, sideways
-   scroll on a phone and whether the action is on the phone's first
-   screen, and writes a contact sheet. A candidate that fails gets its
-   `REFINE.md` and one more try from the same designer.
-5. **Cut.** The critic is one more process, started in the critic
-   folder, that sees only the pictures. It groups the candidates by
-   layout and cuts any that could be swapped with the control or with
-   another candidate without the business noticing. One that is
-   different but weak it sends to `refine` with the change to make:
-   that designer follows its `REFINE.md`, you render, and the critic
-   looks once more. Two survivors that show the same kind of image are
-   one idea about what the site shows; the critic says so, and a
-   proposal grown from the second finds its own imagery before it is
-   sent. Fewer than two left
-   standing: `composer design -- --more --studio=DIR` rolls four more,
-   once. Still fewer than two: stop and tell the owner what was tried.
-6. **Pick two.** The two proposals grow from two surviving candidates
-   in different layout groups, never from the control.
-   `composer design -- --pick=tN --studio=DIR` records the run in
-   `docs/design/studio.json`, and where its inputs came from in
-   `docs/design/lineage.json`, for each one you take forward, and the
-   proposal's `design.json` carries its roll. Send the owner the
-   contact sheet with the proposals, cut candidates included.
+What reaches the theme is the owner's pick, as two files:
+
+- `docs/design/studio.json`: the run (seed, every candidate's roll,
+  measurements and the critic's verdicts) with `picked` set. The next
+  `composer design -- --answers` records `seed` and `picked` in
+  `design.json` as `roll`.
+- `docs/design/lineage.json`: every input the designers were shown, with
+  its rights as the collection gave them. A reference never ships (the
+  check fails if one is marked `ships`); an owner's photograph that ships
+  needs a `credit`, and `--credits` writes `pages/credits` from them.
+
+The two proposals grow from two surviving candidates in different layout
+groups, never from the control. Look at each one's `desktop.png`,
+`phone.png`, `thumb.html` and `notes.json` in its run folder, and send the
+owner the contact sheet with the proposals, cut candidates included.
 
 A site of one page, or an owner who has already given the design, skips
 the studio: say so with the proposals. What follows applies to a

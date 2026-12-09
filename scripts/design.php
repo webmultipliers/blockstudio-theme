@@ -46,6 +46,12 @@
  * the one value the deploy takes from the seed (the site's title), because
  * design.json is not in the release zip, and regenerates tailwind.css.
  *
+ * The studio commands (--roll, --refs, --more, --pick, and `npm run studio`)
+ * moved to Blockstudio Bench in 0.13.0: they still work, say so, and are
+ * removed in 0.14.0. What stays here is what the pick hands over,
+ * docs/design/studio.json and docs/design/lineage.json, read by --answers,
+ * --credits and scripts/check.php.
+ *
  * A studio is where first screens are drawn before anything is decided,
  * by agents that are told nothing about how this theme is built. --roll
  * draws a seed and, from it, three numeric constraints for each candidate
@@ -123,6 +129,18 @@ function starter_design_read( string $path ): array {
 function starter_design_fail( string $message ): never {
 	fwrite( STDERR, $message . "\n" );
 	exit( 1 );
+}
+
+/**
+ * Say that a studio command has moved. The design studio is Blockstudio
+ * Bench's since 0.13.0; these commands still work through 0.13.x so a run
+ * already started can finish, and are removed in 0.14.0.
+ *
+ * @param string $command The command as typed here.
+ * @param string $there   The same command in Bench.
+ */
+function starter_design_moved( string $command, string $there ): void {
+	fwrite( STDERR, "Moved: `$command` is Blockstudio Bench's now (`studio $there`, https://github.com/webmultipliers/blockstudio-bench). It still works in 0.13.x and is removed in 0.14.0.\n\n" );
 }
 
 // The block namespace. scripts/new-project.php rewrites this word with the project's.
@@ -333,6 +351,7 @@ function starter_design_studio_lines( string $studio, array $ids ): string {
 }
 
 if ( isset( $opts['roll'] ) ) {
+	starter_design_moved( 'composer design -- --roll', 'roll' );
 	$brief = starter_design_path( isset( $opts['brief'] ) && is_string( $opts['brief'] ) ? $opts['brief'] : '' );
 	if ( '' === $brief || ! is_readable( $brief ) || ! is_file( "$root/docs/design/brief.md" ) ) {
 		starter_design_fail( 'Usage: composer design -- --roll --brief=FILE [--seed=N] [--studio=DIR]. FILE is the site\'s brief as the owner gave it, with the real name, headline and facts; docs/design/brief.md is the one page every designer is given.' );
@@ -403,6 +422,7 @@ if ( isset( $opts['roll'] ) ) {
 }
 
 if ( isset( $opts['refs'] ) ) {
+	starter_design_moved( 'composer design -- --refs', 'refs' );
 	$studio = rtrim( isset( $opts['studio'] ) && is_string( $opts['studio'] ) ? $opts['studio'] : '', '/' );
 	if ( '' === $studio || ! is_file( "$studio/studio.json" ) ) {
 		starter_design_fail( 'Give the studio folder `composer design -- --roll` printed: --studio=DIR. No studio.json at ' . ( '' === $studio ? '(none given)' : $studio ) . '.' );
@@ -550,6 +570,7 @@ if ( isset( $opts['refs'] ) ) {
 }
 
 if ( isset( $opts['more'] ) || isset( $opts['pick'] ) ) {
+	starter_design_moved( 'composer design -- --' . ( isset( $opts['more'] ) ? 'more' : 'pick' ), isset( $opts['more'] ) ? 'more' : 'pick' );
 	$studio = rtrim( isset( $opts['studio'] ) && is_string( $opts['studio'] ) ? $opts['studio'] : '', '/' );
 	if ( '' === $studio || ! is_file( "$studio/studio.json" ) ) {
 		starter_design_fail( 'Give the studio folder `composer design -- --roll` printed: --studio=DIR. No studio.json at ' . ( '' === $studio ? '(none given)' : $studio ) . '.' );

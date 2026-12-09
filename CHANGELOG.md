@@ -4,6 +4,32 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.13.0
+
+The design studio moves to Blockstudio Bench. Bench now makes each site's
+folder and runs the studio around it: the brief, the run, the references,
+the drawing, the measuring and the owner's pick. That work never touched
+the theme and never shipped, and keeping it here meant every site carried
+its own frozen copy while Bench followed its file formats from outside.
+
+- **What the theme takes now** is the pick, as two files:
+  `docs/design/studio.json` (read by `--answers` into `design.json`
+  `roll`) and `docs/design/lineage.json` (read by `--credits` and the
+  check). Their shapes are unchanged, so a run from either tool lands
+  the same way.
+- **The old commands still work through 0.13.x**, so a run already
+  started can finish: `--roll`, `--refs`, `--more`, `--pick` and
+  `npm run studio -- render` each print where they moved first. They are
+  removed in 0.14.0, with `docs/design/brief.md`, `scripts/design/studio.mjs`
+  and the studio half of `scripts/design/lib.php`.
+- Playbook step 3 says what Bench does and what reaches the theme;
+  `AGENTS.md` and the README say the same.
+- The contact sheet counted references with a field 0.12.0 stopped
+  writing; it reads the new ones.
+
+Checked with `composer check` and the studio commands run on a throwaway
+studio (each prints the notice, then does what it did).
+
 ## 0.12.0
 
 The studio stops screenshotting other people's websites. What its
