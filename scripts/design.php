@@ -251,7 +251,7 @@ function starter_design_fetch( string $url ): ?string {
 	$context = stream_context_create(
 		[
 			'http' => [
-				'timeout'         => 30,
+				'timeout'         => 30, // phpcs:ignore WordPressVIPMinimum.Performance.RemoteRequestTimeout.timeout_timeout -- a command-line tool fetching a collection's image once, never a page request.
 				'follow_location' => 0,
 				'header'          => "User-Agent: $agent\r\nAIC-User-Agent: $agent\r\n",
 			],
