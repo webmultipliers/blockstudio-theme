@@ -4,6 +4,34 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.11.1
+
+The instructions catch up with the studio tools of 0.11.0, so an agent
+following the playbook now uses them.
+
+- `docs/playbook.md`, step 3: a concept is one organising idea that
+  decides at least three of the first screen, the order of the page, the
+  main action's treatment and the imagery. It is no longer defined as an
+  object or a place, and the examples that taught every site to become a
+  paper document from its trade are gone. A new part, "Draw first
+  screens before you decide", is the loop in order: roll, gather, draw
+  (separate processes that never read this repository's guides, or
+  `prompt-only` and said so), measure, cut against the control, pick
+  two. One-page sites and designs the owner supplied skip it.
+- "Decide the tokens" starts from what the concept needs and from the
+  thumbnail a proposal grew from, not from what an object is made of.
+- `docs/methods.md`, section 7: layout geometry the utilities cannot say
+  goes in the block's `style.css`; colours, spaces and type sizes stay
+  tokens. Section 9 opens with one rule for each kind of imagery (a
+  field of colour, type, the owner's photograph, a pattern, a drawing,
+  none), with drawing as one kind among them. What can be drawn, and the
+  slot for a photograph owed, are unchanged.
+- The sketch file's opening comment no longer asks for "the concept's
+  object" on the first screen.
+
+Checked with `php scripts/check.php` and PHPUnit. No check, token or
+block changed, so no page looks different.
+
 ## 0.11.0
 
 Twelve proposals across six briefs came out as one page: a pale sheet, a
