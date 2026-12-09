@@ -72,6 +72,12 @@ summary says so. If the copy came from `git clone` rather than a template,
 it still carries the boilerplate's history: `rm -rf .git && git init`
 before the first commit.
 
+`design.json` keeps the release the copy was made from (`origin`). Start
+from the latest release: `composer design` prints the origin and, when a
+newer release is out, says so. Rules that changed after the copy was made
+still apply at the end, so read the changelog and bring them in before
+sketching, not after.
+
 ### 3. Propose two designs, and wait
 
 A design is a **concept** first: one sentence on what this site is, as an
@@ -118,7 +124,10 @@ next thing on the screen.
 
 The two proposals are two decisions, not one page in two skins. Both use
 the same real headline, the same main action and the same piece of
-evidence from the brief, so what differs is the design. For each, say in
+evidence from the brief, so what differs is the design. The home page's
+sections are part of that design: which questions it answers, in what
+order and how many come from each concept, so two proposals with the same
+outline in the same order have made one decision twice. For each, say in
 one sentence what a visitor sees first, what they learn from it, and why
 that makes the next step easier. If the difference could not be described
 with the name and the colours hidden, redo one before sending either.
@@ -179,8 +188,12 @@ lettering is cut, how tightly it is set.
   The pairs in `settings.custom.contrast` are measured: when one fails,
   change a colour, never the floor.
 - **Type** (`settings.typography.fontFamilies`): three families, `sans`
-  (running text), `display` (headings) and `mono`. Choose the typefaces
-  this business would be set in. Any font under an open licence will do:
+  (running text), `display` (headings) and `mono` (code: theme.json sets
+  `<code>` and `<pre>` in it). Choose the typefaces this business would be
+  set in. `mono` is not a label face: small labels, dates and figures are
+  set in the site's own families unless the concept's object is typed or
+  stamped, and a system stack is enough for code. A monospaced label in
+  spaced capitals on every site is the same detail on every site. Any font under an open licence will do:
   put its `.woff2` (a variable file and the Latin subset, where they
   exist) in `assets/fonts/` with its licence file beside it, and name it
   in the family's `fontFace` (`"src": ["file:./assets/fonts/<file>"]`). A
