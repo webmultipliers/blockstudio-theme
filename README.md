@@ -40,7 +40,7 @@ taught us, in one place. [docs/lessons.md](docs/lessons.md) has every lesson;
    renames blocks, tags, namespace and constants, and prints the theme
    header it wrote (`--dry-run` lists files). Write the Description in
    `style.css` yourself.
-3. Propose two designs and let the owner pick (playbook step 3; first
+3. Propose designs and let the owner pick (playbook step 3; first
    screens can be drawn beforehand in
    [Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench),
    outside the theme). Then land the design: write the proposal the owner

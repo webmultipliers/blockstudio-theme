@@ -78,7 +78,7 @@ newer release is out, says so. Rules that changed after the copy was made
 still apply at the end, so read the changelog and bring them in before
 sketching, not after.
 
-### 3. Propose two designs, and wait
+### 3. Propose designs, and wait
 
 A design is a **concept** first: one organising idea, said in a
 sentence, that decides at least three of what the first screen shows,
@@ -116,8 +116,15 @@ two files:
   `ships`); an owner's photograph that ships needs a `credit`, and
   `--credits` writes `pages/credits` from them.
 
-The two proposals grow from two first screens the studio kept, in
-different layouts, never from a baseline it drew only for comparison.
+How many proposals depends on who chose. When the owner chose in
+Bench, that choice is their pick: write **one proposal for each design
+they chose there** (one or two), and never add one from a design they
+did not choose, which would ask them the same question again. With one,
+show it and its sketch, ask only for what the build still needs (how
+people get in touch, facts the brief left out), and go on once the owner
+says yes; with two, they pick between them. Without Bench, write two,
+from two first screens in different layouts. A proposal never grows
+from a baseline the studio drew only for comparison.
 The shapes of both files are defined by the studio
 ([Bench's CONTRACT.md](https://github.com/webmultipliers/blockstudio-bench/blob/main/CONTRACT.md));
 the theme reads only what is named above.
@@ -159,11 +166,11 @@ How the opening is arranged is a decision too. The habit is a headline at
 the top left, a paragraph, a button beside an underlined link, and the
 art to the right or below: the familiar page again, whatever the art.
 Take the arrangement from the concept and from the thumbnail the
-proposal grew from, and do not give both proposals the same one. The header already carries the
+proposal grew from, and when there are two, do not give both the same one. The header already carries the
 main action on a phone, so the opening does not repeat it there as the
 next thing on the screen.
 
-The two proposals are two decisions, not one page in two skins. Both use
+Two proposals are two decisions, not one page in two skins. Both use
 the same real headline, the same main action and the same piece of
 evidence from the brief, so what differs is the design. The home page's
 sections are part of that design: which questions it answers, in what
@@ -188,7 +195,8 @@ for the owner's photograph, designed and captioned, with diagrams and
 marks around it; a sketch that draws the likeness is redone before it
 is sent.
 
-Write **two** proposals for the owner, each with:
+Write the proposals (one per design the owner chose in Bench, otherwise
+two), each with:
 
 - the concept, what stands in for photographs, and what it avoids;
 - the moves, and the header: what it is for this site and why;
@@ -203,7 +211,7 @@ Write **two** proposals for the owner, each with:
   the top of the inner page a move is on; every move in the header, on
   the home page or on that page is drawn, so the owner judges what
   the concept says and not a description of it. It changes nothing else,
-  so two sketches sit side by side. Send the owner screenshots of both,
+  so two sketches sit side by side. Send the owner screenshots of each,
   taken at the same two widths (desktop and phone).
 
 #### Decide the tokens
@@ -272,9 +280,10 @@ pairs pass. Whether the values are right for this business is your
 judgement and the owner's.
 
 Then **wait for the owner's pick.** Never choose for them, even when one
-looks obvious. If they reject both, ask what they disliked and propose two
-more. If both are weak in your own judgement, say so and redo them before
-sending either.
+looks obvious. If they reject what you sent, ask what they disliked and
+propose again (with Bench, they can choose other designs there). If a
+proposal is weak in your own judgement, say so and redo it before
+sending it.
 
 ### 4. Land the design
 
@@ -574,8 +583,8 @@ look at the sketches are for.
 - The home page tells the story in `design.json` in blocks of the site's
   own, every move in the concept can be pointed at on the page it names,
   and the inner pages carry the same concept.
-- The pull request has: the proposal the owner picked and why, with both
-  sketches; each reused block and its reason; where each token's value
+- The pull request has: the proposal the owner picked and why, with every
+  sketch they saw; each reused block and its reason; where each token's value
   came from; what was hard (the moves that were difficult to build, and
   anything the boilerplate made the build work around, so it can be fixed
   there); screenshots
