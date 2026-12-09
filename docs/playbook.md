@@ -116,14 +116,14 @@ two files:
   `ships`); an owner's photograph that ships needs a `credit`, and
   `--credits` writes `pages/credits` from them.
 
-How many proposals depends on who chose. When the owner chose in
-Bench, that choice is their pick: write **one proposal for each design
-they chose there** (one or two), and never add one from a design they
-did not choose, which would ask them the same question again. With one,
-show it and its sketch, ask only for what the build still needs (how
-people get in touch, facts the brief left out), and go on once the owner
-says yes; with two, they pick between them. Without Bench, write two,
-from two first screens in different layouts. A proposal never grows
+How many proposals depends on who chose. When the owner chose a design
+in Bench, that choice is their pick: write **one proposal, from that
+design only**, and name its sketch after it (`--sketch=t3`). Never add
+one from a design they did not choose, which would ask them the same
+question again. Show it and its sketch, ask only for what the build
+still needs (how people get in touch, facts the brief left out), and go
+on once the owner says yes. Without Bench, write two, from two first
+screens in different layouts, and the owner picks between them. A proposal never grows
 from a baseline the studio drew only for comparison.
 The shapes of both files are defined by the studio
 ([Bench's CONTRACT.md](https://github.com/webmultipliers/blockstudio-bench/blob/main/CONTRACT.md));
@@ -195,8 +195,8 @@ for the owner's photograph, designed and captioned, with diagrams and
 marks around it; a sketch that draws the likeness is redone before it
 is sent.
 
-Write the proposals (one per design the owner chose in Bench, otherwise
-two), each with:
+Write the proposals (one, from the design the owner chose in Bench;
+otherwise two), each with:
 
 - the concept, what stands in for photographs, and what it avoids;
 - the moves, and the header: what it is for this site and why;
