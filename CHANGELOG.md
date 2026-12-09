@@ -4,6 +4,29 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.14.0
+
+The theme no longer carries a design studio. Drawing first screens, the
+roll, the references and the owner's pick belong to Blockstudio Bench;
+the theme is the model of how a theme is built, and keeps only what it
+needs to take the pick.
+
+- **Removed:** `--roll`, `--refs`, `--more` and `--pick` from
+  `composer design`, `npm run studio`, `scripts/design/studio.mjs`,
+  `docs/design/brief.md`, and the roll, prompt, reference and licence
+  code in `scripts/design/lib.php` with its tests. Running one of the old
+  commands now shows the usage.
+- **Kept:** `--answers` still records `docs/design/studio.json`'s `seed`
+  and `picked` as `design.json` `roll`; `--credits` and the check still
+  read `docs/design/lineage.json`. Neither file is needed for a design the
+  owner gave directly.
+- Playbook step 3, `AGENTS.md`, the README and the lesson on what a
+  designer looks at say the studio is Bench's and nothing more.
+
+Checked with `php scripts/check.php`; PHPUnit (the lifecycle test now
+hands over a studio.json and lineage.json as Bench writes them), PHPCS
+and PHPStan in CI.
+
 ## 0.13.0
 
 The design studio moves to Blockstudio Bench. Bench now makes each site's

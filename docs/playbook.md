@@ -101,9 +101,8 @@ repository says about tokens and blocks already in mind. So the first
 screens are drawn before the concept is settled, by processes that know
 none of it, and the proposals are written from what was drawn.
 
-The studio that does this is
-[Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench)'s,
-since theme 0.13.0 (it was `composer design -- --roll` and friends here).
+The theme has no studio of its own. The one this is written for is
+[Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench):
 Bench makes the site's folder, takes the brief, rolls a run outside the
 theme, has each first screen drawn by a process that sees only its own
 folder, gathers references (the owner's own photographs first, then
@@ -111,9 +110,7 @@ objects from open collections, licence checked, never a website),
 measures every candidate at desktop and phone width, has a critic cut the
 ones that could be swapped with the control or with each other, and shows
 the owner the result. The site's `CLAUDE.md` that Bench writes has the
-commands. The theme's own `--roll`, `--refs`, `--more`, `--pick` and
-`npm run studio` still work in 0.13.x, print where they moved, and go in
-0.14.0.
+commands.
 
 What reaches the theme is the owner's pick, as two files:
 

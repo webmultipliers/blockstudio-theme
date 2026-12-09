@@ -527,10 +527,9 @@ an encyclopedia article, a catalogue, a typography book's site. Nobody who
 made those pages had agreed, nothing credited them, and in one run a
 diagram on one of them became four of five first screens. A rule against
 competitors and a critic shown the pages narrowed it but could prove
-nothing. *Here:* `composer design -- --refs` never takes a page's
-address. It uses the owner's own material first, each file with how it is
-the owner's to give, then objects from open collections fetched by id,
-each item's own rights field read and passed only for CC0, public domain
-or CC BY. Every input is recorded in `lineage.json`, nothing fetched
-ships, and the check fails on a shipped asset without a credit or a site
+nothing. *Here:* the studio (Blockstudio Bench now) never takes a page's
+address: the owner's own material first, then objects from open
+collections passed only for CC0, public domain or CC BY. Every input is
+recorded in `docs/design/lineage.json`, and the theme's check fails on a
+reference marked to ship, a shipped asset without a credit, or a site
 without its credits page.
