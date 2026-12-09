@@ -481,6 +481,17 @@ if ( 'set' === Design\str( $seed, 'status' ) && is_array( Design\get( $seed, 'si
 	file_put_contents( "$root/site.json", Design\json( [ 'contact' => Design\site_contact( $seed ) ] ) . "\n" );
 }
 
+// The theme's Description says what this site is, not what the boilerplate
+// is, so Appearance → Themes and the release zip name the business. Only the
+// starter's own words are replaced: a description someone wrote stays.
+$description = 'set' === Design\str( $seed, 'status' ) ? Design\theme_description( $seed ) : '';
+if ( '' !== $description ) {
+	$style = (string) file_get_contents( "$root/style.css" );
+	if ( preg_match( '/^\s*\*\s*Description:\s*A file-first Blockstudio 7 block theme\b.*$/m', $style ) ) {
+		file_put_contents( "$root/style.css", (string) preg_replace( '/^(\s*\*\s*Description:\s*).+$/m', '${1}' . str_replace( [ '\\', '$' ], [ '\\\\', '\\$' ], $description ), $style, 1 ) );
+	}
+}
+
 // 3. tailwind.css follows theme.json.
 file_put_contents( "$root/tailwind.css", Starter\Tokens\stylesheet( Starter\Tokens\read( "$root/theme.json" ) ) );
 

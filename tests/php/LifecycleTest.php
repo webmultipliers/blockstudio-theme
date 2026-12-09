@@ -209,6 +209,7 @@ final class LifecycleTest extends TestCase {
 		$this->assertSame( self::version(), self::json( "$dir/design.json" )['origin']['version'] ?? null, 'first apply: the seed keeps the release it started from' );
 		$this->assertSame( [ 'seed' => 7, 'candidate' => 't3' ], self::json( "$dir/design.json" )['roll'] ?? null, 'first apply: the seed keeps the roll the picked design came from' );
 		$this->assertSame( [ 'site_title' => 'Sample Studio' ], self::json( "$dir/scripts/deploy.json" ), 'first apply: the deploy gets the site title in a file the zip carries' );
+		$this->assertMatchesRegularExpression( '/^ \* Description: The theme for Sample Studio: /m', (string) file_get_contents( "$dir/style.css" ), 'first apply: the theme says what the business is, not what the boilerplate is' );
 		$this->assertSame( [ 'contact' => [ 'method' => 'email', 'value' => 'hello@sample.example' ] ], self::json( "$dir/site.json" ), 'first apply: the blocks get the contact in a file the zip carries' );
 
 		$authored = "<bs:sample-card-opening />\n<bs:sample-card-list />\n<bs:sample-faq heading=\"What people ask\" />\n";

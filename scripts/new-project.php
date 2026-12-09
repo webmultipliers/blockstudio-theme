@@ -232,7 +232,7 @@ if ( $dry ) {
 echo "  Description: still the starter's\n";
 echo "\nLeft to do by hand:\n";
 echo "- Rename the theme folder to $slug and the GitHub repository.\n";
-echo "- Write the Description in style.css.\n";
+echo "- The Description in style.css is written from design.json site.business by composer design -- --apply; rewrite it by hand if you like.\n";
 echo "- Take the design step (docs/playbook.md): propose two designs to the owner, each with a sketch (composer design -- --answers=FILE --sketch=a), then composer design -- --answers=FILE --apply with the one they pick. The check fails until then.\n";
 echo "- Design the blocks the seed names (--apply writes a stub for each). The starter's blocks are in reference/ to read, not to place.\n";
 echo "- Replace screenshot.png, the pages in pages/, the links in inc/nav.php, and add a checkPage() to tests/demo.spec.js for each page you ship. Keep tests/theme.spec.js.\n";

@@ -4,6 +4,26 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.14.1
+
+A new site's theme stopped describing itself as the boilerplate. Under
+Appearance → Themes, and in the release zip, `style.css` said "A file-first
+Blockstudio 7 block theme … The starting point for new projects" on every
+site built from it, because writing the Description was a step left to do by
+hand that nothing checked. `composer design -- --apply` now writes it from
+design.json `site.business` ("The theme for Ash & Tallow: a small
+workshop …"), and only while it is still the starter's words, so a
+description someone wrote stays.
+
+`--apply` also warns when `site.contact` is a reserved stand-in
+(`example.com`, `.example`, `.test`, `.invalid`, a 555-01xx number): a site
+built from a brief without the real address otherwise ships a contact that
+goes nowhere. A warning, not a failure, so a site can still be tried before
+the owner gives the real one.
+
+Checked: new DesignTest cases for both, and LifecycleTest's first apply now
+expects the site's own Description.
+
 ## 0.14.0
 
 The theme no longer carries a design studio. Drawing first screens, the

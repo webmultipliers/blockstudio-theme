@@ -327,6 +327,24 @@ final class DesignTest extends TestCase {
 		$this->assertSame( '', $about( $seed ) );
 	}
 
+	public function test_a_placeholder_contact_is_a_caution(): void {
+		foreach ( [ 'hi@shop.example', 'studio@example.com', 'https://example.org/contact', 'a@b.test', '(503) 555-0142' ] as $value ) {
+			$this->assertTrue( Design\placeholder_contact( $value ), $value );
+		}
+		foreach ( [ 'hi@ashandtallow.com', '/contact/', '(503) 555-1234', 'me@examples.com' ] as $value ) {
+			$this->assertFalse( Design\placeholder_contact( $value ), $value );
+		}
+		$seed                    = self::seed();
+		$seed['site']['contact'] = [ 'method' => 'email', 'value' => 'workshop@ashandtallow.example' ];
+		$this->assertStringContainsString( 'placeholder', implode( ' ', Design\cautions( $seed ) ) );
+	}
+
+	public function test_the_theme_description_names_the_business(): void {
+		$seed = [ 'site' => [ 'name' => 'Ash & Tallow', 'business' => "A small workshop\n in Portland */ making tools." ] ];
+		$this->assertSame( "The theme for Ash & Tallow: a small workshop in Portland *\u{2009}/ making tools.", Design\theme_description( $seed ) );
+		$this->assertSame( '', Design\theme_description( [ 'site' => [ 'name' => 'X' ] ] ) );
+	}
+
 	public function test_a_closing_cta_above_a_statement_footer_is_a_caution(): void {
 		$seed                    = self::seed();
 		$seed['home']['entries'] = [ [ 'block' => 'hero', 'job' => 'a' ], [ 'block' => 'cta', 'job' => 'b' ] ];
