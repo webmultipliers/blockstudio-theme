@@ -107,9 +107,10 @@ job, outside the theme; how it is run is in Bench and in the `CLAUDE.md`
 it writes for the site. What reaches the theme is the owner's pick, as
 two files:
 
-- `docs/design/studio.json`, with `picked` set. The next
-  `composer design -- --answers` records its `seed` and `picked` in
-  `design.json` as `roll`.
+- `docs/design/studio.json`: the pick alone, as `seed`, `picked`,
+  `made_by` and `picked_at`. The designs themselves stay in Bench. The
+  next `composer design -- --answers` records `seed` and `picked` in
+  `design.json` as `roll`; the theme reads nothing else in the file.
 - `docs/design/lineage.json`: every input the designers were shown, with
   its rights. A reference never ships (the check fails if one is marked
   `ships`); an owner's photograph that ships needs a `credit`, and

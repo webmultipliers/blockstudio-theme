@@ -167,9 +167,20 @@ final class LifecycleTest extends TestCase {
 		file_put_contents( "$dir/answers.json", (string) json_encode( $answers ) );
 
 		// The design studio (Blockstudio Bench) hands over the owner's pick as
-		// two files; --answers records the pick in design.json.
+		// two files, studio.json in the shape Bench 0.7 writes; --answers
+		// records the pick in design.json.
 		mkdir( "$dir/docs/design", 0755, true );
-		file_put_contents( "$dir/docs/design/studio.json", (string) json_encode( [ 'seed' => 7, 'picked' => 't3', 'candidates' => [] ] ) );
+		file_put_contents(
+			"$dir/docs/design/studio.json",
+			(string) json_encode(
+				[
+					'seed'      => 7,
+					'picked'    => 't3',
+					'made_by'   => 'blockstudio-bench 0.7.0',
+					'picked_at' => '2026-12-09T17:00:00Z',
+				]
+			)
+		);
 		file_put_contents( "$dir/docs/design/lineage.json", (string) json_encode( [ 'entries' => [ [ 'id' => 'own-001', 'kind' => 'owner', 'ships' => false ] ] ] ) );
 
 		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --answers=answers.json --sketch=a' );
