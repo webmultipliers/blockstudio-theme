@@ -1235,10 +1235,10 @@ function studio_prompt( string $role ): string {
 				$axes .= "- `$axis`: $meaning\n";
 			}
 			return "# Design a first screen\n\n$files"
-				. "Read `site.md` (the site's brief), `brief.md` (the seven things a design cannot break, and what is open), `roll.json` and, if there is a `refs` folder, every picture in it with `refs.json` beside it.\n\n"
+				. "Read `site.md` (the site's brief), `brief.md` (the seven things a design cannot break, and what is open), `roll.json` and, if there is a `refs` folder, the pictures in it with `refs.json` beside it. They were dealt to you alone.\n\n"
 				. "`roll.json` holds three constraints drawn at random for you alone. They are not a style; they are a starting position you did not choose.\n\n$axes\n"
 				. "At least two of the three must be plain to see on the first screen. You may break one, if keeping it would harm the site.\n\n"
-				. "The references are material, each with what to take and what to leave: a colour relationship, a pairing of type, a grid, a way of handling a picture. None is a layout to reproduce or an image to reuse.\n\n"
+				. "The references are material, each with what to take and what to leave: a colour relationship, a pairing of type, a grid, a way of handling a picture. None is a layout to reproduce, and what a reference pictures (its diagram, its photograph, its chart) is not your image: decide what this site shows from `site.md`.\n\n"
 				. $thumb
 				. "Then write `notes.json`: `{\"idea\": \"the design's one organising idea, in a sentence\", \"kept\": {\"headline\": true, \"field\": true, \"type_ratio\": true}, \"broke\": \"which constraint you broke, what you built instead and why, or an empty string\", \"refs\": [\"the id of each reference you drew on\"], \"fonts\": [\"each family and where it is published\"]}`.\n";
 		case 'control':
@@ -1253,9 +1253,9 @@ function studio_prompt( string $role ): string {
 				. "Judge by what the pictures show, in this order:\n\n"
 				. "1. Group the candidates by how the first screen is laid out: where the headline sits, what the image is and how much room it takes, how colour is used, how large the type is.\n"
 				. "2. Cut any candidate that could be mistaken for `control` at a glance.\n"
-				. "3. Cut any candidate that is different but weak: hard to read, confused about what matters, or careless. Say what is weak.\n"
-				. "4. Of those left, choose the two that are furthest apart on at least two of: headline position, use of colour, type scale, what the image is made of. Both must serve the brief.\n\n"
-				. "Write `verdict.json`: `{\"candidates\": [{\"id\": \"t1\", \"group\": \"a few words naming its layout group\", \"verdict\": \"kept\", \"reason\": \"one sentence\"}], \"picked\": [\"two ids\"], \"apart\": \"what each of the two does that the other does not\"}`. `verdict` is `kept` or `cut`. If fewer than two are worth choosing, pick fewer and say so in `apart`: another round will be drawn.\n";
+				. "3. A candidate that is different but weak is the one most worth saving. If one change would mend it (the wrong words are the largest, a stretch of the screen is empty, the action sits too low), give it `refine` and say that change in `reason`: its designer gets one more try and you will see it again. Cut it only if it is hard to read throughout or careless.\n"
+				. "4. Of those kept, choose the two that are furthest apart on at least two of: headline position, use of colour, type scale, what the image is made of. Two that show the same kind of image are one idea about what this site shows: if a candidate kept or sent to refine shows something else, wait for it and pick fewer for now. If none does, say in `apart` that the two share their image. Both must serve the brief.\n\n"
+				. "Write `verdict.json`: `{\"candidates\": [{\"id\": \"t1\", \"group\": \"a few words naming its layout group\", \"verdict\": \"kept\", \"reason\": \"one sentence\"}], \"picked\": [\"two ids\"], \"apart\": \"what each of the two does that the other does not\"}`. `verdict` is `kept`, `refine` or `cut`. If fewer than two are worth choosing, pick fewer and say so in `apart`: the ones sent to refine come back, or another round is drawn.\n";
 	}
 	return '';
 }

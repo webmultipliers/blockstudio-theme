@@ -4,6 +4,30 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.11.2
+
+Three fixes from the first full run of the studio, which moved the
+layout of the first screens and left what they showed the same.
+
+- **Each designer is handed a different two references**
+  (`npm run studio -- refs`), dealt so no two designers share a pair
+  while pairs last; the record lists them under `dealt`. In that run
+  every designer was given the same five, all cited the same three, and
+  four of five first screens showed the diagram one reference pictured.
+  The designer is also told that what a reference pictures is not its
+  image.
+- **The critic can send a candidate back** (`refine`) with the one change
+  to make, and its words open that designer's `REFINE.md`. The only
+  candidate that showed something else had been cut as "different but
+  weak" for a fault one change would have mended. The critic also treats
+  two survivors showing the same kind of image as one idea, and says so.
+- **The one page says a monospaced face is for code.** Designers do not
+  read the playbook, where that already was, and set their labels in
+  one.
+
+Checked with PHPUnit and `php scripts/check.php`; the dealing run on a
+studio of four designers with three, four and five references.
+
 ## 0.11.1
 
 The instructions catch up with the studio tools of 0.11.0, so an agent

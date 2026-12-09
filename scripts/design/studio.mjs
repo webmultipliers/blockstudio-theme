@@ -9,7 +9,9 @@
  * theme on purpose (see scripts/design.php).
  *
  * `refs` never fails a run: a page that does not load is marked, and the
- * record says how many did. Designers are handed pictures, not notes.
+ * record says how many did. Designers are handed pictures, not notes, and
+ * each a different two: when every designer saw the same references, every
+ * designer drew the picture one of them showed.
  *
  * `render` draws each candidate's `thumb.html` (and `thumb-dark.html`) with
  * the two device profiles the browser tests use (playwright.config.js) and
@@ -85,18 +87,39 @@ if ( 'refs' === command ) {
 
 	writeJson( path.join( studio, 'refs.json' ), refs );
 	const loaded = refs.filter( ( ref ) => ref.loaded );
+
+	// Deal two to each designer: no two designers the same pair while pairs
+	// last, and each reference handed out as evenly as the count allows.
+	const pairs = loaded.flatMap( ( one, at ) => loaded.slice( at + 1 ).map( ( two ) => [ one, two ] ) );
+	const used = new Map( loaded.map( ( ref ) => [ ref.id, 0 ] ) );
 	for ( const candidate of record.candidates.filter( ( one ) => ! one.control ) ) {
+		let dealt = loaded;
+		if ( pairs.length ) {
+			const load = ( pair ) => used.get( pair[ 0 ].id ) + used.get( pair[ 1 ].id );
+			const pick = pairs.reduce( ( best, pair ) => ( load( pair ) < load( best ) ? pair : best ) );
+			pairs.splice( pairs.indexOf( pick ), 1 );
+			if ( ! pairs.length ) {
+				pairs.push( ...loaded.flatMap( ( one, at ) => loaded.slice( at + 1 ).map( ( two ) => [ one, two ] ) ) );
+			}
+			dealt = pick;
+		}
+		for ( const ref of dealt ) {
+			used.set( ref.id, used.get( ref.id ) + 1 );
+		}
+		candidate.dealt = dealt.map( ( ref ) => ref.id );
+
 		const folder = path.join( studio, candidate.id );
+		fs.rmSync( path.join( folder, 'refs' ), { recursive: true, force: true } );
 		fs.mkdirSync( path.join( folder, 'refs' ), { recursive: true } );
-		writeJson( path.join( folder, 'refs.json' ), loaded );
-		for ( const ref of loaded ) {
+		writeJson( path.join( folder, 'refs.json' ), dealt );
+		for ( const ref of dealt ) {
 			fs.copyFileSync( path.join( studio, 'refs', `${ ref.id }.png` ), path.join( folder, 'refs', `${ ref.id }.png` ) );
 		}
 	}
 	record.references = { asked: refs.length, loaded: loaded.length };
 	writeJson( recordPath, record );
 
-	console.log( `${ loaded.length } of ${ refs.length } references loaded and handed to the designers.` );
+	console.log( `${ loaded.length } of ${ refs.length } references loaded; each designer was handed a different two.` );
 	for ( const ref of refs.filter( ( one ) => ! one.loaded ) ) {
 		console.log( `  not loaded: ${ ref.id || '(no id)' } ${ ref.url || '(no url)' }` );
 	}
@@ -187,10 +210,6 @@ if ( 'render' === command ) {
 				candidate[ key ] = notes[ key ];
 			}
 		}
-		fs.writeFileSync(
-			path.join( folder, 'REFINE.md' ),
-			"# Look, then change\n\nWork only in this folder. Read nothing outside it and ask for nothing else.\n\n`desktop.png` and `phone.png` are your `thumb.html` as a browser drew it, and `measured.json` is what was measured on it. Look at both pictures before you read your own file again.\n\nSay what a designer from another field (a poster, a book, a building's signs) would change, then change it in `thumb.html`. Fix anything `measured.json` reports as failing. Keep what `roll.json` asked for and what `notes.json` says you kept; update `notes.json` if either changes.\n"
-		);
 
 		// The critic sees what passed, and the control whatever it measured:
 		// it is there to be measured against, not chosen.
@@ -206,6 +225,12 @@ if ( 'render' === command ) {
 			candidate.verdict = judged.verdict;
 			candidate.reason = judged.reason;
 		}
+		fs.writeFileSync(
+			path.join( folder, 'REFINE.md' ),
+			"# Look, then change\n\nWork only in this folder. Read nothing outside it and ask for nothing else.\n\n`desktop.png` and `phone.png` are your `thumb.html` as a browser drew it, and `measured.json` is what was measured on it. Look at both pictures before you read your own file again.\n\n"
+				+ ( judged && 'refine' === judged.verdict && judged.reason ? `Someone who saw only the pictures said: ${ judged.reason } Fix that first, and keep what makes this design unlike the others.\n\n` : '' )
+				+ "Say what a designer from another field (a poster, a book, a building's signs) would change, then change it in `thumb.html`. Fix anything `measured.json` reports as failing. Keep what `roll.json` asked for and what `notes.json` says you kept; update `notes.json` if either changes.\n"
+		);
 	}
 	if ( verdict ) {
 		record.critic = { picked: verdict.picked || [], apart: verdict.apart || '' };

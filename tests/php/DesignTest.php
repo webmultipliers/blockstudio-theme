@@ -145,6 +145,8 @@ final class DesignTest extends TestCase {
 		// The control has no roll and no references; the critic is shown neither.
 		$this->assertStringNotContainsString( 'roll.json', Design\studio_prompt( 'control' ) );
 		$this->assertStringNotContainsString( 'roll', Design\studio_prompt( 'critic' ) );
+		// A design that is different but weak goes back to its designer.
+		$this->assertStringContainsString( '`refine`', Design\studio_prompt( 'critic' ) );
 	}
 
 	public function test_overlay_merges_keys_and_replaces_lists(): void {
