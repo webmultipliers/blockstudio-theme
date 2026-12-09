@@ -352,6 +352,15 @@ if ( ! is_file( $seed_file ) ) {
 		$fail( $seed_file, $problem );
 	}
 
+	// Where the design's inputs came from (docs/design/lineage.json, written by
+	// `composer design -- --refs` and `--pick`): references never ship, and
+	// whatever does ship is credited on pages/credits.
+	if ( is_file( "$root/docs/design/lineage.json" ) ) {
+		foreach ( Starter\Design\lineage_problems( (array) $json( "$root/docs/design/lineage.json" ), is_dir( "$root/pages/credits" ) ) as $problem ) {
+			$fail( "$root/docs/design/lineage.json", $problem );
+		}
+	}
+
 	if ( ! $problems ) {
 		$set = 'set' === Starter\Design\str( $seed, 'status' );
 

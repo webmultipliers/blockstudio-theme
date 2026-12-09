@@ -4,6 +4,54 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.12.0
+
+The studio stops screenshotting other people's websites. What its
+designers look at now comes from the business itself and from open
+collections, each item's rights checked and every input recorded.
+
+- **`composer design -- --refs --studio=DIR`** replaces
+  `npm run studio -- refs`. A reference names a collection and an object
+  id (the Met, the Art Institute of Chicago and the Cleveland Museum of
+  Art, whose APIs were checked live), never a URL: an entry with `url` is
+  refused before anything is fetched. Each object's own rights field is
+  read (`isPublicDomain`, `is_public_domain`, `share_license_status`) and
+  passed only for CC0, public domain or CC BY; non-commercial,
+  no-derivatives, all rights reserved, unknown and a record without the
+  field are refused. Images are fetched only from the collection's own
+  image host.
+- **The owner's material comes first.** A studio has `owner/` and
+  `owner/owner.json`: each file says what it shows, who took it and how it
+  is the owner's to give (taken by the owner or an employee, or a licence
+  or assignment with a copy named). A file without a basis is refused, and
+  one showing people needs releases or `redacted`. Every designer gets
+  all of the owner's files and a different two collection objects; the
+  critic gets everything.
+- **One attribute per reference.** Each names the one thing it gives
+  (colour, type, density, composition, motif, texture), why, and the
+  search and rank it came from. The tool warns when one collection gives
+  more than 40% of the board or more than half come from the first 20
+  results.
+- **`lineage.json`** records every input (rights as the collection gave
+  them, licence, fetch time, file); `--pick` carries it into
+  `docs/design/` (not in the release zip). The check fails on a reference
+  marked as shipped, on a shipped asset without a `credit`, and on a site
+  that ships credited assets without `pages/credits`.
+- **`composer design -- --credits`** writes `pages/credits` from the
+  fonts' licence files and the shipped entries, in the site's inner frame
+  when it has one. The credits page is not judged for a section of its
+  own.
+- The designer and critic prompts, playbook step 3 (Gather) and step 9,
+  and `docs/lessons.md` say the same. Left out on purpose: a library of
+  named design traditions (a menu of looks), and image-similarity gates,
+  since nothing fetched enters the theme.
+
+Checked with PHPUnit (91 tests: the licence gate on CC0, public domain,
+CC BY, NC, ND, unknown and missing fields; each collection's reader; owner
+files; dealing; credits) and `php scripts/check.php`, and `--refs` run
+against the three live APIs: three objects accepted, two refused for
+their rights, a URL entry refused.
+
 ## 0.11.3
 
 The studio's references are for learning from, never for copying, and

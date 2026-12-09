@@ -110,17 +110,36 @@ none of it, and the proposals are written from what was drawn.
    and how many times larger the largest type is than the smallest. They
    are pressure to leave the habitual page, not a look, and the folder's
    `PROMPT.md` says what a designer does when a number cannot be kept.
-2. **Gather.** Find five real pages or pieces of print worth learning
-   from for this business and list them in the studio's `refs.json`.
-   None is another business's site in the same trade: a competitor is
-   never a reference. The trade may still give one or two that are not
-   a business's own face (a manual, a standard, a reference article, a
-   supplier's catalogue). The critic sees the references too, and cuts
-   a design that follows one closely. `npm run studio -- refs DIR`
-   screenshots them and hands each designer a different two, so what
-   one reference pictures cannot become every candidate's image. A reference that will
-   not load is dropped; fewer than three is said in the run record, and
-   the run goes on.
+2. **Gather.** Never a website. No page is screenshotted for the
+   designers, a competitor's least of all: nobody agreed to it, and a
+   design that follows one page cannot be shown to be its own. What the
+   designers look at comes from two places, in this order:
+   - **The owner's own material**, asked for at the start: photographs
+     of the place, the work, the tools, the raw materials and surfaces,
+     the signs and the printed things (menus, invoices, packaging), and
+     the street outside. They go in the studio's `owner/`, each described
+     in `owner/owner.json` with who took it and how it is the owner's to
+     give (`basis`: taken by the owner or an employee, or a licence or
+     assignment from the photographer, with `document` naming the copy).
+     A file with no basis is refused, and one showing people needs their
+     releases or is cropped or blurred first (`redacted`).
+   - **Objects from open collections**, to fill what the owner's material
+     leaves out. Search a collection the tool reads (`met`, `artic`,
+     `cleveland`) with words from the brief: its materials, objects,
+     place, era and process. Choose from well down the results, not the
+     first page, and from more than one collection. Each object goes in
+     `refs.json` with its `source` and `object` id, the one `attribute`
+     it gives (colour, type, density, composition, motif or texture), the
+     `reason`, and the `query` and `rank` it was found at.
+
+   `composer design -- --refs --studio=DIR` reads each object's own
+   rights field and refuses anything that is not CC0, public domain or
+   CC BY. It hands every designer the owner's files and a different two
+   objects, so one object cannot become every candidate's image, gives
+   the critic all of them, and records every input in the studio's
+   `lineage.json`. It warns when one collection gives more than 40% of
+   the board or more than half come from the first 20 results. Nothing it
+   fetches ever ships in the site: an object is looked at, not used.
 3. **Draw.** Each candidate folder is one designer: a separate process
    started in that folder, which reads its `PROMPT.md` and writes
    `thumb.html`. The tool prints the command when `DESIGN_AGENT` names
@@ -151,7 +170,8 @@ none of it, and the proposals are written from what was drawn.
 6. **Pick two.** The two proposals grow from two surviving candidates
    in different layout groups, never from the control.
    `composer design -- --pick=tN --studio=DIR` records the run in
-   `docs/design/studio.json` for each one you take forward, and the
+   `docs/design/studio.json`, and where its inputs came from in
+   `docs/design/lineage.json`, for each one you take forward, and the
    proposal's `design.json` carries its roll. Send the owner the
    contact sheet with the proposals, cut candidates included.
 
@@ -592,6 +612,10 @@ look at the sketches are for.
 - The browser tests pass at desktop and phone width.
 - Every page from the brief exists in `pages/` and, where it should, in
   `inc/nav.php`.
+- `composer design -- --credits` has written `pages/credits` (the fonts,
+  and every entry `docs/design/lineage.json` marks `ships` with its
+  `credit`: an owner's photograph says who took it), and the footer
+  links to it.
 - A person who has not read the seed can finish the site's main task
   from the home page on a phone. A main action that leads nowhere useful
   is not done, whatever the checks say.
