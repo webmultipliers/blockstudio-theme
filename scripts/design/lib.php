@@ -95,19 +95,28 @@ const FRAME = [
 	'body'  => 'page-body',
 ];
 
-/** Pairs that must pass in both schemes, the same in every theme. */
+/**
+ * Pairs every theme must hold, in both schemes: the text on the page and on
+ * the quiet band, the words on the two colours used as grounds, and the
+ * focus ring (an outline in `primary`, which needs 3:1 against the page).
+ */
 const CONTRAST = [
 	[ 'contrast', 'base', 4.5 ],
 	[ 'muted', 'base', 4.5 ],
 	[ 'contrast', 'surface', 4.5 ],
 	[ 'muted', 'surface', 4.5 ],
-	[ 'primary', 'base', 4.5 ],
 	[ 'on-primary', 'primary', 4.5 ],
-	[ 'accent', 'base', 4.5 ],
-	[ 'primary', 'surface', 4.5 ],
-	[ 'accent', 'surface', 4.5 ],
 	[ 'on-accent', 'accent', 4.5 ],
+	[ 'primary', 'base', 3 ],
 ];
+
+/**
+ * Roles that are grounds first. One of them set as a text colour (a link in
+ * theme.json's styles, `text-accent` in a block) must also pass as text on
+ * the page and on the quiet band; one used only as a field need not, so a
+ * bright colour can be a field without being dulled into a text colour.
+ */
+const TEXT_ROLES = [ 'primary', 'accent' ];
 
 /**
  * A value at a dotted path, or null.
@@ -242,13 +251,13 @@ function token_problems( array $theme, string $root = '' ): array {
 	}
 
 	$pairs = (array) get( $theme, 'settings.custom.contrast' );
-	foreach ( CONTRAST as [ $text, $on, $min ] ) {
+	foreach ( required_contrast( $theme, $root ) as [ $text, $on, $min, $why ] ) {
 		$held = false;
 		foreach ( $pairs as $pair ) {
 			$held = $held || ( is_array( $pair ) && $text === ( $pair[0] ?? null ) && $on === ( $pair[1] ?? null ) && (float) ( $pair[2] ?? 0 ) >= $min );
 		}
 		if ( ! $held ) {
-			$out[] = "settings.custom.contrast must hold [\"$text\", \"$on\", $min] or stricter: blocks set $text on $on.";
+			$out[] = "settings.custom.contrast must hold [\"$text\", \"$on\", $min] or stricter: $why.";
 		}
 	}
 
@@ -274,6 +283,84 @@ function token_problems( array $theme, string $root = '' ): array {
 			if ( ! is_file( $root . '/' . ltrim( (string) $file['path'], './' ) ) ) {
 				$out[] = 'theme.json names the font file ' . $file['path'] . ', which is not in the theme. Add it, with its licence beside it.';
 			}
+		}
+	}
+	return $out;
+}
+
+/**
+ * Where a role in TEXT_ROLES is set as a text colour: theme.json's styles
+ * (`color.text`), a `text-<role>` class, or `color: var(--wp--preset--color--<role>)`
+ * in a stylesheet. The first place found for each role, by role.
+ *
+ * @param array<mixed> $theme theme.json.
+ * @param string       $root  Theme folder; empty to read theme.json only.
+ * @return array<string, string>
+ */
+function text_roles( array $theme, string $root = '' ): array {
+	$found = [];
+	$walk  = static function ( mixed $node, string $path ) use ( &$walk, &$found ): void {
+		if ( ! is_array( $node ) ) {
+			return;
+		}
+		foreach ( $node as $key => $value ) {
+			if ( 'color' === $key && is_array( $value ) && is_string( $value['text'] ?? null ) ) {
+				foreach ( TEXT_ROLES as $role ) {
+					if ( ! isset( $found[ $role ] ) && preg_match( '/(--color--|color\|)' . $role . '(?![\w-])/', $value['text'] ) ) {
+						$found[ $role ] = 'theme.json ' . ltrim( "$path.color.text", '.' );
+					}
+				}
+			}
+			$walk( $value, "$path.$key" );
+		}
+	};
+	$walk( get( $theme, 'styles' ), 'styles' );
+
+	if ( '' !== $root ) {
+		foreach ( [ 'blockstudio', 'parts', 'templates', 'pages', 'bs-patterns' ] as $dir ) {
+			if ( ! is_dir( "$root/$dir" ) ) {
+				continue;
+			}
+			$files = [];
+			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( "$root/$dir", \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+				if ( $file instanceof \SplFileInfo && preg_match( '/\.(php|html|twig|css|scss)$/', $file->getFilename() ) ) {
+					$files[] = $file->getPathname();
+				}
+			}
+			sort( $files );
+			foreach ( $files as $path ) {
+				$code = (string) file_get_contents( $path );
+				foreach ( TEXT_ROLES as $role ) {
+					if ( isset( $found[ $role ] ) ) {
+						continue;
+					}
+					if ( preg_match( '/(?<![\w-])text-' . $role . '(?![\w-])/', $code ) || preg_match( '/(?<![\w-])color\s*:\s*var\(\s*--wp--preset--color--' . $role . '\s*[,)]/', $code ) ) {
+						$found[ $role ] = ltrim( str_replace( $root, '', $path ), '/' );
+					}
+				}
+			}
+		}
+	}
+	return $found;
+}
+
+/**
+ * The contrast pairs this theme must hold: CONTRAST, and for each role in
+ * TEXT_ROLES that is set as a text colour, that role on the page and on the
+ * quiet band. Each with the reason, for the message.
+ *
+ * @param array<mixed> $theme theme.json.
+ * @param string       $root  Theme folder; empty to read theme.json only.
+ * @return list<array{0: string, 1: string, 2: float, 3: string}>
+ */
+function required_contrast( array $theme, string $root = '' ): array {
+	$out = [];
+	foreach ( CONTRAST as [ $text, $on, $min ] ) {
+		$out[] = [ $text, $on, (float) $min, 'primary' === $text ? 'the focus ring is drawn in primary on the page' : "every theme sets $text on $on" ];
+	}
+	foreach ( text_roles( $theme, $root ) as $role => $where ) {
+		foreach ( [ 'base', 'surface' ] as $on ) {
+			$out[] = [ $role, $on, 4.5, "$role is a text colour in $where, so it must read on $on. Give the pair, or set that text in another role" ];
 		}
 	}
 	return $out;
@@ -652,7 +739,7 @@ function concept_problems( array $seed ): array {
 	}
 
 	if ( '' === str( $seed, 'concept.idea' ) ) {
-		$out[] = 'concept.idea is missing: say the site\'s visual idea in one sentence, drawn from the trade (a letterpress studio: "a printer\'s specimen sheet").';
+		$out[] = 'concept.idea is missing: say the site\'s visual idea in one sentence, the one idea that decides what the first screen shows, how the home page is ordered and what the imagery is.';
 	}
 	$moves = get( $seed, 'concept.moves' );
 	$moves = is_array( $moves ) ? array_values( $moves ) : [];
@@ -1068,6 +1155,109 @@ function cautions( array $seed ): array {
 		$out[] = 'The home page ends on a cta band and the footer is "statement", which is a closing ask of its own: the page asks twice in a row. Use a compact or columns footer, or end home on another section.';
 	}
 	return $out;
+}
+
+// ---------------------------------------------------------------------------
+// The studio: many rough first screens, drawn apart from the theme's rules.
+
+/** The three things a roll constrains, with what each number means. */
+const ROLL_AXES = [
+	'headline'   => 'The cell of a 3 by 3 grid laid over the first screen that the headline starts in, as [column, row]; [0, 0] is the top left.',
+	'field'      => 'The share of the first screen, from 0 to 1, that is a solid field of colour other than the page\'s ground.',
+	'type_ratio' => 'The largest type on the first screen divided by the running text, at desktop width.',
+];
+
+/**
+ * The numbers 0 to n-1 in an order drawn from the randomizer (Fisher and Yates).
+ *
+ * @param \Random\Randomizer $random The source of the draw.
+ * @param int                $n      How many.
+ * @return list<int>
+ */
+function permutation( \Random\Randomizer $random, int $n ): array {
+	$items = range( 0, $n - 1 );
+	for ( $i = $n - 1; $i > 0; $i-- ) {
+		$j           = $random->getInt( 0, $i );
+		$held        = $items[ $i ];
+		$items[ $i ] = $items[ $j ];
+		$items[ $j ] = $held;
+	}
+	return array_values( $items );
+}
+
+/**
+ * Constraints for a round of candidates, drawn from a seed. The same seed
+ * gives the same draw on any machine. The draws are spread on purpose: no
+ * two candidates of a round share a headline cell (up to nine), and each
+ * takes its field share and its type ratio from a different quarter of the
+ * range, so a round cannot come out as one page four times.
+ *
+ * @param int $seed       The seed.
+ * @param int $candidates How many to draw.
+ * @return list<array{headline: array{0: int, 1: int}, field: float, type_ratio: float}>
+ */
+function roll( int $seed, int $candidates = 4 ): array {
+	$random = new \Random\Randomizer( new \Random\Engine\Mt19937( $seed ) );
+	$cells = permutation( $random, 9 );
+	$field = permutation( $random, 4 );
+	$type  = permutation( $random, 4 );
+	$low   = log( 1.2 );
+	$high  = log( 12 );
+
+	$out = [];
+	for ( $i = 0; $i < $candidates; $i++ ) {
+		$cell    = $cells[ $i % 9 ];
+		$quarter = ( $type[ $i % 4 ] + $random->getInt( 0, 100 ) / 100 ) / 4;
+		$out[]   = [
+			'headline'   => [ $cell % 3, intdiv( $cell, 3 ) ],
+			'field'      => round( ( $field[ $i % 4 ] * 5 + $random->getInt( 0, 5 ) ) * 0.05, 2 ),
+			'type_ratio' => round( exp( $low + $quarter * ( $high - $low ) ), 1 ),
+		];
+	}
+	return $out;
+}
+
+/**
+ * The words a studio process is started with. The tool writes them, so the
+ * agent running the studio adds nothing of its own, and nothing about how
+ * the theme is built reaches a designer.
+ *
+ * @param string $role designer, control or critic. (The second-pass prompt is written by scripts/design/studio.mjs, beside the pictures it is about.)
+ */
+function studio_prompt( string $role ): string {
+	$files = "Work only in this folder. Read nothing outside it and ask for nothing else.\n\n";
+	$thumb = "Write `thumb.html`: one free-standing HTML file with its own CSS inside it, showing the first screen of the home page as a visitor would meet it, at desktop width and at phone width. Use the real name, headline and words from `site.md`; write no placeholder text. Put `data-action` on the one link or button that is the main action. Load fonts by URL from where they are published. If the site is to have a dark mode, also write `thumb-dark.html`.\n\n";
+
+	switch ( $role ) {
+		case 'designer':
+			$axes = '';
+			foreach ( ROLL_AXES as $axis => $meaning ) {
+				$axes .= "- `$axis`: $meaning\n";
+			}
+			return "# Design a first screen\n\n$files"
+				. "Read `site.md` (the site's brief), `brief.md` (the seven things a design cannot break, and what is open), `roll.json` and, if there is a `refs` folder, every picture in it with `refs.json` beside it.\n\n"
+				. "`roll.json` holds three constraints drawn at random for you alone. They are not a style; they are a starting position you did not choose.\n\n$axes\n"
+				. "At least two of the three must be plain to see on the first screen. You may break one, if keeping it would harm the site.\n\n"
+				. "The references are material, each with what to take and what to leave: a colour relationship, a pairing of type, a grid, a way of handling a picture. None is a layout to reproduce or an image to reuse.\n\n"
+				. $thumb
+				. "Then write `notes.json`: `{\"idea\": \"the design's one organising idea, in a sentence\", \"kept\": {\"headline\": true, \"field\": true, \"type_ratio\": true}, \"broke\": \"which constraint you broke, what you built instead and why, or an empty string\", \"refs\": [\"the id of each reference you drew on\"], \"fonts\": [\"each family and where it is published\"]}`.\n";
+		case 'control':
+			return "# Design a first screen\n\n$files"
+				. "Read `site.md` (the site's brief) and `brief.md` (the seven things a design cannot break).\n\n"
+				. "Draw the first screen you would expect a good site for this brief to have.\n\n"
+				. $thumb
+				. "Then write `notes.json`: `{\"idea\": \"the design's one organising idea, in a sentence\", \"fonts\": [\"each family and where it is published\"]}`.\n";
+		case 'critic':
+			return "# Choose two\n\n$files"
+				. "Read `site.md` and `brief.md`. The pictures here are first screens proposed for that site, each as `<id>-desktop.png` and `<id>-phone.png`. You are told nothing else about them. `control` is the page anyone would have made; it is here to be measured against, and cannot be chosen.\n\n"
+				. "Judge by what the pictures show, in this order:\n\n"
+				. "1. Group the candidates by how the first screen is laid out: where the headline sits, what the image is and how much room it takes, how colour is used, how large the type is.\n"
+				. "2. Cut any candidate that could be mistaken for `control` at a glance.\n"
+				. "3. Cut any candidate that is different but weak: hard to read, confused about what matters, or careless. Say what is weak.\n"
+				. "4. Of those left, choose the two that are furthest apart on at least two of: headline position, use of colour, type scale, what the image is made of. Both must serve the brief.\n\n"
+				. "Write `verdict.json`: `{\"candidates\": [{\"id\": \"t1\", \"group\": \"a few words naming its layout group\", \"verdict\": \"kept\", \"reason\": \"one sentence\"}], \"picked\": [\"two ids\"], \"apart\": \"what each of the two does that the other does not\"}`. `verdict` is `kept` or `cut`. If fewer than two are worth choosing, pick fewer and say so in `apart`: another round will be drawn.\n";
+	}
+	return '';
 }
 
 /**

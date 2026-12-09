@@ -193,7 +193,14 @@ value. Inverted bands derive `muted`, `line` and `surface` with
 contrast for approved pairings. *Here:* `custom.contrast` lists the pairs; the
 check fails below the floor in either scheme, and `/stylebook` shows the
 numbers. The list is the pairings the design uses (text and links on the
-page and on a quiet band), not every combination of nine colours.
+page and on a quiet band), not every combination of nine colours. Traced
+before the first design with a large colour field was applied: the
+required list asked `accent` to pass as text on the page, which no block
+a new project keeps sets, so a bright ground would have been refused
+until it was dulled into a text colour. *Here:*
+`primary` and `accent` must pass as text only where theme.json or a block
+sets them as text (`Design\required_contrast()`); axe measures what the
+pages really show.
 Inverted bands derive their colours, so axe measures them on the pages
 that have them.
 

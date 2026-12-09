@@ -166,6 +166,27 @@ final class LifecycleTest extends TestCase {
 
 		file_put_contents( "$dir/answers.json", (string) json_encode( $answers ) );
 
+		// A studio is drawn outside the theme; the owner's pick is kept with the project.
+		$studio = sys_get_temp_dir() . '/studio-test-' . bin2hex( random_bytes( 4 ) );
+		file_put_contents( "$dir/brief.md", "# Sample Studio\n\nA sample brief.\n" );
+		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --roll --brief=brief.md --seed=7 --studio=docs/design/studio' );
+		$this->assertSame( 1, $code, 'roll: a studio inside the theme is refused' );
+		$this->assertStringContainsString( 'inside the theme', $out );
+		self::remove( "$dir/docs/design/studio" );
+		[ $code, $out ] = self::tool( $dir, "scripts/design.php --roll --brief=brief.md --seed=7 --studio=$studio" );
+		$this->assertSame( 0, $code, "roll: $out" );
+		$this->assertSame( [ 'PROMPT.md', 'brief.md', 'refs.json', 'roll.json', 'site.md' ], array_values( array_diff( (array) scandir( "$studio/t3" ), [ '.', '..' ] ) ), 'roll: a designer is handed five files and no more' );
+		$this->assertFileDoesNotExist( "$studio/control/roll.json" );
+		$run = self::json( "$studio/studio.json" );
+		$this->assertSame( [ 7, 'prompt-only', 5 ], [ $run['seed'], $run['isolation'], count( $run['candidates'] ) ] );
+		$this->assertSame( self::json( "$studio/t3/roll.json" ), $run['candidates'][2]['roll'] );
+		[ $code, $out ] = self::tool( $dir, "scripts/design.php --pick=control --studio=$studio" );
+		$this->assertSame( 1, $code, 'pick: the control cannot be picked' );
+		[ $code, $out ] = self::tool( $dir, "scripts/design.php --pick=t3 --studio=$studio" );
+		$this->assertSame( 0, $code, "pick: $out" );
+		$this->assertSame( 't3', self::json( "$dir/docs/design/studio.json" )['picked'] );
+		self::remove( $studio );
+
 		[ $code, $out ] = self::tool( $dir, 'scripts/design.php --answers=answers.json --sketch=a' );
 		$this->assertSame( 0, $code, "sketch: $out" );
 		$this->assertStringContainsString( '--wp--preset--color--base: #f4efe6;', (string) file_get_contents( "$dir/docs/design/a.css" ) );
@@ -190,6 +211,7 @@ final class LifecycleTest extends TestCase {
 		$this->assertStringContainsString( '<bs:sample-page-title', (string) file_get_contents( "$dir/pages/about/index.php" ), 'first apply: inner pages stand in the page frame' );
 		$this->assertArrayNotHasKey( 'scaffold', self::json( "$dir/design.json" ), 'first apply: leave to replace the home page is used once' );
 		$this->assertSame( self::version(), self::json( "$dir/design.json" )['origin']['version'] ?? null, 'first apply: the seed keeps the release it started from' );
+		$this->assertSame( [ 'seed' => 7, 'candidate' => 't3' ], self::json( "$dir/design.json" )['roll'] ?? null, 'first apply: the seed keeps the roll the picked design came from' );
 		$this->assertSame( [ 'site_title' => 'Sample Studio' ], self::json( "$dir/scripts/deploy.json" ), 'first apply: the deploy gets the site title in a file the zip carries' );
 		$this->assertSame( [ 'contact' => [ 'method' => 'email', 'value' => 'hello@sample.example' ] ], self::json( "$dir/site.json" ), 'first apply: the blocks get the contact in a file the zip carries' );
 

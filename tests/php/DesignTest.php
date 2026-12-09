@@ -71,6 +71,82 @@ final class DesignTest extends TestCase {
 		$this->assertStringContainsString( 'assets/fonts/not-there.woff2', implode( "\n", Design\token_problems( Design\overlay( $theme, [ 'settings' => [ 'typography' => [ 'fontFamilies' => $families ] ] ] ), STARTER_PATH ) ) );
 	}
 
+	public function test_a_colour_used_only_as_a_ground_need_not_pass_as_text(): void {
+		$always = array_map( static fn ( array $pair ): array => array_slice( $pair, 0, 3 ), Design\required_contrast( [] ) );
+		$theme  = Design\overlay( self::known(), [ 'settings' => [ 'custom' => [ 'contrast' => $always ] ], 'styles' => null ] );
+
+		// No style and no block sets primary or accent as text: the seven pairs are enough.
+		$this->assertCount( 7, $always );
+		$this->assertSame( [], Design\token_problems( $theme ) );
+		$this->assertSame( [], Design\text_roles( $theme ) );
+
+		// Links in accent: accent must now read on the page and on the quiet band.
+		$linked = Design\overlay( $theme, [ 'styles' => [ 'elements' => [ 'link' => [ 'color' => [ 'text' => 'var(--wp--preset--color--accent)' ] ] ] ] ] );
+		$said   = implode( "\n", Design\token_problems( $linked ) );
+		$this->assertStringContainsString( '["accent", "base", 4.5]', $said );
+		$this->assertStringContainsString( '["accent", "surface", 4.5]', $said );
+		$this->assertStringContainsString( 'styles.elements.link.color.text', $said );
+		$this->assertStringNotContainsString( '["primary", "surface"', $said );
+
+		// on-accent is not accent, and a ground is not a text colour.
+		$ground = Design\overlay( $theme, [ 'styles' => [ 'elements' => [ 'button' => [ 'color' => [ 'background' => 'var(--wp--preset--color--accent)', 'text' => 'var(--wp--preset--color--on-accent)' ] ] ] ] ] );
+		$this->assertSame( [], Design\token_problems( $ground ) );
+	}
+
+	public function test_a_block_that_sets_a_ground_colour_as_text_is_found(): void {
+		$dir = sys_get_temp_dir() . '/text-roles-' . bin2hex( random_bytes( 4 ) );
+		mkdir( "$dir/blockstudio/one", 0755, true );
+		file_put_contents( "$dir/blockstudio/one/index.php", '<p class="bg-accent text-on-accent underline decoration-accent">x</p>' );
+		file_put_contents( "$dir/blockstudio/one/style.css", '.one { background-color: var(--wp--preset--color--accent); border-color: var(--wp--preset--color--primary); }' );
+		$this->assertSame( [], Design\text_roles( [], $dir ) );
+
+		file_put_contents( "$dir/blockstudio/one/index.php", '<p class="text-accent">x</p>' );
+		file_put_contents( "$dir/blockstudio/one/style.css", '.one a { color: var(--wp--preset--color--primary); }' );
+		$this->assertSame( [ 'accent' => 'blockstudio/one/index.php', 'primary' => 'blockstudio/one/style.css' ], Design\text_roles( [], $dir ) );
+
+		array_map( 'unlink', (array) glob( "$dir/blockstudio/one/*" ) );
+		rmdir( "$dir/blockstudio/one" );
+		rmdir( "$dir/blockstudio" );
+		rmdir( $dir );
+	}
+
+	public function test_a_roll_repeats_from_its_seed_and_spreads_its_candidates(): void {
+		$this->assertSame( Design\roll( 81734 ), Design\roll( 81734 ) );
+		$this->assertNotSame( Design\roll( 81734 ), Design\roll( 81735 ) );
+
+		foreach ( [ 1, 42, 81734, 999999 ] as $seed ) {
+			$roll  = Design\roll( $seed );
+			$cells = array_map( static fn ( array $one ): string => implode( ',', $one['headline'] ), $roll );
+			$this->assertCount( 4, array_unique( $cells ), "seed $seed: no two candidates share a headline cell" );
+
+			$fields = array_map( static fn ( array $one ): int => (int) min( 3, floor( ( $one['field'] - 0.001 ) / 0.25 ) ), $roll );
+			$this->assertGreaterThanOrEqual( 3, count( array_unique( $fields ) ), "seed $seed: the field shares come from different quarters" );
+			foreach ( $roll as $one ) {
+				$this->assertGreaterThanOrEqual( 0, $one['field'] );
+				$this->assertLessThanOrEqual( 1, $one['field'] );
+				$this->assertGreaterThanOrEqual( 1.2, $one['type_ratio'] );
+				$this->assertLessThanOrEqual( 12, $one['type_ratio'] );
+			}
+			$this->assertGreaterThan( 2, max( array_column( $roll, 'type_ratio' ) ) / min( array_column( $roll, 'type_ratio' ) ), "seed $seed: the type ratios are spread" );
+		}
+		$this->assertCount( 8, array_unique( array_map( static fn ( array $one ): string => implode( ',', $one['headline'] ), Design\roll( 7, 8 ) ) ) );
+	}
+
+	public function test_a_designer_is_told_its_roll_and_nothing_about_the_theme(): void {
+		$designer = Design\studio_prompt( 'designer' );
+		foreach ( array_keys( Design\ROLL_AXES ) as $axis ) {
+			$this->assertStringContainsString( "`$axis`", $designer );
+		}
+		foreach ( [ 'designer', 'control', 'critic' ] as $role ) {
+			$prompt = Design\studio_prompt( $role );
+			$this->assertNotSame( '', $prompt );
+			$this->assertDoesNotMatchRegularExpression( '/AGENTS|playbook|methods|theme\.json|Tailwind|Blockstudio|WordPress/i', $prompt, $role );
+		}
+		// The control has no roll and no references; the critic is shown neither.
+		$this->assertStringNotContainsString( 'roll.json', Design\studio_prompt( 'control' ) );
+		$this->assertStringNotContainsString( 'roll', Design\studio_prompt( 'critic' ) );
+	}
+
 	public function test_overlay_merges_keys_and_replaces_lists(): void {
 		$theme = [ 'settings' => [ 'color' => [ 'palette' => [ 1, 2, 3 ] ], 'custom' => [ 'radius' => [ 'sm' => 'a', 'md' => 'b' ], 'dark' => [ 'base' => '#000000' ] ] ], 'styles' => [ 'x' => 1 ] ];
 		$out   = Design\overlay( $theme, [ 'settings' => [ 'color' => [ 'palette' => [ 9 ] ], 'custom' => [ 'radius' => [ 'md' => 'c' ], 'dark' => null ] ] ] );
@@ -145,7 +221,7 @@ final class DesignTest extends TestCase {
 					'custom'     => [
 						'scheme'   => 'light-dark',
 						'dark'     => $dark,
-						'contrast' => Design\CONTRAST,
+						'contrast' => array_map( static fn ( array $pair ): array => array_slice( $pair, 0, 3 ), Design\required_contrast( self::read( 'theme.json' ) ) ),
 					],
 				],
 			]

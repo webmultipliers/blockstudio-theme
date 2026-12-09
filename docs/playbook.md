@@ -186,7 +186,13 @@ lettering is cut, how tightly it is set.
   with a switch), `light` (set `custom.dark` to `null`) or `dark` (always
   dark on screen and in the editor; the light palette is what prints).
   The pairs in `settings.custom.contrast` are measured: when one fails,
-  change a colour, never the floor.
+  change a colour, never the floor. Seven are always required (text and
+  secondary text on the page and on the quiet band, the words on
+  `primary` and on `accent`, and `primary` on the page at 3:1 for the
+  focus ring). `primary` and `accent` must also pass as text on `base`
+  and `surface` once they are set as a text colour: links are `primary`
+  until the proposal's `styles` say otherwise, so a `primary` meant only
+  as a bright ground sets links in another role.
 - **Type** (`settings.typography.fontFamilies`): three families, `sans`
   (running text), `display` (headings) and `mono` (code: theme.json sets
   `<code>` and `<pre>` in it). Choose the typefaces this business would be
@@ -234,39 +240,38 @@ Write an answers file with what the owner chose, then apply it:
 {
 	"site": { "name": "Hearth & Vine", "business": "A farm-to-table restaurant in Portland.", "action": { "label": "Book a table", "url": "/visit/" }, "contact": { "method": "phone", "value": "503 555 0142" } },
 	"concept": {
-		"idea": "Tonight's menu card, propped on the table.",
-		"stands_in": "The week's harvest as a planting chart; photographs of the dishes owed.",
-		"avoids": "Dark moody food photography.",
+		"idea": "<the design's one organising idea, in a sentence>",
+		"stands_in": "<what the imagery is, and what is owed by the owner>",
+		"avoids": "<what this site must not look like>",
 		"moves": [
-			{ "what": "The opening is the menu card, dated today", "where": "home#open", "block": "menu-card" },
-			{ "what": "The header is the card's top edge: name, a rule, three links", "where": "header", "block": "card-header" },
-			{ "what": "Farms listed like suppliers on a chalkboard", "where": "home#proof", "block": "farm-board" }
+			{ "what": "<a thing a visitor can see and point at>", "where": "home#open", "block": "<the block that carries it>" },
+			{ "what": "<one about how the page is laid out>", "where": "header", "block": "<the header block>" },
+			{ "what": "<one on an inner page>", "where": "menu", "block": "<a block that page has of its own>" }
 		]
 	},
-	"voice": "Warm and specific, about food and place, never adjectives.",
+	"voice": "<how the site speaks, in a sentence>",
 	"tokens": {
 		"settings": {
-			"color": { "palette": [ { "slug": "base", "name": "Base", "color": "#f3ecdf" }, "... the other eight roles" ] },
-			"custom": { "dark": null, "scheme": "light", "radius": { "sm": "0", "md": "0", "lg": "2px", "full": "9999px" } },
+			"color": { "palette": [ { "slug": "base", "name": "Base", "color": "#<hex>" }, "... the other eight roles" ] },
+			"custom": { "dark": null, "scheme": "light", "radius": { "sm": "<size>", "md": "<size>", "lg": "<size>", "full": "9999px" } },
 			"typography": { "fontFamilies": [ "... sans, display, mono" ], "fontSizes": [ "... six sizes" ] }
 		},
-		"styles": { "elements": { "button": { "border": { "radius": "0" } } } }
+		"styles": { "elements": { "button": { "border": { "radius": "<size>" } } } }
 	},
-	"header": { "block": "card-header", "action": true },
-	"footer": { "block": "card-foot" },
-	"inner": { "title": "card-title", "body": "card-text" },
-	"reuse": { "faq": "Plain questions about booking; the disclosure is exactly right as it is." },
+	"header": { "block": "<the header block>", "action": true },
+	"footer": { "block": "<the footer block>" },
+	"inner": { "title": "<the block for a page's title>", "body": "<the block for its column of words>" },
+	"reuse": { "faq": "<why this reference block is right unchanged>" },
 	"home": {
 		"entries": [
-			{ "id": "open", "block": "menu-card", "job": "Shows a visitor what is cooking tonight." },
-			{ "id": "signature", "block": "season-menu", "job": "Lets a visitor read this season's menu by course." },
-			{ "id": "proof", "block": "farm-board", "job": "Shows where the food comes from." },
-			{ "id": "questions", "block": "faq", "job": "Answers what people ask before booking." }
+			{ "id": "open", "block": "<block>", "job": "<what this section does for a visitor>" },
+			{ "id": "<id>", "block": "<block>", "job": "<...>" },
+			{ "id": "questions", "block": "faq", "job": "<...>" }
 		]
 	},
 	"pages": [
-		{ "slug": "menu", "title": "Menu", "purpose": "The season's menu", "shares": "The season menu is what this page is for." },
-		{ "slug": "visit", "title": "Visit", "purpose": "Address, hours, booking", "plain": "An address, hours and one link." }
+		{ "slug": "menu", "title": "Menu", "purpose": "<what the page is for>" },
+		{ "slug": "visit", "title": "Visit", "purpose": "<...>", "plain": "<why a title and a column are enough here>" }
 	]
 }
 ```
