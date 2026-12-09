@@ -116,7 +116,10 @@ two files:
   `--credits` writes `pages/credits` from them.
 
 The two proposals grow from two first screens the studio kept, in
-different layouts, never from the control.
+different layouts, never from a baseline it drew only for comparison.
+The shapes of both files are defined by the studio
+([Bench's CONTRACT.md](https://github.com/webmultipliers/blockstudio-bench/blob/main/CONTRACT.md));
+the theme reads only what is named above.
 
 A site of one page, or an owner who has already given the design, skips
 the studio: say so with the proposals. What follows applies to a
