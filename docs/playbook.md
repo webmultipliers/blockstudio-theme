@@ -72,6 +72,12 @@ summary says so. If the copy came from `git clone` rather than a template,
 it still carries the boilerplate's history: `rm -rf .git && git init`
 before the first commit.
 
+`design.json` keeps the release the copy was made from (`origin`). Start
+from the latest release: `composer design` prints the origin and, when a
+newer release is out, says so. Rules that changed after the copy was made
+still apply at the end, so read the changelog and bring them in before
+sketching, not after.
+
 ### 3. Propose two designs, and wait
 
 A design is a **concept** first: one sentence on what this site is, as an
@@ -103,11 +109,25 @@ repeated.
 The opening is where the concept is seen first, so the headline and the
 concept's object share the first screen, at desktop and at phone width.
 A headline on an empty ground with the drawing in a strip below it has
-put the concept second.
+put the concept second. On a phone that usually means a shorter lede, the
+drawing behind or beside the headline, or the drawing first; check the
+phone screenshot of the sketch, not only the desktop one.
+
+How the opening is arranged is a decision too. The habit is a headline at
+the top left, a paragraph, a button beside an underlined link, and the
+art to the right or below: the familiar page again, whatever the art.
+Take the arrangement from the concept's object (the headline written on
+the sheet, the name on the door, the words set inside the drawing), and
+do not give both proposals the same one. The header already carries the
+main action on a phone, so the opening does not repeat it there as the
+next thing on the screen.
 
 The two proposals are two decisions, not one page in two skins. Both use
 the same real headline, the same main action and the same piece of
-evidence from the brief, so what differs is the design. For each, say in
+evidence from the brief, so what differs is the design. The home page's
+sections are part of that design: which questions it answers, in what
+order and how many come from each concept, so two proposals with the same
+outline in the same order have made one decision twice. For each, say in
 one sentence what a visitor sees first, what they learn from it, and why
 that makes the next step easier. If the difference could not be described
 with the name and the colours hidden, redo one before sending either.
@@ -119,7 +139,12 @@ same evidence are one section; a section with none is left out, or the
 material is asked for. No outline is supplied: the sections, their order
 and their number come from this business, and a home page need not walk
 a visitor down to one request. The same goes for art: say what a drawing
-explains.
+explains, and check it is one the method can draw (methods, section 9,
+"What can be drawn"). A concept whose object can only be shown as a
+likeness (the instrument, the dish, the building) shows it as a slot
+for the owner's photograph, designed and captioned, with diagrams and
+marks around it; a sketch that draws the likeness is redone before it
+is sent.
 
 Write **two** proposals for the owner, each with:
 
@@ -163,8 +188,12 @@ lettering is cut, how tightly it is set.
   The pairs in `settings.custom.contrast` are measured: when one fails,
   change a colour, never the floor.
 - **Type** (`settings.typography.fontFamilies`): three families, `sans`
-  (running text), `display` (headings) and `mono`. Choose the typefaces
-  this business would be set in. Any font under an open licence will do:
+  (running text), `display` (headings) and `mono` (code: theme.json sets
+  `<code>` and `<pre>` in it). Choose the typefaces this business would be
+  set in. `mono` is not a label face: small labels, dates and figures are
+  set in the site's own families unless the concept's object is typed or
+  stamped, and a system stack is enough for code. A monospaced label in
+  spaced capitals on every site is the same detail on every site. Any font under an open licence will do:
   put its `.woff2` (a variable file and the Latin subset, where they
   exist) in `assets/fonts/` with its licence file beside it, and name it
   in the family's `fontFace` (`"src": ["file:./assets/fonts/<file>"]`). A
@@ -206,7 +235,7 @@ Write an answers file with what the owner chose, then apply it:
 	"site": { "name": "Hearth & Vine", "business": "A farm-to-table restaurant in Portland.", "action": { "label": "Book a table", "url": "/visit/" }, "contact": { "method": "phone", "value": "503 555 0142" } },
 	"concept": {
 		"idea": "Tonight's menu card, propped on the table.",
-		"stands_in": "Line drawings of the week's produce.",
+		"stands_in": "The week's harvest as a planting chart; photographs of the dishes owed.",
 		"avoids": "Dark moody food photography.",
 		"moves": [
 			{ "what": "The opening is the menu card, dated today", "where": "home#open", "block": "menu-card" },
@@ -362,8 +391,10 @@ again. Do not wrap the site's sections in the reference `section` band:
 the check counts a wrapped section as the band.
 
 **Art.** What stands in until the owner's photographs arrive is drawn
-for this site, from `concept.stands_in`. Methods, section 9, says how it
-is made and the bar it has to meet. No check measures that bar: whether
+for this site, from `concept.stands_in`, where the method can draw it,
+and is a designed slot for the photograph where it cannot. Methods,
+section 9, says how it is made, what can be drawn and the bar it has to
+meet. No check measures that bar: whether
 art is good is a judgement the owner makes at the sketch and again at
 the finished page, and the pull request shows the art in light and dark.
 Run `npm run lighthouse` with the art in place.
@@ -409,7 +440,8 @@ whoever edits it next.
 
 **Images.** List the photographs the owner owes in `imagery.owed` in the
 seed, each with what it should show, so the pull request can name them.
-Until they arrive, the site's drawn art stands in (step 5).
+Until they arrive, the site's drawn art or a slot designed for the
+photograph stands in (step 5).
 
 ### 8. Check, fix, repeat
 

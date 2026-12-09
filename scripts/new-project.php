@@ -78,6 +78,12 @@ if ( 'starter' === $ns ) {
 
 $root = dirname( __DIR__ );
 
+// The release this project starts from, read before the version is reset
+// below. design.json keeps it as `origin`, so the design tool can say when
+// the boilerplate's rules have moved on since (a sketch made to old rules
+// fails the new ones only at the end).
+$origin_version = preg_match( "/_VERSION',\s*'([^']+)'/", (string) file_get_contents( $root . '/functions.php' ), $origin_match ) ? $origin_match[1] : '';
+
 // Longest and most specific first, so a later pair never rewrites an earlier result.
 $repo  = '' !== $repo ? $repo : 'webmultipliers/' . $slug;
 $pairs = [
@@ -201,7 +207,9 @@ if ( ! $dry ) {
 	// file `composer design -- --apply` may replace, and only while it is
 	// byte for byte this.
 	$home_hash = is_file( $root . '/pages/home/index.php' ) ? hash( 'sha256', (string) file_get_contents( $root . '/pages/home/index.php' ) ) : '';
-	file_put_contents( $root . '/design.json', "{\n\t\"status\": \"new\",\n\t\"brief\": \"\",\n\t\"scaffold\": { \"home\": \"$home_hash\" }\n}\n" );
+	// This file is the one new-project.php does not rewrite, so the
+	// repository's name below is still the boilerplate's.
+	file_put_contents( $root . '/design.json', "{\n\t\"status\": \"new\",\n\t\"brief\": \"\",\n\t\"origin\": { \"repo\": \"webmultipliers/blockstudio-theme\", \"version\": \"$origin_version\" },\n\t\"scaffold\": { \"home\": \"$home_hash\" }\n}\n" );
 }
 
 // Say what the theme header now claims, so nothing is filled in silently.

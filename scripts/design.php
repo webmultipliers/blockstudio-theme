@@ -41,6 +41,10 @@
  * the one value the deploy takes from the seed (the site's title), because
  * design.json is not in the release zip, and regenerates tailwind.css.
  *
+ * --sketch and --answers first print the release the project started from
+ * (design.json `origin`) and, when GitHub has a newer one, say so: one
+ * request, 3 s at most, silent on failure. DESIGN_OFFLINE=1 skips it.
+ *
  * @package blockstudio-theme
  */
 
@@ -179,7 +183,7 @@ function starter_design_seed( array $answers ): array {
 		$seed['inner'] = Design\FRAME;
 	}
 
-	$order = [ 'status', 'site', 'concept', 'voice', 'header', 'footer', 'inner', 'reuse', 'cta_tone', 'home', 'pages', 'imagery', 'assumptions' ];
+	$order = [ 'status', 'origin', 'site', 'concept', 'voice', 'header', 'footer', 'inner', 'reuse', 'cta_tone', 'home', 'pages', 'imagery', 'assumptions' ];
 	$out   = [];
 	foreach ( $order as $key ) {
 		if ( array_key_exists( $key, $seed ) ) {
@@ -245,6 +249,41 @@ function starter_design_path( string $path ): string {
 	return is_readable( $joined ) ? $joined : $path;
 }
 
+/**
+ * Say which release of the boilerplate this project started from, and
+ * whether a newer one has been published since: design.json `origin`,
+ * written by scripts/new-project.php. A proposal sketched to old rules only
+ * meets the new ones at the end, so this is said before the work. Best
+ * effort: one request with a short timeout, nothing said when it fails,
+ * and none at all with DESIGN_OFFLINE set (the tests set it).
+ */
+function starter_design_origin( string $root ): void {
+	$seed    = is_file( "$root/design.json" ) ? starter_design_read( "$root/design.json" ) : [];
+	$repo    = Design\str( $seed, 'origin.repo' );
+	$version = Design\str( $seed, 'origin.version' );
+	if ( '' === $repo || '' === $version || ! preg_match( '#^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$#', $repo ) ) {
+		return;
+	}
+	echo "Started from $repo $version.\n";
+	if ( '' !== (string) getenv( 'DESIGN_OFFLINE' ) ) {
+		return;
+	}
+	$context = stream_context_create(
+		[
+			'http' => [
+				'timeout'       => 3,
+				'ignore_errors' => true,
+				'header'        => "User-Agent: theme-design-tool\r\nAccept: application/vnd.github+json\r\n",
+			],
+		]
+	);
+	$body   = @file_get_contents( "https://api.github.com/repos/$repo/releases/latest", false, $context );
+	$latest = is_string( $body ) ? ltrim( Design\str( (array) json_decode( $body, true ), 'tag_name' ), 'v' ) : '';
+	if ( '' !== $latest && preg_match( '/^\d+(\.\d+)*$/', $latest ) && version_compare( $latest, $version, '>' ) ) {
+		echo "A newer release is out: $latest. Its changelog may change what a proposal must hold; read it before sketching, and bring the changes into this project first (https://github.com/$repo/releases).\n";
+	}
+}
+
 // --- --sketch -----------------------------------------------------------------
 
 if ( isset( $opts['sketch'] ) ) {
@@ -252,6 +291,7 @@ if ( isset( $opts['sketch'] ) ) {
 	if ( ! isset( $opts['answers'] ) || ! preg_match( '/^[a-z0-9][a-z0-9-]*$/', $sketch ) ) {
 		starter_design_fail( 'Usage: composer design -- --answers=FILE --sketch=NAME (NAME in lowercase, e.g. a or b). It writes docs/design/NAME.css from that proposal and changes nothing else.' );
 	}
+	starter_design_origin( $root );
 	$answers            = starter_design_read( starter_design_path( (string) $opts['answers'] ) );
 	$seed               = starter_design_seed( $answers );
 	[ $theme, $problems ] = starter_design_tokens( Starter\Tokens\read( "$root/theme.json" ), $answers, $root );
@@ -272,22 +312,28 @@ if ( isset( $opts['sketch'] ) ) {
 		}
 		file_put_contents(
 			"$root/docs/design/$sketch.html",
-			"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>$title</title>\n<link rel=\"stylesheet\" href=\"$sketch.css\">\n<style>\n/* This proposal's own CSS. Every value comes from $sketch.css. */\n:root {\n\t--base: var(--wp--preset--color--base);\n\t--surface: var(--wp--preset--color--surface);\n\t--ink: var(--wp--preset--color--contrast);\n\t--muted: var(--wp--preset--color--muted);\n\t--line: var(--wp--preset--color--line);\n\t--primary: var(--wp--preset--color--primary);\n\t--on-primary: var(--wp--preset--color--on-primary);\n\t--accent: var(--wp--preset--color--accent);\n\t--on-accent: var(--wp--preset--color--on-accent);\n\t--display: var(--wp--preset--font-family--display);\n\t--sans: var(--wp--preset--font-family--sans);\n\t--mono: var(--wp--preset--font-family--mono);\n\t--s: var(--wp--preset--spacing--s);\n\t--m: var(--wp--preset--spacing--m);\n\t--l: var(--wp--preset--spacing--l);\n\t--xl: var(--wp--preset--spacing--xl);\n}\n* { box-sizing: border-box; }\nhtml { overflow-x: clip; }\nbody { margin: 0; background: var(--base); color: var(--ink); font-family: var(--sans); font-size: var(--wp--preset--font-size--medium); line-height: 1.6; }\na { color: inherit; }\n</style>\n</head>\n<body>\n<!-- The header, the opening and one home section, with the art, as this proposal would build them, and below them the top of the inner page a move is on. Static HTML: none of it is the theme. Draw each move below that is in the header, on the home page or on that inner page, the layout move as the page is laid out, and the headline with the concept's object on the first screen at both widths. -->\n$moves</body>\n</html>\n"
+			"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>$title</title>\n<link rel=\"stylesheet\" href=\"$sketch.css\">\n<style>\n/* This proposal's own CSS. Every value comes from $sketch.css. */\n:root {\n\t--base: var(--wp--preset--color--base);\n\t--surface: var(--wp--preset--color--surface);\n\t--ink: var(--wp--preset--color--contrast);\n\t--muted: var(--wp--preset--color--muted);\n\t--line: var(--wp--preset--color--line);\n\t--primary: var(--wp--preset--color--primary);\n\t--on-primary: var(--wp--preset--color--on-primary);\n\t--accent: var(--wp--preset--color--accent);\n\t--on-accent: var(--wp--preset--color--on-accent);\n\t--display: var(--wp--preset--font-family--display);\n\t--sans: var(--wp--preset--font-family--sans);\n\t--mono: var(--wp--preset--font-family--mono); /* code, not labels */\n\t--s: var(--wp--preset--spacing--s);\n\t--m: var(--wp--preset--spacing--m);\n\t--l: var(--wp--preset--spacing--l);\n\t--xl: var(--wp--preset--spacing--xl);\n}\n* { box-sizing: border-box; }\nhtml { overflow-x: clip; }\nbody { margin: 0; background: var(--base); color: var(--ink); font-family: var(--sans); font-size: var(--wp--preset--font-size--medium); line-height: 1.6; }\na { color: inherit; }\n</style>\n</head>\n<body>\n<!-- The header, the opening and one home section, with the art, as this proposal would build them, and below them the top of the inner page a move is on. Static HTML: none of it is the theme. Draw each move below that is in the header, on the home page or on that inner page, the layout move as the page is laid out, and the headline with the concept's object on the first screen at both widths. -->\n$moves</body>\n</html>\n"
 		);
 		echo "Wrote docs/design/$sketch.html with the token names, a reset and the concept's moves as comments: draw the header, the opening, one home section and the top of the inner page a move is on, with the art, and look at it at desktop and phone width.\n";
 	}
 	exit( 0 );
 }
 
-// The hash of the home page a new project started with, carried from the
-// seed that is about to be rewritten into the one that replaces it.
-$scaffold_home = is_file( "$root/design.json" ) ? Design\str( starter_design_read( "$root/design.json" ), 'scaffold.home' ) : '';
+// The hash of the home page a new project started with, and the release it
+// started from, carried from the seed that is about to be rewritten into
+// the one that replaces it.
+$previous      = is_file( "$root/design.json" ) ? starter_design_read( "$root/design.json" ) : [];
+$scaffold_home = Design\str( $previous, 'scaffold.home' );
 
 $theme = Starter\Tokens\read( "$root/theme.json" );
 
 if ( isset( $opts['answers'] ) ) {
+	starter_design_origin( $root );
 	$answers = starter_design_read( starter_design_path( (string) $opts['answers'] ) );
-	$seed    = starter_design_seed( $answers );
+	if ( ! isset( $answers['origin'] ) && is_array( $previous['origin'] ?? null ) ) {
+		$answers['origin'] = $previous['origin'];
+	}
+	$seed = starter_design_seed( $answers );
 	if ( '' !== $scaffold_home ) {
 		$seed['scaffold'] = [ 'home' => $scaffold_home ];
 	}

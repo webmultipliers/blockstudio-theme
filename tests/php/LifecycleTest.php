@@ -71,11 +71,18 @@ final class LifecycleTest extends TestCase {
 	 * @return array{int, string}
 	 */
 	private static function tool( string $dir, string $command ): array {
-		$process = proc_open( 'php ' . $command, [ 1 => [ 'pipe', 'w' ], 2 => [ 'pipe', 'w' ] ], $pipes, $dir );
+		// DESIGN_OFFLINE: the design tool asks GitHub for the latest release
+		// otherwise, and a test must not depend on the network.
+		$process = proc_open( 'php ' . $command, [ 1 => [ 'pipe', 'w' ], 2 => [ 'pipe', 'w' ] ], $pipes, $dir, [ 'DESIGN_OFFLINE' => '1' ] + getenv() );
 		self::assertIsResource( $process );
 		$out  = stream_get_contents( $pipes[1] ) . stream_get_contents( $pipes[2] );
 		$code = proc_close( $process );
 		return [ $code, $out ];
+	}
+
+	/** The boilerplate's version, as functions.php defines it. */
+	private static function version(): string {
+		return preg_match( "/_VERSION',\s*'([^']+)'/", (string) file_get_contents( STARTER_PATH . '/functions.php' ), $m ) ? $m[1] : '';
 	}
 
 	/**
@@ -93,6 +100,7 @@ final class LifecycleTest extends TestCase {
 		$this->assertDirectoryExists( "$dir/reference/blockstudio/hero", 'new-project: the reference blocks move out of the running theme' );
 		$this->assertDirectoryDoesNotExist( "$dir/blockstudio/hero", 'new-project: no reference block stays active' );
 		$this->assertSame( hash( 'sha256', (string) file_get_contents( "$dir/pages/home/index.php" ) ), self::json( "$dir/design.json" )['scaffold']['home'] ?? '', 'new-project: design.json names the home page it left' );
+		$this->assertSame( [ 'repo' => 'webmultipliers/blockstudio-theme', 'version' => self::version() ], self::json( "$dir/design.json" )['origin'] ?? null, 'new-project: design.json names the release it started from' );
 
 		$answers = [
 			'site'      => [
@@ -181,6 +189,7 @@ final class LifecycleTest extends TestCase {
 		$this->assertFileExists( "$dir/blockstudio/card-list/index.php", 'first apply: a stub for each block the seed names' );
 		$this->assertStringContainsString( '<bs:sample-page-title', (string) file_get_contents( "$dir/pages/about/index.php" ), 'first apply: inner pages stand in the page frame' );
 		$this->assertArrayNotHasKey( 'scaffold', self::json( "$dir/design.json" ), 'first apply: leave to replace the home page is used once' );
+		$this->assertSame( self::version(), self::json( "$dir/design.json" )['origin']['version'] ?? null, 'first apply: the seed keeps the release it started from' );
 		$this->assertSame( [ 'site_title' => 'Sample Studio' ], self::json( "$dir/scripts/deploy.json" ), 'first apply: the deploy gets the site title in a file the zip carries' );
 		$this->assertSame( [ 'contact' => [ 'method' => 'email', 'value' => 'hello@sample.example' ] ], self::json( "$dir/site.json" ), 'first apply: the blocks get the contact in a file the zip carries' );
 

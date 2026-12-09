@@ -4,6 +4,37 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.10.4
+
+What two more rounds of design proposals showed, all four proposals
+across both: the same third typeface in every site, the same home page
+outline in both proposals of a round, the same opening, a likeness drawn
+where the method cannot draw one, the main action twice on a phone, and
+one round sketched on a release two versions old without anyone knowing.
+
+- **The project knows its release.** `scripts/new-project.php` writes
+  `origin` (the repository and the version) into `design.json`;
+  `--apply` keeps it. `composer design` prints it on `--sketch` and
+  `--answers`, and says when GitHub has a newer release (one request,
+  3 s timeout, silent on failure, none with `DESIGN_OFFLINE` set). The
+  playbook (step 2) says to start from the latest and bring changed
+  rules in before sketching. Checked: `LifecycleTest` asserts the origin
+  after new-project and after the first apply (run offline).
+- **`mono` is for code.** The playbook says the third family is what
+  theme.json sets `<code>` in, not a label face, and a system stack
+  will do; the sketch file's `--mono` says so too. Every proposal had
+  been setting its small labels in monospaced capitals because the
+  family was there.
+- **Each proposal decides its own home outline.** The sections, their
+  order and their number are part of the design (playbook, step 3).
+- **The opening's arrangement is a decision** (playbook, step 3), and on
+  a phone the drawing stays on the first screen and the opening does not
+  repeat the header's action (methods, section 6).
+- **Art is a diagram, not a likeness** (methods, section 9, "What can be
+  drawn"): what one stroke on a coarse grid can draw, three questions to
+  ask first, and a designed, captioned slot for the photograph owed when
+  the object can only be shown as a likeness.
+
 ## 0.10.3
 
 What else the site built on 0.10.0 showed. Its home page was its own;

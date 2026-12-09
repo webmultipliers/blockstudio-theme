@@ -132,7 +132,9 @@ landmarks, so any design passes that keeps them:
 - a menu that folds on phones is a `<details>`/`<summary>` or a button
   with `aria-expanded`; Escape closes it and focus returns to the control;
 - the main action's link carries `data-header-action` and stays on screen
-  at phone width without opening the menu;
+  at phone width without opening the menu. The opening below it then
+  need not show the same button at phone width: two of one action, one
+  under the other, is the first thing a phone visitor would see;
 - with a `light-dark` scheme, the `theme-toggle` component is in the
   header or the footer. Its corners are the radius tokens and its words
   take the font and weight around it; for any other look, style
@@ -219,7 +221,9 @@ translated. Text every site shows comes from a block, through `__()`.
 ## 9. Art is drawn, from the palette
 
 No stock photographs, and no grey boxes. What stands in until the owner's
-photographs arrive is drawn for the site, from `concept.stands_in`.
+photographs arrive comes from `concept.stands_in`: drawn for the site
+where this method can draw it, and a slot designed for the photograph
+where it cannot (below, "What can be drawn").
 
 The demo site's art is the worked example: `demo-art`, a component the
 `media` block renders for a row that names a scene. Two scenes about what
@@ -262,8 +266,40 @@ How it is made, which a site's own art follows:
 </svg>
 ```
 
+### What can be drawn
+
+The method draws diagrams, not likenesses: a few straight lines, circles
+and arcs on a coarse grid, in one stroke. That is enough for a plan, a
+section, a schedule, a scale or a ruler, a count, a map, a mark, lettering,
+or the business's process as boxes and lines. It is not enough for a
+likeness of a thing: an instrument, a tool, a vehicle, a building, food,
+an animal, a person, a hand. Those are recognised by curves that have to
+be right, and a drawing that gets them almost right looks wrong to the
+people the site is for.
+
+Before drawing, ask of each piece of art:
+
+- **Can it be drawn on the 600 by 400 grid in about a dozen elements,
+  with a ruler and a compass?** A pipe with holes along it, yes; the horn
+  those holes are in, no.
+- **Is it a diagram of the object or a picture of it?** Draw the parts
+  the work is about (the holes, the seams, the layers, the steps) and
+  leave out the outline that says what the whole thing looks like.
+- **Would someone who knows the object wince?** If the answer might be
+  yes, it is not drawn.
+
+When the concept's object fails these, it is a photograph owed, not a
+drawing to attempt. Put it in `imagery.owed` with what it should show,
+and design the slot it will fill: a frame at the photograph's shape, in
+the site's own rules and type, with a caption that says what will be
+there ("Fig. 2: the bench, keys off"). The drawn art then works around
+it: the measures, labels and marks that a diagram can carry. A slot that
+is plainly waiting for a photograph reads as intended; a drawing that
+almost works reads as a mistake.
+
 The bar for a site's art:
 
+- it is a diagram or a mark the method can draw, not a likeness (above);
 - it comes from one of the concept's moves. A wave, a grid or a dot
   pattern that would suit any business does not count;
 - it appears in at least two places on the home page, in different forms
@@ -277,7 +313,8 @@ site: a site draws what its own business makes or does.
 
 The reference `placeholder` (the palette and theme.json's
 `custom.motif` at the image's shape) is what a slot shows when nothing has been drawn for it
-yet. It is a fallback, not art.
+yet. It is a fallback, not art. A site's own slot for a photograph owed
+is different: it is designed for that site and says what will fill it.
 
 ## What the check compares
 
