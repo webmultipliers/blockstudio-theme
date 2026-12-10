@@ -20,7 +20,6 @@
 	<exclude-pattern>/parts/*</exclude-pattern>
 	<exclude-pattern>/pages/*</exclude-pattern>
 	<exclude-pattern>/bs-patterns/*</exclude-pattern>
-	<exclude-pattern>/reference/*</exclude-pattern>
 	<exclude-pattern>/tests/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
@@ -74,27 +73,13 @@
 	<!--
 		The VIP file rules are for code that runs on VIP's read-only servers.
 		scripts/ run on a developer's machine and in CI, and writing the
-		theme's own files (tailwind.css, a new project's renames, removing
-		the boilerplate's FUNDING.yml, the design seed and its fonts) and
-		STDERR is their job. Each refuses to run outside the command line.
+		theme's own files (tailwind.css) and STDERR is their job. Each
+		refuses to run outside the command line.
 	-->
 	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_file_put_contents">
 		<exclude-pattern>/scripts/*</exclude-pattern>
 	</rule>
 	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fwrite">
-		<exclude-pattern>/scripts/*</exclude-pattern>
-	</rule>
-	<!-- `composer design` copies font files in and prunes unused ones; new-project.php removes FUNDING.yml. -->
-	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.directory_mkdir">
-		<exclude-pattern>/scripts/*</exclude-pattern>
-	</rule>
-	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink">
-		<exclude-pattern>/scripts/*</exclude-pattern>
-	</rule>
-	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_rename">
-		<exclude-pattern>/scripts/*</exclude-pattern>
-	</rule>
-	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions.directory_rmdir">
 		<exclude-pattern>/scripts/*</exclude-pattern>
 	</rule>
 	<!-- scripts/ run on their own, outside WordPress, so their top-level variables are not WordPress globals. -->

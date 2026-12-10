@@ -71,7 +71,7 @@ jobs:
           for f in style.css functions.php theme.json blockstudio.json templates/index.html vendor/autoload.php blockstudio/global/init.php; do
             grep -qxF "$SLUG/$f" <<< "$files" || { echo "::error::$f is missing from the zip"; exit 1; }
           done
-          if grep -E "^$SLUG/(\.github/|tests/|node_modules/|AGENTS\.md|CLAUDE\.md|phpstan|phpcs|package|scripts/(check|new-project|tokens)\.php)" <<< "$files"; then
+          if grep -E "^$SLUG/(\.github/|tests/|node_modules/|AGENTS\.md|CLAUDE\.md|phpstan|phpcs|package|scripts/(check|tokens)\.php)" <<< "$files"; then
             echo "::error::Dev files (above) are in the zip; check .gitattributes"; exit 1
           fi
           sha256sum "$SLUG.zip" > "$SLUG.zip.sha256"

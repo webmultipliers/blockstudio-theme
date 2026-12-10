@@ -6,13 +6,8 @@
 /.editorconfig      export-ignore
 /tests              export-ignore
 /docs               export-ignore
-/reference          export-ignore
-/scripts/new-project.php export-ignore
 /scripts/check.php  export-ignore
 /scripts/tokens.php export-ignore
-/scripts/design.php export-ignore
-/scripts/design     export-ignore
-/design.json        export-ignore
 /AGENTS.md          export-ignore
 /CLAUDE.md          export-ignore
 /CHANGELOG.md       export-ignore

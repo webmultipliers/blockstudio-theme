@@ -4,6 +4,38 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.15.0
+
+The theme no longer carries the tools for designing a site. Turning a brief
+into a site (the playbook, `composer design` and its seed `design.json`,
+the checks that compare a site to its seed, the boilerplate's frozen
+fingerprint, `scripts/new-project.php` and the `reference/` folder it made)
+moved to Blockstudio Bench, which already drew the first screens and is
+where sites are made. The theme is a model of how a theme is built: blocks,
+templates, parts, patterns, pages, tokens, its own checks and the deploy.
+
+- Removed: `scripts/design.php`, `scripts/design/`, `scripts/new-project.php`,
+  `design.json`, `docs/playbook.md`, `docs/baseline/`,
+  `tests/php/DesignTest.php`, `tests/php/LifecycleTest.php`, the `design`
+  Composer script, and check 16 of `scripts/check.php` (the seed, the
+  design's inputs and credits, part layouts and home sections against the
+  seed, the rules for a designed site, the copy measure, the distance from
+  the boilerplate, `[design: ...]` stubs and `[write: ...]` placeholders).
+  `reference/` is no longer excluded from PHPCS, PHPStan and the zip.
+- Kept, as the theme's own: `site.json` (how people get in touch, read by
+  `Starter\Site\contact()`) and `scripts/deploy.json` (the title the deploy
+  sets), whoever writes them; the contrast pairs and dark palette checks.
+- The docs say only what a theme needs: AGENTS.md, README.md, the runbook
+  and the methods no longer refer to a seed, a playbook or a design tool,
+  and the lessons about designing sites went with the tools. The demo home
+  page no longer tells visitors to run the removed scripts.
+
+A site made from an earlier version keeps its copy of the tools until it
+takes this release; Bench's own tools take over from there.
+
+Checked: `php scripts/check.php` passes; `composer test`, `lint` and
+`analyse` run in CI.
+
 ## 0.14.1
 
 A new site's theme stopped describing itself as the boilerplate. Under

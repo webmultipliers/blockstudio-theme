@@ -9,7 +9,7 @@
  * `dark:` variants in the markup. A site without dark mode deletes
  * `custom.dark` from theme.json; this file then prints nothing and the
  * starter/theme-toggle block renders nothing. A dark-first site
- * (`custom.scheme` "dark", set by design.json) is always dark on screen:
+ * (`custom.scheme` "dark" in theme.json) is always dark on screen:
  * no script, no switch, the dark palette on `:root`.
  *
  * The visitor's choice lives only in the browser (localStorage), so a cached

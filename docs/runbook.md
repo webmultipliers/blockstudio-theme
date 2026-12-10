@@ -17,8 +17,8 @@ with WP-CLI; add `--path=...` elsewhere. Tested on Blockstudio 7.7.15.
 | A page's title, slug, type, parent | Its `page.json` | puts them back, with a warning naming the field |
 | A page's status (draft, private, published) | WordPress, after the first sync | never changes it, even with `--authoritative` |
 | Patterns in `bs-patterns/` | The files (registered in memory, never stored) | nothing to do |
-| The look (tokens, header and footer layouts, home story) | `theme.json` and `design.json`, applied by `composer design -- --apply` and committed | nothing: it is already in the files the deploy ships |
-| The site's title, on a designed site | `design.json` `site.name`, written to `scripts/deploy.json` by `composer design -- --apply` | puts it back when it differs |
+| The look (tokens, header and footer layouts, blocks) | `theme.json`, the parts and the blocks, committed | nothing: it is already in the files the deploy ships |
+| The site's title, when the theme sets one | `scripts/deploy.json` `site_title` | puts it back when it differs |
 | Which page is the front page and the posts page | The files: the first sync points them at `pages/home` and `pages/blog` | sets them when unset |
 | Posts, media, users, menus, every other setting | The database | never touches them |
 
@@ -128,39 +128,13 @@ A copy of production pulled down to staging carries production's
 `wp-config.php` values only if the host copies the file: check after each
 pull, then reset.
 
-## Adopting `design.json` on an existing site
-
-A site started before 0.8.0 has no `design.json`, and `composer check`
-fails until it has one. Nothing on the site needs to change:
-
-1. `composer design -- --adopt` writes a seed from the part layouts and
-   the home page's sections. It changes no other file; the colours, fonts
-   and sizes stay where they are, in theme.json.
-2. Fill in what it cannot read: `site`, `voice`, and a `job` for each
-   home section.
-3. `composer check`. Commit `design.json` alone.
-
-An adopted seed has `status: "adopted"`: the site keeps its blocks where
-they are and the rules it was built under, and the rules for a site that
-designs its own blocks (`docs/playbook.md`, step 4) do not apply to it.
-A seed written before 0.10.0 loses its `direction`, `palette`, `type`,
-`rhythm`, `shape` and `motif` keys on the next
-`composer design -- --apply`; `theme.json` keeps the values it has.
-
-The distance rule applies to an adopted site too, so a site that really is
-the boilerplate in new colours fails it; that is the point. Change
-theme.json (type) or the home page's composition, in its own pull request with
-screenshots.
-
 ## Changing the design later
 
-A colour, font or size changes in `theme.json`, then `composer tokens`
-(and `composer design -- --prune` after dropping a font). The parts and
-the story change in `design.json`, then `composer design -- --apply`.
-Apply rewrites the part layouts; it does not touch pages once they are the site's
-own, so a new home story means editing `pages/home/index.php` in the same
-pull request (the check fails until page and seed agree). A visual change:
-call out the pages it affects, with before and after screenshots.
+A colour, font or size changes in `theme.json`, then `composer tokens`;
+delete a font's files from `assets/fonts/` when theme.json no longer
+names it. A header or footer layout changes in its part, a section in
+its page. A visual change: call out the pages it affects, with before and
+after screenshots.
 
 ## Rolling back a release
 

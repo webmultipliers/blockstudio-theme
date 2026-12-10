@@ -2,12 +2,10 @@
 /**
  * How people get in touch with the business, from site.json.
  *
- * `composer design -- --apply` writes site.json from design.json's
- * `site.contact` (design.json is the brief and stays out of the release zip;
- * site.json ships). A block that shows the address, the number or the form
- * prints it from here and never types it as its own default, so it lives in
- * one file and changes in one place. scripts/check.php fails a designed site
- * whose blocks or parts type the value themselves.
+ * site.json is `{ "contact": { "method", "value" } }` and ships with the
+ * theme. A block that shows the address, the number or the form prints it
+ * from here and never types it as its own default, so it lives in one file
+ * and changes in one place.
  *
  * The boilerplate's demo has no site.json: contact() then gives empty strings
  * and a block shows nothing.

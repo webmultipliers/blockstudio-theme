@@ -12,7 +12,7 @@ const { axe, checkPage, fixtures, logIn, menuControl, openMenu, phpNoise, siteHe
 
 const site = fixtures();
 
-// How the site uses its palettes (design.json palette.scheme, landed in theme.json).
+// How the site uses its palettes (theme.json custom.scheme).
 const SCHEME = require( '../theme.json' ).settings?.custom?.scheme ?? 'light-dark';
 
 // One URL per template, and one per voice of a shared template.
@@ -44,8 +44,8 @@ for ( const entry of pages ) {
 }
 
 test( 'dark scheme: switch, persist, pass axe', async ( { page, isMobile } ) => {
-	// Only a site whose palette has a switch (design.json palette.scheme
-	// "light-dark") shows one; its header or footer places the theme toggle.
+	// Only a site whose palette has a switch (custom.scheme "light-dark")
+	// shows one; its header or footer places the theme toggle.
 	test.skip( 'light-dark' !== SCHEME, `The scheme is "${ SCHEME }": no switch.` );
 	await page.goto( '/', { waitUntil: 'networkidle' } );
 	if ( isMobile ) {
@@ -64,7 +64,7 @@ test( 'dark scheme: switch, persist, pass axe', async ( { page, isMobile } ) => 
 
 test( 'core full-width blocks meet edge to edge, and core block colours follow the scheme', async ( { page } ) => {
 	// A visitor's stored choice of dark, on a site that has a dark palette.
-	// A light-only site (design.json palette.scheme "light") has none, and
+	// A light-only site (custom.scheme "light") has none, and
 	// the same assertions then hold for its one palette.
 	await page.addInitScript( () => localStorage.setItem( 'starter-scheme', 'dark' ) );
 	await page.goto( '/fixture-landing/', { waitUntil: 'networkidle' } );
