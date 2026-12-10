@@ -9,7 +9,7 @@
   <bs:starter-media heading="Two ideas carry the rest" items='[{"heading":"Everything is a file","text":"Templates, parts, patterns and pages live in git and reach WordPress on deploy. Nothing that matters is built by clicking in wp-admin.","imageLabel":"A folder tree beside the page it renders","image":0,"art":"files","link":{"url":"/about/","title":"How files become pages"}},{"heading":"One token source","text":"theme.json holds every colour, font, size and space. The editor, core blocks, Tailwind utilities and the dark scheme all read it.","imageLabel":"The stylebook in light and dark","image":0,"art":"tokens"}]' />
 </bs:starter-section>
 <bs:starter-section tone="surface" motif="true">
-  <bs:starter-steps heading="Start a project in three steps" items='[{"title":"Copy and rename","text":"Copy the theme and replace the starter name, slug and namespace with new ones."},{"title":"Set the tokens","text":"Put the colours, type and sizes in theme.json, then run composer tokens."},{"title":"Build what is yours","text":"Write the sections only this site has, fill in the copy, and run composer check."}]' />
+  <bs:starter-steps heading="Change the theme in three steps" items='[{"title":"Set the tokens","text":"Put the colours, type and sizes in theme.json, then run composer tokens."},{"title":"Build what is yours","text":"Write the blocks and pages only this site has, each beside its own CSS."},{"title":"Run the checks","text":"composer check holds the theme to its rules before anything deploys."}]' />
 </bs:starter-section>
 <bs:starter-section tone="base">
   <bs:starter-cards heading="Read more" items='[{"title":"How it works","text":"Tokens, rendering, pages and the checks, in one page.","link":{"url":"/about/"}},{"title":"The blog","text":"Posts use the same tokens and templates as everything else.","link":{"url":"/blog/"}},{"title":"Blockstudio","text":"The framework that compiles the blocks, templates and Tailwind.","link":{"url":"https://blockstudio.dev/"}}]' />
@@ -18,5 +18,5 @@
   <bs:starter-faq heading="Questions" items='[{"question":"Do I need a build step?","answer":"No. Blockstudio compiles Tailwind on the server from the classes in each page, and blocks are plain PHP, CSS and JavaScript files."},{"question":"Can editors change pages?","answer":"Pages whose page.json sets templateLock to false can be edited in WordPress. The rest come from files and are synced on deploy."},{"question":"How do I start a new project?","answer":"Blockstudio Bench makes a site from this theme: it copies and renames it, and takes the site from a brief to a design."}]' />
 </bs:starter-section>
 <bs:starter-section tone="contrast" width="content">
-  <bs:starter-cta heading="Start a project" text="Copy the repository, rename it, set the tokens in theme.json, and write the pages in pages/." primary='{"url":"/about/","title":"Read how it works"}' />
+  <bs:starter-cta heading="See how it is built" text="Tokens in theme.json, blocks beside their CSS, pages in pages/, and a check for every rule." primary='{"url":"/about/","title":"Read how it works"}' />
 </bs:starter-section>

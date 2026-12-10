@@ -4,6 +4,22 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.15.1
+
+A second pass over every file for anything that belongs to Blockstudio
+Bench rather than to a theme.
+
+- The demo home page no longer tells a visitor to copy and rename the
+  repository (Bench makes new sites): its steps and closing band now say
+  how the theme is changed and checked.
+- `docs/methods.md` keeps how art is made (inline SVG, tokens, one
+  vocabulary) and loses the design judgement around it (what can be
+  drawn, the bar a site's art has to meet, when two pages should share
+  content). `docs/lessons.md` loses the lesson about copy. Both went to
+  Bench's playbook and lessons.
+- Checked: `php scripts/check.php`; the browser checks run in CI (the home
+  page's blocks and their order are unchanged).
+
 ## 0.15.0
 
 The theme no longer carries the tools for designing a site. Turning a brief
