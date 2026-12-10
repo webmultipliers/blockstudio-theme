@@ -309,9 +309,6 @@ links did not fold at phone width was wider than the screen; axe, the
 landmarks and the PHP log had nothing to say about it. *Here:*
 `checkPage()` fails a page wider than its window, at both widths.
 
-**Copy states facts.** No invented social proof, no player or customer counts
-until there is a source, no filler.
-
 ## Code structure
 
 **Hooks belong in one visible place.** Files that add hooks as they load
@@ -410,7 +407,7 @@ saying what the real image should show.
 
 **A warning nobody fails on is a warning everybody keeps.** The first site
 built from this theme started with 12 lint warnings it had inherited, while
-the playbook said a finished site has no findings; nothing told it which
+its instructions said a finished site has no findings; nothing told it which
 were its own. *Here:* `composer lint` fails on warnings, and a rule that
 does not fit a kind of file is switched off for that path in
 `phpcs.xml.dist`, with the reason beside it.
