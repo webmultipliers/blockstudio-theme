@@ -4,7 +4,7 @@
 	"title": "Site footer",
 	"category": "starter",
 	"icon": "table-row-after",
-	"description": "Brand, links and small print, in one of three layouts. Placed once, by the footer template part; design.json chooses the layout.",
+	"description": "Brand, links and small print, in one of three layouts. Placed once, by the footer template part, which chooses the layout.",
 	"supports": {
 		"html": false,
 		"inserter": false,
@@ -16,7 +16,7 @@
 				"id": "layout",
 				"type": "select",
 				"label": "Layout",
-				"description": "Set by `composer design` from design.json (footer.layout).",
+				"description": "Set once, in the footer template part.",
 				"default": "compact",
 				"options": [
 					{ "value": "compact", "label": "Compact: brand and links in one row" },

@@ -13,14 +13,10 @@ taught us, in one place. [docs/lessons.md](docs/lessons.md) has every lesson;
 - **Files, not database.** Templates, parts, blocks and pages live in git.
   Pages sync on deploy.
 - **Dark mode from a second palette.** No `dark:` variants.
-- **A look of each site's own.** The blocks here are worked examples of
-  the methods, not parts to assemble a site from: a new project keeps them
-  in `reference/` and designs its own header, opening and sections from a
-  concept. Nothing about the look comes with the theme: no directions,
-  palettes or fonts to pick from. The colours, type and sections are
-  decided for each site (`docs/playbook.md`), `composer design` applies
-  them, and the check fails a site that is still the boilerplate in new
-  colours.
+- **No look to pick from.** The blocks here are worked examples of the
+  methods ([docs/methods.md](docs/methods.md)) and make the demo site.
+  Nothing about a site's look comes with the theme: no directions,
+  palettes or fonts to pick from.
 
 ## Requirements
 
@@ -32,30 +28,12 @@ taught us, in one place. [docs/lessons.md](docs/lessons.md) has every lesson;
 
 ## Start a new project
 
-1. Create the repository from this one (GitHub: Use this template). From a
-   plain `git clone`, drop the boilerplate's history first:
-   `rm -rf .git && git init`.
-2. `php scripts/new-project.php --name="Acme" --slug=acme-theme --ns=acme
-   --author="Acme Co." --author-uri=https://acme.test --repo=owner/acme-theme`
-   renames blocks, tags, namespace and constants, and prints the theme
-   header it wrote (`--dry-run` lists files). Write the Description in
-   `style.css` yourself.
-3. Propose designs and let the owner pick (playbook step 3; first
-   screens can be drawn beforehand in
-   [Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench),
-   outside the theme). Then land the design: write the proposal the owner
-   picked as an answers file (the playbook says how each value is
-   decided), then
-   `composer design -- --answers=FILE --apply`. It writes `design.json`,
-   the proposal's tokens to `theme.json`, a stub for each block the site
-   will design, and scaffolds the home page. An existing site gets a seed with `composer design -- --adopt`.
-4. Decide on a Tailwind prefix now if the site has content you don't control
-   (`PREFIX` in `inc/tailwind.php`).
-5. Replace `pages/`, the links in `inc/nav.php`, `screenshot.png` and
-   `tests/demo.spec.js`.
-6. `composer install && composer check && composer agents`.
-
-An agent building a site from a brief follows [docs/playbook.md](docs/playbook.md).
+New sites are made with
+[Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench),
+which copies this theme into a folder of the site's own, renames its
+placeholders (the `starter` block and PHP namespace, the theme's name and
+slug) and takes the site from a brief to a design. The theme itself holds
+no design or project-making tools.
 
 ## Local development
 
@@ -130,13 +108,10 @@ that carries its own Blockstudio. Versions with a suffix are pre-releases.
 | `blockstudio/` | The `starter/*` blocks, shared field groups (`fields/`) and site-wide CSS (`global/`). |
 | `templates/`, `parts/` | The native `index.html` and the Blockstudio templates and parts. |
 | `bs-patterns/`, `pages/` | Inserter patterns; file-backed pages. |
-| `site.json` | How people get in touch, written by `composer design -- --apply` from `design.json` and read by blocks through `Starter\Site\contact()`. A designed site only. |
-| `docs/design/studio.json`, `docs/design/lineage.json` | Optional. What a design studio hands over when the owner picks: the pick (`seed`, `picked`, `made_by`, `picked_at`), and every input the designers were shown with its rights. Written by [Blockstudio Bench](https://github.com/webmultipliers/blockstudio-bench); a design the owner gave directly needs neither. |
-| `design.json` | What the site is about and how it is put together: concept, header and footer blocks, home story (`composer design`). Colours, fonts and sizes are in `theme.json`. |
-| `reference/` | In a new project only: the boilerplate's blocks and patterns, kept to read, not loaded. |
-| `scripts/` | `post-deploy.sh` and `reset-staging.php` ship; `check.php`, `tokens.php`, `new-project.php` and `design.php` (with `design/`: the rules it checks) are development tools. |
+| `site.json` | Optional. How people get in touch (`{"contact": {"method", "value"}}`), read by blocks through `Starter\Site\contact()`. The demo has none. |
+| `scripts/` | `post-deploy.sh` and `reset-staging.php` ship (with `deploy.json`, the site's title, when a site has one); `check.php` and `tokens.php` are development tools. |
 | `tests/` | Browser checks (`theme.spec.js` keep, `demo.spec.js` replace), fixtures, unit tests, the Lighthouse budget. |
-| `docs/` | Lessons, playbook, methods (how a block is made, with screenshots), runbook, the boilerplate's frozen design fingerprint (`baseline/`), and the generated Blockstudio contract. |
+| `docs/` | Lessons, methods (how a block is made, with screenshots), runbook, and the generated Blockstudio contract. |
 
 ## License
 

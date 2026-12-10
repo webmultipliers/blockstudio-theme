@@ -2,7 +2,7 @@
 
 <section class="starter-stylebook-layouts pt-xl" layout='{"type":"constrained"}'>
   <h2 id="stylebook-layouts">Layouts</h2>
-  <p>Every layout <code>composer design</code> can choose, drawn with this site's tokens. The site uses one header and one footer; the others are here to compare.</p>
+  <p>Every layout the reference blocks offer, drawn with this site's tokens. The site uses one header and one footer; the others are here to compare.</p>
 
   <h3>Header: bar</h3>
   <bs:starter-site-header layout="bar" label="Header preview: bar" />

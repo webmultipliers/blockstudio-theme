@@ -212,7 +212,7 @@ function dark_palette( array $theme ): array {
 /**
  * How the site uses its palettes: `light-dark` (light, with a switch to
  * dark), `light` (no dark palette) or `dark` (always dark on screen, no
- * switch). From `custom.scheme`, which design.json sets.
+ * switch). From `custom.scheme` in theme.json.
  *
  * @param array<mixed> $theme Decoded theme.json.
  */

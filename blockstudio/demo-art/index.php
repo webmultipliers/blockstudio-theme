@@ -3,8 +3,7 @@
  * Starter/demo-art: the demo site's drawn art, a worked example of the method.
  *
  * Until a site has photographs, what stands in is drawn for that site, from
- * its concept (design.json `concept.stands_in`), not a grey box and never a
- * stock photo. This is the demo's: two scenes about what this boilerplate
+ * its own idea, not a grey box and never a stock photo. This is the demo's: two scenes about what this boilerplate
  * does, in one hand, so they read as a set.
  *
  * The method, which a site's own art follows (docs/methods.md, section 9):

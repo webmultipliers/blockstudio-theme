@@ -1,22 +1,19 @@
 # Methods: how a block is made here
 
-For whoever designs a site's blocks (`docs/playbook.md`, step 5). The
-boilerplate's blocks are worked examples of these methods, not parts to
-place: in this repository they are in `blockstudio/` and make the demo
-site; in a new project they are in `reference/blockstudio/`, outside the
-running theme.
+For whoever writes a site's blocks. The boilerplate's blocks in
+`blockstudio/` are worked examples of these methods and make the demo
+site; they are not parts to place.
 
 Each method below says what it is for, shows where a reference block uses
 it, and what the checks hold you to. What a block looks like, how it is
-laid out and what it is called come from the site's concept in
-`design.json`. A site block that uses every method here and looks nothing
+laid out and what it is called come from the site's own design. A site block that uses every method here and looks nothing
 like the examples is the goal.
 
 ## 1. One job, said in a sentence
 
-A block does one thing for a visitor, and the seed says what
-(`home.entries[].job`: "Lets a visitor compare the paper stocks"). Start
-from the job and the concept's move it carries, not from a format. "A
+A block does one thing for a visitor, said in a sentence ("Lets a
+visitor compare the paper stocks"). Start from the job and what the
+site's design asks of it, not from a format. "A
 grid of cards" is a format; several jobs could use it and most don't need
 it.
 
@@ -32,8 +29,7 @@ it.
 Every field has a `default`; repeaters have `min` and `max`. A block
 placed with no attributes must render something true, because that is
 how shared content lives once (method 8). Words that belong to one page
-are written in that page, not in the defaults (`docs/playbook.md`,
-step 7).
+are written in that page, not in the defaults.
 
 Read fields through `inc/blocks.php`, never as `$a['id']`:
 
@@ -93,7 +89,7 @@ further work, and follows the dark palette and print styles:
 
 - No `dark:` variants: the dark palette repoints the same variables.
 - The check fails a colour literal anywhere outside `theme.json`.
-- If the concept needs a value the tokens lack, add the token to
+- If the design needs a value the tokens lack, add the token to
   `theme.json`, not a literal.
 - Space is the one scale Tailwind keeps: the six spacing tokens (`gap-m`,
   `py-xl`) set the distance between things a visitor reads as separate,
@@ -159,12 +155,12 @@ Template parts meet edge to edge; full-width neighbours are flush.
 A full-width ground with one centred column inside it
 (`mx-auto max-w-wide px-m`) is the plainest arrangement, and when every
 block uses it the page is a stack of identical bands whatever is drawn
-in them. Use it where it is the concept's, not by default. The layout
-move in the seed (`docs/playbook.md`, step 3) says how this site's page
-is put together, and the blocks follow it: a column set off-centre
+in them. Use it where the design asks for it, not by default. The
+site's design says how its page is put together, and the blocks follow
+it: a column set off-centre
 beside a margin that carries notes or art; a drawing that runs under
 the headline and out past the column; a section that overlaps the one
-above it; a grid of the concept's own (a ledger's columns, a shelf's
+above it; a grid of the site's own (a ledger's columns, a shelf's
 bays). Widths still come from the tokens (`max-w-content`,
 `max-w-wide`, the spacing scale), so the page follows the theme when it
 changes.
@@ -179,36 +175,28 @@ theme.json, not a `font-size` in a block. Whatever it does at desktop
 width, the block still fits a phone without sideways scroll.
 
 The reference `section` is one way to make a band and wrap other blocks.
-A site section that sits inside it is counted as the band, not as the
-site's (the check says so): give the site's sections their own outer
-element, edges and spacing.
+A site's own sections can have their own outer element, edges and
+spacing instead.
 
 Inner pages are on the full-width template, which prints no title, so
-two blocks of the site's own frame every one of them: the title
-(`inner.title` in the seed, `page-title` unless you name it) prints the
-page's `<h1>` the way this site sets a title, and the text column
-(`inner.body`, `page-body`) holds the page's words in `<InnerBlocks />`
-at the site's measure. `composer design -- --apply` writes both as
-working stubs and scaffolds each page inside them. They belong to the
-concept as much as the home page does: a title under a rule, a column
-with a margin note, a sheet with crop marks. Being on every page, they
-are the frame and not the section the check asks each page for, and
-the concept's move on an inner page (playbook, step 3) is carried by
-something else.
+two blocks of the site's own can frame every one of them: a title
+block prints the page's `<h1>` the way this site sets a title, and a
+text column holds the page's words in `<InnerBlocks />` at the site's
+measure. They belong to the design as much as the home page does: a
+title under a rule, a column with a margin note, a sheet with crop
+marks.
 
 ## 8. Content lives once
 
 Words shown on two pages are a block's field defaults, placed in both
 pages with no attributes; or a pattern in `bs-patterns/<name>/`, placed
-with `<block name="core/pattern" slug="blockstudio/starter-<name>" />`
-(the check reads a placed pattern as the sections inside it). Two
+with `<block name="core/pattern" slug="blockstudio/starter-<name>" />`. Two
 hand-kept copies drift.
 
 How people get in touch is the same fact in the footer, on the page the
 main action leads to and wherever else a block names it, so no block
 holds it: each prints `\Starter\Site\contact()`, which reads
-`site.json` (`composer design -- --apply` writes it from the seed's
-`site.contact`).
+`site.json` (`{ "contact": { "method", "value" } }`).
 
 ```php
 <?php $starter_footer_contact = \Starter\Site\contact(); ?>
@@ -230,7 +218,7 @@ translated. Text every site shows comes from a block, through `__()`.
 ## 9. Imagery, and art drawn from the palette
 
 No stock photographs, and no grey boxes. Beyond that, what a site's
-imagery is comes from its concept, and a drawing is one kind among
+imagery is comes from its design, and a drawing is one kind among
 several. Each kind has one rule:
 
 - **A field of colour**: a ground from the palette, by its token, with
@@ -238,16 +226,15 @@ several. Each kind has one rule:
 - **Type as the image**: real text in the page, at a size from the
   scale, never lettering exported as a picture.
 - **The owner's photograph**: through `wp_get_attachment_image()` with
-  its alt text. One not yet supplied is a slot designed for it and
-  listed in `imagery.owed` (below).
+  its alt text. One not yet supplied is a slot designed for it
+  (below).
 - **A pattern or texture**: made in CSS or inline SVG from tokens, and
   hidden from assistive technology.
 - **A drawing**: the method in the rest of this section.
 - **No image**: the type and the layout carry the page.
 
-What stands in until the owner's photographs arrive comes from
-`concept.stands_in`: drawn for the site where this method can draw it,
-and a slot designed for the photograph where it cannot (below, "What
+What stands in until the owner's photographs arrive is drawn for the
+site where this method can draw it, and a slot designed for the photograph where it cannot (below, "What
 can be drawn").
 
 The demo site's art is the worked example: `demo-art`, a component the
@@ -313,9 +300,8 @@ Before drawing, ask of each piece of art:
 - **Would someone who knows the object wince?** If the answer might be
   yes, it is not drawn.
 
-When the concept's object fails these, it is a photograph owed, not a
-drawing to attempt. Put it in `imagery.owed` with what it should show,
-and design the slot it will fill: a frame at the photograph's shape, in
+When the site's object fails these, it is a photograph owed, not a
+drawing to attempt. Ask the owner for it, and design the slot it will fill: a frame at the photograph's shape, in
 the site's own rules and type, with a caption that says what will be
 there ("Fig. 2: the bench, keys off"). The drawn art then works around
 it: the measures, labels and marks that a diagram can carry. A slot that
@@ -325,13 +311,12 @@ almost works reads as a mistake.
 The bar for a site's art, where it draws any:
 
 - it is a diagram or a mark the method can draw, not a likeness (above);
-- it comes from one of the concept's moves. A wave, a grid or a dot
+- it comes from the site's own idea. A wave, a grid or a dot
   pattern that would suit any business does not count;
 - it appears in at least two places on the home page, in different forms
   (a scene in the opening and a small mark on a section; two scenes in
   one hand);
-- every colour is a token, so it follows the palette and the dark palette;
-- it is in the sketch, so the owner sees it before the build.
+- every colour is a token, so it follows the palette and the dark palette.
 
 The demo's scenes are about this boilerplate and belong to no other
 site: a site draws what its own business makes or does.
@@ -340,14 +325,3 @@ The reference `placeholder` (the palette and theme.json's
 `custom.motif` at the image's shape) is what a slot shows when nothing has been drawn for it
 yet. It is a fallback, not art. A site's own slot for a photograph owed
 is different: it is designed for that site and says what will fill it.
-
-## What the check compares
-
-`scripts/check.php` fails a site block whose markup is a reference
-block's with a new name: the same elements in the same order (0.90 or
-more alike) **and** the same classes (0.70 or more in common). Two blocks
-made by these methods do not come close; the two most alike reference
-blocks score 0.86 and 0.49. It is a narrow rule against copy and rename.
-It does not judge whether a site looks like the boilerplate: the concept,
-the site's own header and opening, and the owner's look at the sketches
-do that.

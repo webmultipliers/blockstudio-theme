@@ -15,12 +15,12 @@
 #    and warm it again. Prerendering keys on the theme version, not page
 #    content, so a sync alone keeps serving the old pages. (inc/pages.php
 #    also purges on the sync hook; this covers a sync that runs elsewhere.)
-#    Before the sync, the site's title is set from scripts/deploy.json, which
-#    `composer design -- --apply` writes for a designed site (design.json is
-#    not in the release zip): the name is part of the design, and a fresh
-#    install is otherwise called whatever the installer typed. A title changed
-#    in wp-admin is put back by the next deploy; change it in design.json and
-#    apply. A theme without that file keeps its title.
+#    Before the sync, the site's title is set from scripts/deploy.json
+#    (`{"site_title": "..."}`, shipped in the release zip): the name is part
+#    of the design, and a fresh install is otherwise called whatever the
+#    installer typed. A title changed in wp-admin is put back by the next
+#    deploy; change it in that file. A theme without that file keeps its
+#    title.
 #
 # Every stage is checked. A sync or warm report that cannot be read, or a
 # settings lookup that fails, stops the script with the stage named and what

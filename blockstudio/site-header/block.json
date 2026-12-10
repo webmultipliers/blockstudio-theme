@@ -4,7 +4,7 @@
 	"title": "Site header",
 	"category": "starter",
 	"icon": "table-row-before",
-	"description": "Brand, primary navigation, an optional action button and the colour scheme switch, in one of three layouts. Under the lg breakpoint (and at every width in the minimal layout) the links fold into a menu that works without JavaScript. Placed once, by the header template part; design.json chooses the layout.",
+	"description": "Brand, primary navigation, an optional action button and the colour scheme switch, in one of three layouts. Under the lg breakpoint (and at every width in the minimal layout) the links fold into a menu that works without JavaScript. Placed once, by the header template part, which chooses the layout.",
 	"supports": {
 		"html": false,
 		"inserter": false,
@@ -17,7 +17,7 @@
 				"id": "layout",
 				"type": "select",
 				"label": "Layout",
-				"description": "Set by `composer design` from design.json (header.layout).",
+				"description": "Set once, in the header template part.",
 				"default": "bar",
 				"options": [
 					{ "value": "bar", "label": "Bar: brand left, links right" },
@@ -29,7 +29,7 @@
 				"id": "action",
 				"type": "link",
 				"label": "Action button",
-				"description": "The one thing a visitor should do (design.json site.action). Left out when empty.",
+				"description": "The one thing a visitor should do. Left out when empty.",
 				"default": {}
 			},
 			{
