@@ -4,6 +4,18 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.15.2
+
+- `Blocks\text()` reads a number as text. Blockstudio stores a page's
+  attributes as JSON, so `lit="2"` or `columns="1"` written in a page
+  reaches the block as an int, and `text()` returned '' for it: the
+  block fell back to its default without a sign. Booleans and arrays
+  still read as ''.
+- `AGENTS.md` leads with a task map and the hard rules (#59, docs only).
+- Checked: `composer check` (unit tests with three new cases in
+  `BlocksTest`, PHPCS, PHPStan, `scripts/check.php`); a page passing a
+  number to a block rendered with it in a local WordPress.
+
 ## 0.15.1
 
 A second pass over every file for anything that belongs to Blockstudio
