@@ -155,14 +155,14 @@ everywhere and core blocks keep their styles.
 
 **Layered utilities lose to WordPress.** WordPress prints theme.json and core
 block styles unlayered, and unlayered CSS beats every cascade layer, so a
-layered `text-primary` could not beat `a { color }` (three sites hit it;
-one wrote down "link buttons need `!`"). *Here:* utilities are
+layered `text-primary` could not beat `a { color }` (sites worked
+around it with `!` on link buttons). *Here:* utilities are
 imported unlayered and Preflight is left out (it also stripped bullets and
 heading sizes from post content). Higher-specificity selectors still need `!`.
 
 **Prefix utilities when content is not yours.** Every class in the final HTML
 is a Tailwind candidate. On a site with years of Bootstrap-era post content,
-`container`, `row` and `hidden` would match. One site used a `tw:` prefix.
+`container`, `row` and `hidden` would match; a `tw:` prefix avoids it.
 *Here:* `PREFIX` in `inc/tailwind.php`, empty by default;
 decide at the start of a project.
 
@@ -276,7 +276,7 @@ it. *Here:* the phone menu is a `<details>` disclosure; the script
 only adds Escape. The colour scheme switch stays hidden until its script runs,
 because without it there is nothing it could do.
 
-**Navigation in code, links that cannot 404.** Three sites defined links in PHP and dropped any whose page was not
+**Navigation in code, links that cannot 404.** Links are defined in PHP, dropping any whose page is not
 published, so a page shows in the menu on the deploy that publishes it.
 *Here:* `inc/nav.php`. A site whose editors must manage menus swaps in
 `core/navigation`.
@@ -335,7 +335,7 @@ the block's markup; a new full-bleed block reuses both.
 
 **Tailwind classes in PHP strings are never checked.** Blockstudio's PHPStan
 reads utilities only in markup `class` attributes. A made-up class held in a
-PHP variable or a helper's map passed the analysis (outside review of 0.1.1).
+PHP variable or a helper's map passed the analysis.
 *Here:* classes are written in the attribute (a ternary of literals is
 seen), and values switch them through `data-*` attributes.
 
@@ -388,27 +388,25 @@ needed and a Lighthouse run on every pull request caught nothing and were
 taken out (0.7.1). *Here:* a new check needs a story in this file first;
 Lighthouse runs by hand before a launch.
 
-**A deploy that succeeds must have done its work.** An outside review ran
-the tools the way an author does. A site installed from the release zip
-never got its title, because the deploy read it from a file the zip
-leaves out, and a deploy whose sync printed something other than its
-report counted zero changes and said it was done. *Here:* the deploy reads
+**A deploy that succeeds must have done its work.** A site installed from
+the release zip can miss its title when the deploy reads it from a file
+the zip leaves out, and a deploy whose sync prints something other than
+its report can count zero changes and say it is done. *Here:* the deploy reads
 the title from `scripts/deploy.json`, which the zip carries.
 `scripts/post-deploy.sh` checks every stage and stops, naming it and what
 was already written, on a report it cannot read, and
 `tests/php/DeployTest.php` runs it against a stand-in for WP-CLI (0.9.6).
 
-**Empty image slots are part of the design.** Without real photographs, the
-same sites used grey boxes or none, and the first instinct of an agent is a
+**Empty image slots are part of the design.** Without real photographs,
+sites use grey boxes or none, and the first instinct of an agent is a
 stock photo, which is worse: it looks like every other site and promises a
 place that isn't the business's. *Here:* no stock photos; an empty slot is
 `starter/placeholder`, the palette and theme.json's motif, with a label
 saying what the real image should show.
 
-**A warning nobody fails on is a warning everybody keeps.** The first site
-built from this theme started with 12 lint warnings it had inherited, while
-its instructions said a finished site has no findings; nothing told it which
-were its own. *Here:* `composer lint` fails on warnings, and a rule that
+**A warning nobody fails on is a warning everybody keeps.** A site that
+starts with lint warnings it inherited, while its instructions say a finished
+site has no findings, cannot tell which are its own. *Here:* `composer lint` fails on warnings, and a rule that
 does not fit a kind of file is switched off for that path in
 `phpcs.xml.dist`, with the reason beside it.
 
