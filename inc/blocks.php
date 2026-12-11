@@ -56,6 +56,8 @@ function band( array $a ): array {
 
 /**
  * A text field's value, trimmed, or '' when it is missing or not text.
+ * A number counts as text: Blockstudio stores a page's attributes as JSON,
+ * so `lit="2"` written in a page reaches the block as the int 2.
  *
  * Takes the fields and the key, for the reason link_value() gives: a
  * repeater row written in a page or pattern can leave a field out.
@@ -65,6 +67,10 @@ function band( array $a ): array {
  */
 function text( array $fields, string $key ): string {
 	$value = $fields[ $key ] ?? null;
+
+	if ( is_int( $value ) || is_float( $value ) ) {
+		return (string) $value;
+	}
 
 	return is_string( $value ) ? trim( $value ) : '';
 }

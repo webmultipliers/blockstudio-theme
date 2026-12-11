@@ -21,6 +21,9 @@ final class BlocksTest extends TestCase {
 		$this->assertSame( '', Blocks\text( [], 'title' ) );
 		$this->assertSame( '', Blocks\text( [ 'title' => null ], 'title' ) );
 		$this->assertSame( '', Blocks\text( [ 'title' => [ 'x' ] ], 'title' ) );
+		$this->assertSame( '2', Blocks\text( [ 'lit' => 2 ], 'lit' ), 'A number written in a page arrives as an int.' );
+		$this->assertSame( '1.5', Blocks\text( [ 'ratio' => 1.5 ], 'ratio' ) );
+		$this->assertSame( '', Blocks\text( [ 'on' => true ], 'on' ), 'A boolean is not text.' );
 	}
 
 	public function test_rows_keeps_rows_with_the_required_field_only(): void {

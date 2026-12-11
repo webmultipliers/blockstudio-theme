@@ -4,6 +4,18 @@ Each version: what changed for the site and why, in plain words, and how it
 was checked. Newest first. The top entry's version must match `style.css` and
 `STARTER_VERSION` (scripts/check.php).
 
+## 0.15.2
+
+- `Blocks\text()` reads a number as text. Blockstudio stores a page's
+  attributes as JSON, so `lit="2"` or `columns="1"` written in a page
+  reaches the block as an int, and `text()` returned '' for it: the
+  block fell back to its default without a sign. Booleans and arrays
+  still read as ''.
+- `AGENTS.md` leads with a task map and the hard rules (#59, docs only).
+- Checked: `composer check` (unit tests with three new cases in
+  `BlocksTest`, PHPCS, PHPStan, `scripts/check.php`); a page passing a
+  number to a block rendered with it in a local WordPress.
+
 ## 0.15.1
 
 A second pass over every file for anything that belongs to Blockstudio
@@ -59,8 +71,8 @@ Appearance → Themes, and in the release zip, `style.css` said "A file-first
 Blockstudio 7 block theme … The starting point for new projects" on every
 site built from it, because writing the Description was a step left to do by
 hand that nothing checked. `composer design -- --apply` now writes it from
-design.json `site.business` ("The theme for Ash & Tallow: a small
-workshop …"), and only while it is still the starter's words, so a
+design.json `site.business` ("The theme for <name>: <what the
+business does>"), and only while it is still the starter's words, so a
 description someone wrote stays.
 
 `--apply` also warns when `site.contact` is a reserved stand-in
@@ -787,7 +799,7 @@ changes on a running site.
   with the same elements in the same order (0.90 or more alike) and the
   same classes (0.70 or more in common) as a reference block is reported
   with the block it came from. The rule is narrow on purpose. Measured on
-  the six blocks three earlier sites wrote, none came near it, and the
+  blocks sites had written, none came near it, and the
   two most alike reference blocks score 0.86 and 0.49; it does not judge
   whether a site looks like the boilerplate, and its docblock says so.
   `docs/lessons.md` has the story.
@@ -869,8 +881,7 @@ the whole browser suite against it, header tests included.
 
 ## 0.8.2
 
-The second site built on the design step (a bike repair co-op, Bold
-direction) passed every check on the first run, and the 0.8.1 fix for
+The second site built on the design step passed every check on the first run, and the 0.8.1 fix for
 relative `--answers` paths worked from a linked folder. It found three
 more things in the boilerplate.
 
@@ -918,8 +929,7 @@ and passing the check, and the three header layouts screenshotted at
 
 ## 0.8.1
 
-The first site built on 0.8.0 (Crafted direction, always
-dark) passed every check and looked like its own site. Building it, and an
+The first site built on 0.8.0 passed every check and looked like its own site. Building it, and an
 outside review of the result, found five problems in the boilerplate and a
 few gaps in the playbook. This release fixes them.
 
