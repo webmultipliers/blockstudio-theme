@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "blockstudio/blockstudio",
-            "version": "v7.7.15",
+            "version": "v7.7.16",
             "source": {
                 "type": "git",
                 "url": "https://github.com/inline0/blockstudio.git",
-                "reference": "0852e526d3db17523ce0deda9158b0b13be0bc73"
+                "reference": "0bfd11e0a2b57dd3f8fe7f907b593a8660d4a217"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inline0/blockstudio/zipball/0852e526d3db17523ce0deda9158b0b13be0bc73",
-                "reference": "0852e526d3db17523ce0deda9158b0b13be0bc73",
+                "url": "https://api.github.com/repos/inline0/blockstudio/zipball/0bfd11e0a2b57dd3f8fe7f907b593a8660d4a217",
+                "reference": "0bfd11e0a2b57dd3f8fe7f907b593a8660d4a217",
                 "shasum": ""
             },
             "require": {
@@ -73,9 +73,9 @@
             "description": "The block framework for WordPress.",
             "support": {
                 "issues": "https://github.com/inline0/blockstudio/issues",
-                "source": "https://github.com/inline0/blockstudio/tree/v7.7.15"
+                "source": "https://github.com/inline0/blockstudio/tree/v7.7.16"
             },
-            "time": "2026-11-23T14:41:14+00:00"
+            "time": "2026-12-18T10:41:16+00:00"
         }
     ],
     "packages-dev": [
@@ -3068,5 +3068,5 @@
     "platform-overrides": {
         "php": "8.2.0"
     },
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }
